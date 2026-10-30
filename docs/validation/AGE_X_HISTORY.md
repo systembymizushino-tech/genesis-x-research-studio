@@ -1,5 +1,7 @@
 # AGE-X results before the 30 Oct 2026 rebuild (historical record)
 
+> **Reproduced on 30 Oct 2026.** The rebuilt platform reran all four analyses on the byte-identical dataset. Pseudobulk and gene stability match exactly; the single-split and 24-split numbers match to within 0.01 because of a library-level optimizer difference. See `AGE_X_RERUN_2026-10-30.md`.
+
 The model artifacts, prediction CSVs and JSON reports summarised here were **permanently deleted** at the owner's request during the rebuild. Only this text record remains. These numbers cannot be re-verified from files in this repository. Treat them as a reference to reproduce, not as current evidence.
 
 **Dataset:** Tabula Muris Senis liver, Smart-seq2, read from `/home/geronet/AGE-X/data/processed/tms_liver_smartseq2.h5ad` (inside WSL). It has 2,859 cells, 52,392 genes and 9 donors:
