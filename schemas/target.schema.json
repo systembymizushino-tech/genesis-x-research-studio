@@ -1,0 +1,49 @@
+{
+  "$id": "https://genesis-x.local/schemas/target.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "annotations": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Annotations",
+      "type": "object"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "identifier": {
+      "description": "Stable biological identifier, e.g. ENSMUSG..., UniProt accession.",
+      "title": "Identifier",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "species": {
+      "title": "Species",
+      "type": "string"
+    },
+    "symbol": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Symbol"
+    }
+  },
+  "required": [
+    "id",
+    "identifier",
+    "species"
+  ],
+  "title": "TargetRecord",
+  "type": "object"
+}

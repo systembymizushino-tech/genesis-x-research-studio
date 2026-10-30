@@ -1,0 +1,40 @@
+id: template.multiomics_discovery
+title: Multi-omics discovery
+blueprint_section: '8'
+status: planned
+domains:
+- A
+- C
+- K
+loop: false
+stages:
+- position: 1
+  name: Register dataset
+  implemented_by: POST /api/v1/datasets
+- position: 2
+  name: Validate provenance and permissions
+  implemented_by: policy gateway (genesis_x_governance.policies)
+- position: 3
+  name: Quality control and harmonization
+  implemented_by: data.dataset_qc
+- position: 4
+  name: Cell and sample characterization
+  implemented_by: null
+- position: 5
+  name: Integrate relevant omics
+  implemented_by: null
+- position: 6
+  name: Differential and pathway analysis
+  implemented_by: null
+- position: 7
+  name: Evidence graph update
+  implemented_by: null
+- position: 8
+  name: Generate and rank hypotheses
+  implemented_by: null
+- position: 9
+  name: Independent validation
+  implemented_by: null
+- position: 10
+  name: Versioned research report
+  implemented_by: null

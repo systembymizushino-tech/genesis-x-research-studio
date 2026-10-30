@@ -1,0 +1,22 @@
+id: bench.age_x.tms_liver_stage
+title: AGE-X chronological age-stage classification, Tabula Muris Senis liver (Smart-seq2)
+status: defined
+domain: B
+dataset:
+  description: TMS liver Smart-seq2, 2,859 cells, 9 donors (4 at 3 months, 3 at 18 months, 2 at 20+ months)
+  register_as: tms_liver_smartseq2 (H5AD, raw counts; obs columns development_stage, donor_id, cell_type)
+  permitted_uses: [research]
+unit_of_analysis: donor
+protocols:
+  - workflow: aging.evaluate_all_donor_splits
+    description: all 24 one-donor-per-class held-out splits; report donor-level accuracy spread (overlapping folds)
+  - workflow: aging.pseudobulk_evaluation
+    description: hepatocyte pseudobulk, leave-one-donor-out
+  - workflow: aging.gene_stability_audit
+    description: feature-selection stability across leave-one-donor-out folds
+baselines: [majority_class]
+metrics: [donor_balanced_accuracy, donor_accuracy, cell_balanced_accuracy, expected_calibration_error]
+historical_reference: docs/validation/AGE_X_HISTORY.md (pre-rebuild results, not regenerated)
+limitations:
+  - Nine donors cannot establish generalization; an independent external cohort is required for a stronger maturity stage.
+  - Predicts recorded age-stage labels only.

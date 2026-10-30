@@ -1,0 +1,110 @@
+# GENESIS-X module status registry (blueprint sections 3, 18 and 20).
+# Single source of truth for what exists versus what is proposed. The API serves
+# it at /api/v1/system/modules and syncs it into the module_records table.
+#
+# Status vocabulary: existing_verified | existing_unverified | partially_implemented
+#                    | planned | experimental | validated_for_scope | retired
+# Update a status only with evidence: tests, an evaluation record or a review.
+schema_version: "1.0"
+updated: "2026-10-30"
+
+services:
+  - id: svc.evidence_engine
+    name: Scientific evidence engine
+    status: partially_implemented
+    location: packages/genesis_x_evidence
+    implemented: [claims and sources, evidence links, E0-E5 maturity rules, promotion gates, reviews]
+    gaps: [living evidence review, contradiction detection across literature]
+  - id: svc.workflow_engine
+    name: Workflow orchestration engine
+    status: partially_implemented
+    location: packages/genesis_x_workflows
+    implemented: [versioned DAG definitions, checkpointed resumable steps, retries, cancellation, approval gates, reruns]
+    gaps: [per-step resource limits, distributed execution]
+  - id: svc.dataset_registry
+    name: Dataset and provenance registry
+    status: partially_implemented
+    location: packages/genesis_x_data
+    implemented: [dataset identity, licenses, permitted uses, immutable versions, checksums, portable URIs]
+    gaps: [public dataset discovery, compatibility scoring]
+  - id: svc.model_registry
+    name: Model registry and evaluation
+    status: partially_implemented
+    location: packages/genesis_x_models
+    implemented: [lifecycle state machine, evaluation records with baselines, separation of duties, checksum-verified loading]
+    gaps: [drift monitoring]
+  - id: svc.identifiers_schemas
+    name: Shared biological identifiers and schemas
+    status: partially_implemented
+    location: packages/genesis_x_core
+    implemented: [typed time-sortable IDs, versioned JSON schemas, identifier mapping records]
+    gaps: [Ensembl/UniProt/ontology mapping services]
+  - id: svc.validation_falsification
+    name: Scientific validation and falsification
+    status: partially_implemented
+    location: packages/genesis_x_validation
+    implemented: [group-aware splits, leakage checks, metrics, calibration, composition audit, reproducibility passports]
+    gaps: [scientific falsification engine (Domain D)]
+  - id: svc.compute_orchestrator
+    name: Research and compute orchestrator
+    status: partially_implemented
+    location: apps/worker
+    implemented: [local worker, policy gateway before scheduling]
+    gaps: [compute broker, GPU/cloud/quantum backends, cost accounting]
+  - id: svc.governance_gateway
+    name: Security and governance gateway
+    status: partially_implemented
+    location: packages/genesis_x_governance
+    implemented: [role-based access, API keys, approvals with separation of duties, tamper-evident audit chain, execution policies]
+    gaps: [consent tracking, encryption at rest configuration, SSO]
+  - id: svc.knowledge_graph
+    name: Cross-domain knowledge graph
+    status: partially_implemented
+    location: packages/genesis_x_evidence/knowledge_graph.py
+    implemented: [relational edges, claim-backed mechanistic edges, maturity-filtered neighbour queries]
+    gaps: [ontology import, graph database (only if query patterns justify it)]
+  - id: svc.closed_loop_learning
+    name: Closed-loop learning system
+    status: planned
+    location: null
+    implemented: []
+    gaps: [observation ingestion into model updates, active-learning recommendations]
+
+domains:
+  - {id: A, name: "Biological data and multi-omics intelligence", status: partially_implemented, location: packages/genesis_x_data, api_namespace: datasets, additional_module: Biological Data Compiler, layer: L6}
+  - {id: B, name: "AGE-X: aging and cellular resilience", status: partially_implemented, location: modules/aging/age_x, api_namespace: aging, additional_module: Aging Mechanism Atlas, layer: L4}
+  - {id: C, name: "OMNI-GENOME-X: genomics and systems biology", status: planned, location: modules/genomics/omni_genome_x, api_namespace: genomics, additional_module: Genome-to-Mechanism Engine, layer: L4}
+  - {id: D, name: "Causal biology and mechanism discovery", status: planned, location: modules/causal_biology, api_namespace: causal, additional_module: Scientific Falsification Engine, layer: L4}
+  - {id: E, name: "Target intelligence and validation", status: planned, location: modules/target_intelligence, api_namespace: targets, additional_module: Target Readiness Scorecard, layer: L4}
+  - {id: F, name: "Molecular AI and therapeutic design", status: planned, location: modules/molecular_ai, api_namespace: molecules, additional_module: Design-to-Assay Loop, layer: L4}
+  - {id: F2, name: "Protein structures and molecular interactions", status: planned, location: modules/molecular_ai, api_namespace: structures, additional_module: null, layer: L4}
+  - {id: G, name: "Pharmacology, ADMET and safety", status: planned, location: modules/pharmacology_admet, api_namespace: pharmacology, additional_module: Therapeutic Liability Engine, layer: L4}
+  - {id: H, name: "Experimental science and validation", status: partially_implemented, location: modules/experimental_science, api_namespace: experiments, additional_module: Experiment Value Calculator, layer: L4}
+  - {id: I, name: "Quantum computing and advanced computation", status: planned, location: modules/quantum_research, api_namespace: quantum, additional_module: Quantum Advantage Verification Suite, layer: L5}
+  - {id: J, name: "Biological digital twins and simulation", status: planned, location: modules/digital_twins, api_namespace: digital-twins, additional_module: Digital-Twin Credibility Index, layer: L5}
+  - {id: K, name: "Knowledge graphs and scientific intelligence", status: partially_implemented, location: packages/genesis_x_evidence, api_namespace: knowledge-graph, additional_module: Discovery Lineage Graph, layer: L6}
+  - {id: L, name: "AI scientist and research agents", status: planned, location: modules/research_agents, api_namespace: agents, additional_module: Multi-Agent Scientific Debate, layer: L3}
+  - {id: M, name: "Literature, patents and competitive intelligence", status: planned, location: modules/literature_intelligence, api_namespace: literature, additional_module: Living Evidence Review, layer: L6}
+  - {id: N, name: "Biomarkers, precision medicine and clinical translation", status: planned, location: modules/biomarkers, api_namespace: biomarkers, additional_module: Clinical Evidence Bridge, layer: L4}
+  - {id: O, name: "Synthetic biology and cellular engineering", status: planned, location: modules/synthetic_biology, api_namespace: synthetic-biology, additional_module: Design-Build-Test-Learn Registry, layer: L4}
+  - {id: P, name: "Evolution, microbiome and exposome", status: planned, location: modules/microbiome_exposome, api_namespace: microbiome, additional_module: Environment-Genome-Phenotype Atlas, layer: L4}
+  - {id: Q, name: "Resistance and systems-level treatment design", status: planned, location: modules/resistance_systems, api_namespace: resistance, additional_module: Robust Intervention Planner, layer: L4}
+  - {id: R, name: "Statistics and model reliability", status: partially_implemented, location: packages/genesis_x_validation, api_namespace: benchmarks, additional_module: Scientific Evidence Maturity Score, layer: L7}
+  - {id: S, name: "Negative results and scientific integrity", status: partially_implemented, location: packages/genesis_x_validation/reproducibility.py, api_namespace: reports, additional_module: Reproducibility Passport, layer: L7}
+  - {id: T, name: "Privacy, security, ethics and governance", status: partially_implemented, location: packages/genesis_x_governance, api_namespace: governance, additional_module: Policy-Aware Execution Gateway, layer: L8}
+  - {id: U, name: "Compute infrastructure and MLOps", status: partially_implemented, location: packages/genesis_x_workflows, api_namespace: workflows, additional_module: Compute Broker, layer: L9}
+  - {id: V, name: "Laboratory automation", status: planned, location: modules/laboratory_automation, api_namespace: lab, additional_module: Human-Supervised Self-Driving Lab Controller, layer: L4}
+  - {id: W, name: "Product, manufacturing and therapeutic development", status: planned, location: modules/manufacturing, api_namespace: manufacturing, additional_module: Candidate-to-Development Readiness Model, layer: L4}
+  - {id: X, name: "Research orchestration and decision intelligence", status: partially_implemented, location: apps/web, api_namespace: system, additional_module: Research Portfolio Intelligence Engine, layer: L1}
+  - {id: Y, name: "Frontier research extensions", status: planned, location: modules/frontier, api_namespace: frontier, additional_module: null, layer: L5}
+
+baseline:
+  # Components that existed before the 2026-10-30 rebuild (see docs/validation/AGE_X_HISTORY.md).
+  - id: base.age_x_artifacts_v1_v2
+    name: AGE-X aging-stage model artifacts v1 and v2 and their validation outputs
+    status: retired
+    note: Deleted on 2026-10-30 at the owner's request during the rebuild. Metrics and caveats are preserved as text in docs/validation/AGE_X_HISTORY.md; regenerate by running the aging workflows on the TMS liver dataset.
+  - id: base.fastapi_scaffold_v0_1
+    name: Original FastAPI scaffold (health, models, experiment validate/simulate, aging prediction)
+    status: retired
+    note: Replaced by apps/api v0.2. The fail-closed experiment readiness gate was ported to modules/experimental_science.

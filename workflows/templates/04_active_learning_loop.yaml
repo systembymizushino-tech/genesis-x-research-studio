@@ -1,0 +1,43 @@
+id: template.active_learning_loop
+title: Active-learning experiment loop
+blueprint_section: '8'
+status: planned
+domains:
+- H
+- V
+- R
+loop: true
+stages:
+- position: 1
+  name: Existing evidence and models
+  implemented_by: null
+- position: 2
+  name: Identify uncertainty
+  implemented_by: null
+- position: 3
+  name: Propose informative experiments
+  implemented_by: null
+- position: 4
+  name: Estimate information gain and cost
+  implemented_by: null
+- position: 5
+  name: Check feasibility, safety and approvals
+  implemented_by: null
+- position: 6
+  name: Human authorization
+  implemented_by: approvals
+- position: 7
+  name: Execute approved experiment
+  implemented_by: null
+- position: 8
+  name: Ingest and quality-check observations
+  implemented_by: null
+- position: 9
+  name: Compare predictions with results
+  implemented_by: null
+- position: 10
+  name: Update evidence and evaluation
+  implemented_by: null
+- position: 11
+  name: Version new models if justified
+  implemented_by: model registry lifecycle

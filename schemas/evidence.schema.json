@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "EvidenceType": {
+      "enum": [
+        "publication",
+        "dataset",
+        "analysis",
+        "model_output",
+        "experimental_observation",
+        "clinical",
+        "expert_review"
+      ],
+      "title": "EvidenceType",
+      "type": "string"
+    },
+    "ScientificContext": {
+      "additionalProperties": false,
+      "properties": {
+        "assay": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assay"
+        },
+        "cell_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Type"
+        },
+        "cohort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cohort"
+        },
+        "organism": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Organism"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "tissue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tissue"
+        }
+      },
+      "title": "ScientificContext",
+      "type": "object"
+    }
+  },
+  "$id": "https://genesis-x.local/schemas/evidence.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "access_restrictions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Access Restrictions"
+    },
+    "citation": {
+      "title": "Citation",
+      "type": "string"
+    },
+    "context": {
+      "$ref": "#/$defs/ScientificContext"
+    },
+    "dataset_version_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dataset Version Id"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "independence_group": {
+      "description": "Sources sharing a group (same lab, cohort or dataset) are not independent of each other.",
+      "title": "Independence Group",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Date"
+    },
+    "source_type": {
+      "$ref": "#/$defs/EvidenceType"
+    },
+    "uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uri"
+    }
+  },
+  "required": [
+    "id",
+    "source_type",
+    "citation",
+    "independence_group",
+    "context"
+  ],
+  "title": "EvidenceSourceRecord",
+  "type": "object"
+}

@@ -1,0 +1,33 @@
+id: template.research_agent_collaboration
+title: Research agent collaboration
+blueprint_section: '8'
+status: planned
+domains:
+- L
+- X
+loop: false
+stages:
+- position: 1
+  name: Researcher submits a scientific question
+  implemented_by: null
+- position: 2
+  name: Planner decomposes it into tasks
+  implemented_by: null
+- position: 3
+  name: Specialized agents propose analyses and retrieve permitted evidence
+  implemented_by: null
+- position: 4
+  name: Orchestrator validates inputs and schedules approved workflows
+  implemented_by: workflow engine + policy gateway
+- position: 5
+  name: Evidence system records outputs, sources and contradictions
+  implemented_by: evidence engine
+- position: 6
+  name: Independent review agents challenge assumptions and check reproducibility
+  implemented_by: null
+- position: 7
+  name: System generates a report with uncertainty and next steps
+  implemented_by: null
+- position: 8
+  name: Human researcher approves consequential decisions
+  implemented_by: approvals

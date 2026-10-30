@@ -1,0 +1,57 @@
+# GENESIS-X Research Studio
+
+An evidence-first research platform connecting AGE-X (aging), OMNI-GENOME-X (genomics) and the wider GENESIS-X domains: targets, molecules, experiments, quantum benchmarking, digital twins, research agents and translation. The platform manages the evidence needed to evaluate predictions, not just the predictions themselves.
+
+This is version 0.2, a from-scratch rebuild (30 Oct 2026) that implements the **Complete Master Architecture v1.0** blueprint. See `docs/architecture/MASTER_ARCHITECTURE.md`.
+
+## What works today
+
+| Area | Status | Where |
+|---|---|---|
+| Dataset registry: licenses, permitted uses, immutable versions, checksums, portable URIs | partially implemented | `packages/genesis_x_data` |
+| Workflow engine: versioned DAGs, checkpointed and resumable steps, retries, cancellation, approval gates, reruns | partially implemented | `packages/genesis_x_workflows`, `apps/worker` |
+| Model registry: lifecycle states, evaluation records with baselines, separation of duties, checksum-verified loading | partially implemented | `packages/genesis_x_models` |
+| Evidence engine: claims, sources, E0–E5 maturity rules, promotion gates; claim-backed knowledge graph | partially implemented | `packages/genesis_x_evidence` |
+| Validation: donor-aware splits, leakage guards, metrics, calibration, composition audit, reproducibility passports | partially implemented | `packages/genesis_x_validation` |
+| Governance: API keys and roles, approvals, execution policies, tamper-evident audit chain | partially implemented | `packages/genesis_x_governance` |
+| AGE-X: age-stage training and evaluation, all-donor splits, pseudobulk, gene-stability audit, inference | partially implemented | `modules/aging/age_x` |
+| Experiment readiness gate (fail-closed simulation) | partially implemented | `modules/experimental_science` |
+| Research dashboard | partially implemented | `apps/web` |
+| 17 other domains (genomics, causal, targets, molecules, quantum, digital twins, agents, ...) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
+
+The live status of every service and domain is in `modules/catalog.yaml` and at `GET /api/v1/system/modules`.
+
+**No trained model is included.** The pre-rebuild AGE-X v1/v2 artifacts and results were deleted on 30 Oct 2026 at the owner's request. Their metrics are kept as text in `docs/validation/AGE_X_HISTORY.md`. Regenerate them by registering the TMS liver H5AD and running the aging workflows (see `docs/operations/RUNNING.md`).
+
+## Quick start
+
+Requires Python 3.11+ and Node.js 20.9+. The AGE-X models need scikit-learn 1.8 or newer: artifacts saved with 1.8+ fail to predict under 1.7.
+
+```bash
+python -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements/lock.txt && pip install -e . --no-deps
+cp configs/development/.env.example .env && set -a && . ./.env && set +a
+genesis-x db upgrade                                      # create/migrate var/genesis_x.db
+python scripts/demo_synthetic.py                          # optional: clearly labelled synthetic demo
+genesis-x serve                                           # API on http://127.0.0.1:8000/docs
+genesis-x worker                                          # second terminal: runs queued workflows
+cd apps/web && npm install && npm run dev                 # dashboard on http://localhost:3000
+```
+
+Run the tests with `pytest` (63 tests: unit, contract, leakage, scientific, security, end-to-end).
+
+## Layout
+
+```
+apps/api        FastAPI app (L2) + genesis-x CLI       apps/worker   background workflow worker
+apps/web        Next.js research dashboard (L1)        packages/     shared foundation services
+modules/        scientific domains + catalog.yaml      workflows/    built-ins + blueprint templates 1-6
+schemas/        JSON Schemas generated from contracts  migrations/   Alembic migrations
+benchmarks/     benchmark definitions                  docs/         architecture, API, governance, validation, operations
+configs/        environment templates                  infra/        container and deployment notes
+tests/          unit, contracts, integration, leakage, scientific, security, end_to_end
+```
+
+## Scientific boundary
+
+AGE-X predicts recorded chronological age-stage labels. It does not estimate biological age, senescence, causal mechanisms or rejuvenation, and nothing here is a clinical prediction. Nine donors cannot establish generalization; an independent cohort is required before any finding moves past evidence stage E1/E2.

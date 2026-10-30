@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "EvidenceRelation": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "contextualizes"
+      ],
+      "title": "EvidenceRelation",
+      "type": "string"
+    }
+  },
+  "$id": "https://genesis-x.local/schemas/evidence_link.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "created_by": {
+      "title": "Created By",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "limitations": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limitations"
+    },
+    "relation": {
+      "$ref": "#/$defs/EvidenceRelation"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "strength": {
+      "title": "Strength",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "source_id",
+    "relation",
+    "strength",
+    "created_by"
+  ],
+  "title": "EvidenceLinkRecord",
+  "type": "object"
+}

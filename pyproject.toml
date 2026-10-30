@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "genesis-x-research-studio"
+version = "0.2.0"
+description = "GENESIS-X Research Studio: evidence-first platform for AGE-X, OMNI-GENOME-X and connected research modules."
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+  "pydantic>=2.9,<3",
+  "sqlalchemy>=2.0.36,<3",
+  "alembic>=1.14,<2",
+  "pyyaml>=6.0",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+api = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+]
+# The AGE-X model artifacts require scikit-learn 1.8 or newer: artifacts pickled
+# with 1.8+ fail to predict under 1.7 (LogisticRegression lost `multi_class`).
+science = [
+  "scipy>=1.11",
+  "pandas>=2.2",
+  "scikit-learn>=1.8,<2",
+  "joblib>=1.3",
+  "anndata>=0.10",
+]
+dev = [
+  "pytest>=8.3,<9",
+  "httpx>=0.27,<1",
+]
+all = ["genesis-x-research-studio[api,science,dev]"]
+
+[project.scripts]
+genesis-x = "app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["packages", ".", "apps/api", "apps/worker"]
+include = [
+  "genesis_x_*",
+  "modules",
+  "modules.*",
+  "workflows",
+  "workflows.*",
+  "app",
+  "app.*",
+]
+
+[tool.setuptools.package-data]
+modules = ["catalog.yaml"]
+workflows = ["templates/*.yaml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["packages", ".", "apps/api", "apps/worker"]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "science: tests that need the [science] extra (numpy/scipy/scikit-learn/anndata)",
+]
+filterwarnings = [
+  "ignore::DeprecationWarning:starlette.*",
+  "ignore:.*httpx2.*",
+]

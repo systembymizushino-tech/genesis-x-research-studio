@@ -1,0 +1,202 @@
+alembic==1.20.1
+    # via genesis-x-research-studio (pyproject.toml)
+anndata==0.12.19 ; python_full_version < '3.12'
+    # via genesis-x-research-studio (pyproject.toml)
+anndata==0.13.4 ; python_full_version >= '3.12'
+    # via genesis-x-research-studio (pyproject.toml)
+annotated-doc==0.0.5
+    # via fastapi
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.15.1
+    # via
+    #   httpx
+    #   starlette
+    #   watchfiles
+array-api-compat==1.16.0
+    # via anndata
+certifi==2026.10.23
+    # via
+    #   httpcore
+    #   httpx
+click==8.5.0
+    # via uvicorn
+cloudpickle==3.1.2
+    # via joblib
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via pytest
+donfig==0.8.1.post1
+    # via zarr
+fastapi==0.162.0
+    # via genesis-x-research-studio (pyproject.toml)
+google-crc32c==1.9.0
+    # via zarr
+h11==0.16.0
+    # via
+    #   httpcore
+    #   uvicorn
+h5py==3.16.0
+    # via anndata
+httpcore==1.0.9
+    # via httpx
+httptools==0.9.0
+    # via uvicorn
+httpx==0.28.1
+    # via genesis-x-research-studio (pyproject.toml)
+idna==3.20
+    # via
+    #   anyio
+    #   httpx
+iniconfig==2.3.1
+    # via pytest
+joblib==1.6.0
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   scikit-learn
+legacy-api-wrap==1.5
+    # via anndata
+mako==1.4.3
+    # via alembic
+markupsafe==3.0.4
+    # via mako
+msgspec==0.22.0 ; python_full_version >= '3.12'
+    # via zarr
+narwhals==2.28.0
+    # via scikit-learn
+natsort==8.4.0
+    # via anndata
+numcodecs==0.16.6 ; python_full_version < '3.12'
+    # via zarr
+numcodecs==0.17.1 ; python_full_version >= '3.12'
+    # via zarr
+numpy==2.4.6 ; python_full_version < '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+    #   h5py
+    #   numcodecs
+    #   pandas
+    #   scikit-learn
+    #   scipy
+    #   zarr
+numpy==2.5.4 ; python_full_version >= '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+    #   h5py
+    #   numcodecs
+    #   pandas
+    #   scikit-learn
+    #   scipy
+    #   zarr
+opentelemetry-api==1.45.2
+    # via fastapi
+packaging==26.3
+    # via
+    #   anndata
+    #   pytest
+    #   zarr
+pandas==2.3.3 ; python_full_version < '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+pandas==3.1.0 ; python_full_version >= '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+pluggy==1.7.0
+    # via pytest
+pydantic==2.14.2
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   fastapi
+    #   pydantic-settings
+pydantic-core==2.50.2
+    # via pydantic
+pydantic-settings==2.16.2 ; python_full_version >= '3.12'
+    # via scverse-misc
+pygments==2.21.0
+    # via pytest
+pytest==8.4.2
+    # via genesis-x-research-studio (pyproject.toml)
+python-dateutil==3.0.0
+    # via pandas
+python-dotenv==1.2.4
+    # via
+    #   pydantic-settings
+    #   scverse-misc
+    #   uvicorn
+pytz==2026.6 ; python_full_version < '3.12'
+    # via pandas
+pyyaml==6.0.3
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   donfig
+    #   uvicorn
+scikit-learn==1.9.1
+    # via genesis-x-research-studio (pyproject.toml)
+scipy==1.17.1 ; python_full_version < '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+    #   scikit-learn
+scipy==1.18.1 ; python_full_version >= '3.12'
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   anndata
+    #   scikit-learn
+scverse-misc==0.0.3 ; python_full_version < '3.12'
+    # via anndata
+scverse-misc==0.1.8 ; python_full_version >= '3.12'
+    # via anndata
+session-info2==0.4.1 ; python_full_version < '3.12'
+    # via scverse-misc
+session-info2==0.4.2 ; python_full_version >= '3.12'
+    # via scverse-misc
+six==1.17.0
+    # via python-dateutil
+sqlalchemy==2.1.6
+    # via
+    #   genesis-x-research-studio (pyproject.toml)
+    #   alembic
+starlette==1.10.0
+    # via fastapi
+threadpoolctl==3.7.0
+    # via scikit-learn
+typing-extensions==4.16.0
+    # via
+    #   alembic
+    #   anndata
+    #   anyio
+    #   fastapi
+    #   numcodecs
+    #   opentelemetry-api
+    #   pydantic
+    #   pydantic-core
+    #   pydantic-settings
+    #   scverse-misc
+    #   sqlalchemy
+    #   starlette
+    #   typing-inspection
+    #   zarr
+typing-inspection==0.4.4
+    # via
+    #   fastapi
+    #   pydantic
+    #   pydantic-settings
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+uvicorn==0.54.0
+    # via genesis-x-research-studio (pyproject.toml)
+uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+    # via uvicorn
+watchfiles==1.3.0
+    # via uvicorn
+websockets==17.3
+    # via uvicorn
+zarr==3.1.6 ; python_full_version < '3.12'
+    # via anndata
+zarr==3.4.2 ; python_full_version >= '3.12'
+    # via anndata

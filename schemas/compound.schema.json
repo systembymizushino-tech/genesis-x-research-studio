@@ -1,0 +1,50 @@
+{
+  "$id": "https://genesis-x.local/schemas/compound.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "canonical_identifier": {
+      "description": "Canonical chemical identifier, e.g. an InChIKey.",
+      "title": "Canonical Identifier",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "properties": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Properties",
+      "type": "object"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Provenance",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "structure": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Structure"
+    }
+  },
+  "required": [
+    "id",
+    "canonical_identifier"
+  ],
+  "title": "CompoundRecord",
+  "type": "object"
+}

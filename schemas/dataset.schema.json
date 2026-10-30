@@ -1,0 +1,210 @@
+{
+  "$defs": {
+    "DatasetVersionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "checksum_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null means the file was not reachable at registration and is unverified.",
+          "title": "Checksum Sha256"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "data_schema": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Data Schema",
+          "type": "object"
+        },
+        "dataset_id": {
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "lineage": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Lineage",
+          "type": "object"
+        },
+        "qc_report": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Qc Report",
+          "type": "object"
+        },
+        "qc_status": {
+          "$ref": "#/$defs/QCStatus"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Size Bytes"
+        },
+        "uri": {
+          "description": "Portable URI, e.g. data://processed/x.h5ad, never a machine-specific absolute path when a root is configured.",
+          "title": "Uri",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "dataset_id",
+        "version",
+        "uri",
+        "checksum_sha256",
+        "size_bytes",
+        "qc_status",
+        "created_at"
+      ],
+      "title": "DatasetVersionRecord",
+      "type": "object"
+    },
+    "QCStatus": {
+      "enum": [
+        "not_run",
+        "passed",
+        "passed_with_warnings",
+        "failed"
+      ],
+      "title": "QCStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://genesis-x.local/schemas/dataset.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "assay": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Assay"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "organism": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Organism"
+    },
+    "permitted_uses": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Permitted Uses",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "steward": {
+      "title": "Steward",
+      "type": "string"
+    },
+    "tissue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Tissue"
+    },
+    "versions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DatasetVersionRecord"
+      },
+      "title": "Versions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "source",
+    "organism",
+    "tissue",
+    "assay",
+    "license",
+    "permitted_uses",
+    "steward",
+    "created_at"
+  ],
+  "title": "DatasetRecord",
+  "type": "object"
+}

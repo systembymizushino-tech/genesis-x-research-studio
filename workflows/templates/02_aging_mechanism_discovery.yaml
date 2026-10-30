@@ -1,0 +1,41 @@
+id: template.aging_mechanism_discovery
+title: Aging mechanism discovery
+blueprint_section: '8'
+status: planned
+domains:
+- B
+- C
+- D
+- E
+loop: false
+stages:
+- position: 1
+  name: AGE-X data and cohorts
+  implemented_by: POST /api/v1/datasets
+- position: 2
+  name: Donor-aware validation
+  implemented_by: aging.evaluate_all_donor_splits
+- position: 3
+  name: Cell-type and composition audit
+  implemented_by: data.dataset_qc (composition audit)
+- position: 4
+  name: Aging-associated signatures
+  implemented_by: null
+- position: 5
+  name: Pathway and regulatory analysis
+  implemented_by: null
+- position: 6
+  name: Causal and perturbation evidence
+  implemented_by: null
+- position: 7
+  name: Candidate mechanism hypotheses
+  implemented_by: POST /api/v1/evidence/claims
+- position: 8
+  name: External evidence and replication
+  implemented_by: null
+- position: 9
+  name: Target readiness assessment
+  implemented_by: null
+- position: 10
+  name: Experimental validation plan
+  implemented_by: null

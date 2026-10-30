@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "ClaimStatus": {
+      "enum": [
+        "proposed",
+        "under_review",
+        "supported",
+        "contradicted",
+        "replicated",
+        "retired"
+      ],
+      "title": "ClaimStatus",
+      "type": "string"
+    },
+    "ClaimType": {
+      "enum": [
+        "observation",
+        "association",
+        "causal_inference",
+        "prediction",
+        "hypothesis",
+        "experimentally_validated"
+      ],
+      "title": "ClaimType",
+      "type": "string"
+    },
+    "EvidenceMaturity": {
+      "description": "Internal organisational stages (blueprint section 6), not a regulatory grade.",
+      "enum": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "title": "EvidenceMaturity",
+      "type": "string"
+    },
+    "ScientificContext": {
+      "additionalProperties": false,
+      "properties": {
+        "assay": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assay"
+        },
+        "cell_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Type"
+        },
+        "cohort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cohort"
+        },
+        "organism": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Organism"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "tissue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tissue"
+        }
+      },
+      "title": "ScientificContext",
+      "type": "object"
+    }
+  },
+  "$id": "https://genesis-x.local/schemas/hypothesis.schema.json",
+  "additionalProperties": false,
+  "description": "A claim or hypothesis with its structured evidence state (blueprint section 6).",
+  "properties": {
+    "alternatives": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "claim_type": {
+      "$ref": "#/$defs/ClaimType"
+    },
+    "context": {
+      "$ref": "#/$defs/ScientificContext"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "created_by": {
+      "title": "Created By",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "maturity": {
+      "$ref": "#/$defs/EvidenceMaturity"
+    },
+    "method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Method"
+    },
+    "next_step": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Step"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Project Id"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Provenance",
+      "type": "object"
+    },
+    "quality": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Quality",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "statement": {
+      "title": "Statement",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ClaimStatus"
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Uncertainty"
+    }
+  },
+  "required": [
+    "id",
+    "statement",
+    "claim_type",
+    "status",
+    "maturity",
+    "context",
+    "created_by",
+    "created_at"
+  ],
+  "title": "ClaimRecord",
+  "type": "object"
+}

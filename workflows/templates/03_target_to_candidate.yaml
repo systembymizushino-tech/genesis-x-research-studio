@@ -1,0 +1,50 @@
+id: template.target_to_candidate
+title: Target-to-candidate discovery
+blueprint_section: '8'
+status: planned
+domains:
+- E
+- F
+- G
+- W
+loop: false
+stages:
+- position: 1
+  name: Validated biological hypothesis
+  implemented_by: evidence claims at E2+
+- position: 2
+  name: Target prioritization
+  implemented_by: null
+- position: 3
+  name: Target identity and tractability
+  implemented_by: null
+- position: 4
+  name: Select discovery strategy
+  implemented_by: null
+- position: 5
+  name: Retrieve or generate candidates
+  implemented_by: null
+- position: 6
+  name: Identity and chemical validity
+  implemented_by: null
+- position: 7
+  name: Structure and interaction assessment
+  implemented_by: null
+- position: 8
+  name: ADMET, selectivity and liabilities
+  implemented_by: null
+- position: 9
+  name: Uncertainty and developability review
+  implemented_by: null
+- position: 10
+  name: Ranked candidate dossier
+  implemented_by: null
+- position: 11
+  name: Human review
+  implemented_by: approvals (genesis_x_governance.approvals)
+- position: 12
+  name: Approved experimental validation
+  implemented_by: null
+- position: 13
+  name: Update evidence and model records
+  implemented_by: null

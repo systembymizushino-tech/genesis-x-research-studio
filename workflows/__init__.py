@@ -1,0 +1,17 @@
+"""Workflow catalogue: built-in workflows, module workflows and blueprint templates."""
+from __future__ import annotations
+
+_LOADED = False
+
+
+def load_all() -> None:
+    """Register every implemented workflow exactly once."""
+    global _LOADED
+    if _LOADED:
+        return
+    from modules.aging.age_x.workflows import register as register_aging
+    from workflows.builtin import register as register_builtin
+
+    register_builtin()
+    register_aging()
+    _LOADED = True

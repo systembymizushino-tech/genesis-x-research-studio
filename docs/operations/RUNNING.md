@@ -1,0 +1,70 @@
+# Running GENESIS-X
+
+## Where to run it on this computer
+
+Your TMS liver dataset lives inside WSL (`/home/geronet/AGE-X/data/...`), and this repository lives on Windows (`C:\Users\presi\Projects\genesis-x-research-studio`, visible from WSL as `/mnt/c/Users/presi/Projects/genesis-x-research-studio`). Run the **API and worker inside WSL** so they can read the dataset. Run the dashboard from either side.
+
+WSL's system Python is 3.10, which is too old: scikit-learn 1.8+ needs Python 3.11+. Use `uv` to get a newer Python without touching the system:
+
+```bash
+# inside WSL
+cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
+curl -LsSf https://astral.sh/uv/install.sh | sh        # once
+uv venv --python 3.13 ~/.venvs/genesis-x && source ~/.venvs/genesis-x/bin/activate
+uv pip install -r requirements/lock.txt && uv pip install -e . --no-deps
+cp configs/development/.env.example .env                # then edit .env
+set -a; . ./.env; set +a
+genesis-x db upgrade
+genesis-x serve            # http://127.0.0.1:8000/docs
+genesis-x worker           # second WSL terminal
+```
+
+Keep the virtual environment in your WSL home (`~/.venvs`), not inside the Windows folder: Linux virtual environments on `/mnt/c` are slow, and Windows cannot use them.
+
+Dashboard (Windows PowerShell or WSL):
+
+```powershell
+cd apps\web
+copy .env.example .env.local     # GENESIS_API_URL=http://127.0.0.1:8000
+npm install
+npm run dev                      # http://localhost:3000
+```
+
+## Reproducing AGE-X on the real data
+
+```bash
+# with GENESIS_DATA_ROOT=/home/geronet/AGE-X/data and GENESIS_AUTH_MODE=dev in .env
+curl -s -X POST localhost:8000/api/v1/datasets -H 'Content-Type: application/json' -d '{
+  "name": "tms-liver-smartseq2", "source": "Tabula Muris Senis via CELLxGENE Census", "organism": "Mus musculus",
+  "tissue": "liver", "assay": "Smart-seq2", "license": "CC-BY-4.0", "permitted_uses": ["research"]}'
+curl -s -X POST localhost:8000/api/v1/datasets/<DATASET_ID>/versions -H 'Content-Type: application/json' -d '{
+  "version": "2026-10", "path": "/home/geronet/AGE-X/data/processed/tms_liver_smartseq2.h5ad"}'
+for wf in aging.train_stage_classifier aging.evaluate_all_donor_splits aging.pseudobulk_evaluation aging.gene_stability_audit; do
+  curl -s -X POST localhost:8000/api/v1/workflows/runs -H 'Content-Type: application/json' \
+    -d "{\"workflow_id\": \"$wf\", \"inputs\": {\"dataset_version_id\": \"<VERSION_ID>\"}}"
+done
+```
+
+Check the license recorded for TMS before relying on `CC-BY-4.0`. Results land in `var/results/<run_id>/`, each with a `reproducibility-passport.json`, and are listed under `GET /api/v1/reports/runs/<run_id>`.
+
+## Authentication
+
+* Development: `GENESIS_AUTH_MODE=dev` lets unauthenticated requests act as `dev-admin`. This is refused unless `GENESIS_ENV=development`.
+* Anything shared: create keys with `genesis-x keys new --name alice --role researcher`, put them in `GENESIS_API_KEYS` through a secret manager, and set `GENESIS_AUTH_MODE=api_key`. Approval needs a second person, so create at least one `reviewer` key.
+
+## Deployment stages (blueprint section 15)
+
+1. **Development (current):** SQLite in `var/`, local API, worker and dashboard.
+2. **Research deployment:** PostgreSQL (`GENESIS_DATABASE_URL=postgresql+psycopg://...`, add `psycopg[binary]`), a separate worker process, object storage mounted as `GENESIS_ARTIFACTS_ROOT` and `GENESIS_RESULTS_ROOT`, restricted network access, and backups of the database and artifact roots.
+3. **Scaled** and **production-grade** stages only once there is a measured need. Do not add Kubernetes, a graph database or distributed orchestration before then.
+
+## Maintenance commands
+
+| Task | Command |
+|---|---|
+| Apply migrations | `genesis-x db upgrade` |
+| Show module statuses | `genesis-x registry show` |
+| Verify the audit chain | `genesis-x audit verify` |
+| Regenerate JSON schemas after changing contracts | `genesis-x schemas export` |
+| New migration after changing `storage/orm.py` | `alembic revision --autogenerate -m "..."` then review the file |
+| Tests | `pytest` |

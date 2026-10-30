@@ -1,0 +1,33 @@
+id: template.quantum_benchmarking
+title: Quantum benchmarking
+blueprint_section: '8'
+status: planned
+domains:
+- I
+- U
+loop: false
+stages:
+- position: 1
+  name: Define a scientific task
+  implemented_by: null
+- position: 2
+  name: Specify success criteria
+  implemented_by: null
+- position: 3
+  name: Run a classical baseline
+  implemented_by: null
+- position: 4
+  name: Run quantum or hybrid method
+  implemented_by: null
+- position: 5
+  name: Compare accuracy and uncertainty
+  implemented_by: null
+- position: 6
+  name: Compare runtime and total resources
+  implemented_by: null
+- position: 7
+  name: Reproduce results
+  implemented_by: null
+- position: 8
+  name: Document advantage or limitation
+  implemented_by: null
