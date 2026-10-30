@@ -1,0 +1,621 @@
+# GENESIS-X dataset acquisition manifest
+#
+# What the platform needs, per blueprint domain, from which source, under which
+# license and access level. Download with:
+#     genesis-x data fetch --tier 1 --dest <data root>          (see docs/data_governance/DATASETS.md)
+#
+# tier 1  needed now: AGE-X reproduction + annotation backbone (well under 1 GB)
+# tier 2  next roadmap phases (B, C, D, E, K): tens of GB
+# tier 3  later phases (F, G, H, I, J, M, N, P, Q): large and/or tool-specific
+# access  open | registration | controlled. Registration and controlled sources are
+#         listed for planning and are NEVER downloaded automatically.
+# method  http (pinned URL) | listing (newest file in a directory index) |
+#         gcs (newest object in a public Google Cloud bucket) | census (CELLxGENE
+#         Census query) | api (queried on demand, nothing to bulk-download) | manual
+# verified  how the source was checked on 2026-10-30. "pattern" means the URL
+#         follows the provider's documented naming but the file itself was not
+#         reachable for checking; the fetcher reports a clear error if it moved.
+schema_version: "1.0"
+manifest_version: "2026-10-30"
+
+datasets:
+  # ------------------------------------------------------------------ tier 1
+  - id: tms_liver_smartseq2
+    title: Tabula Muris Senis liver, Smart-seq2 (FACS), primary cells
+    domains: [A, B]
+    tier: 1
+    access: open
+    method: census
+    census:
+      census_version: "2025-11-08"
+      organism: Mus musculus
+      obs_value_filter: "tissue_general == 'liver' and assay == 'Smart-seq2' and is_primary_data == True"
+      collection_match: tabula muris senis
+      obs_column_names: [dataset_id, assay, cell_type, development_stage, donor_id, sex, tissue, tissue_general, disease, is_primary_data]
+      var_column_names: [soma_joinid, feature_id, feature_name, feature_length]
+      expect: {n_obs: 2859, n_donors: 9}
+    dest: processed/tms_liver_smartseq2.h5ad
+    license: CC BY 4.0
+    attribution: "Tabula Muris Consortium (2020) Nature 583:590-595; CZ CELLxGENE Discover Census"
+    permitted_uses: [research, commercial]
+    verified: "Census LTS release list (stable = 2025-11-08) and get_anndata signature (cellxgene-census 1.18.0)"
+    notes: Same query shape as the pre-rebuild file (same obs/var columns). The census version used then was not recorded; 2025-11-08 was the stable LTS when that file was made.
+
+  - id: genage_human
+    title: GenAge human ageing-related genes
+    domains: [B]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/genes/human_genes.zip
+    dest: reference/hagr/genage_human.zip
+    license: CC BY 3.0
+    attribution: de Magalhaes et al. (2024) Nucleic Acids Research
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+  - id: genage_models
+    title: GenAge model-organism longevity genes
+    domains: [B]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/genes/models_genes.zip
+    dest: reference/hagr/genage_models.zip
+    license: CC BY 3.0
+    attribution: de Magalhaes et al. (2024) Nucleic Acids Research
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+  - id: cellage_genes
+    title: CellAge cellular senescence genes
+    domains: [B]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/cells/cellAge.zip
+    dest: reference/hagr/cellage.zip
+    license: CC BY 3.0
+    attribution: Avelar et al. (2020) Genome Biology
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+  - id: cellage_signatures
+    title: CellAge senescence expression signatures
+    domains: [B]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/cells/cellSignatures.zip
+    dest: reference/hagr/cellage_signatures.zip
+    license: CC BY 3.0
+    attribution: Avelar et al. (2020) Genome Biology
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+  - id: drugage
+    title: DrugAge lifespan-extending compounds
+    domains: [B, F]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/drugs/dataset.zip
+    dest: reference/hagr/drugage.zip
+    license: CC BY 3.0
+    attribution: Barardo et al. (2017) Aging Cell
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+  - id: longevitymap
+    title: LongevityMap human longevity variants
+    domains: [B, C]
+    tier: 1
+    access: open
+    method: http
+    url: https://genomics.senescence.info/longevity/longevity_genes.zip
+    dest: reference/hagr/longevitymap.zip
+    license: CC BY 3.0
+    attribution: Budovsky et al. (2013) Trends in Genetics
+    permitted_uses: [research, commercial]
+    verified: HAGR download and legal pages
+
+  - id: gencode_mouse_m39
+    title: GENCODE mouse M39 comprehensive annotation (GRCm39)
+    domains: [A, C]
+    tier: 1
+    access: open
+    method: http
+    url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M39/gencode.vM39.annotation.gtf.gz
+    dest: reference/gencode/gencode.vM39.annotation.gtf.gz
+    license: EMBL-EBI terms of use (open)
+    attribution: Frankish et al., GENCODE
+    permitted_uses: [research, commercial]
+    verified: GENCODE mouse release page (current = M39)
+  - id: gencode_human_v50
+    title: GENCODE human release 50 comprehensive annotation (GRCh38.p14)
+    domains: [A, C]
+    tier: 1
+    access: open
+    method: http
+    url: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.annotation.gtf.gz
+    dest: reference/gencode/gencode.v50.annotation.gtf.gz
+    license: EMBL-EBI terms of use (open)
+    attribution: Frankish et al., GENCODE
+    permitted_uses: [research, commercial]
+    verified: GENCODE human release page (current = 50)
+  - id: mgi_mouse_human_orthologs
+    title: MGI mouse-human homology classes
+    domains: [C]
+    tier: 1
+    access: open
+    method: http
+    url: https://www.informatics.jax.org/downloads/reports/HOM_MouseHumanSequence.rpt
+    dest: reference/orthology/HOM_MouseHumanSequence.rpt
+    license: MGI copyright notice (free use with citation)
+    attribution: Mouse Genome Informatics, The Jackson Laboratory
+    permitted_uses: [research, commercial]
+    verified: MGI reports index
+  - id: go_basic
+    title: Gene Ontology (go-basic.obo)
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://purl.obolibrary.org/obo/go/go-basic.obo
+    dest: reference/ontology/go-basic.obo
+    license: CC BY 4.0
+    attribution: Gene Ontology Consortium
+    permitted_uses: [research, commercial]
+    verified: GO ontology download page
+  - id: go_annotations_mouse
+    title: GO annotations, mouse (MOD-centric GAF)
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://current.geneontology.org/annotations/gaf/MOUSE-mod.gaf.gz
+    dest: reference/ontology/MOUSE-mod.gaf.gz
+    license: CC BY 4.0
+    attribution: Gene Ontology Consortium
+    permitted_uses: [research, commercial]
+    verified: GO annotation downloads table
+  - id: go_annotations_human
+    title: GO annotations, human (UniProt-centric GAF)
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://current.geneontology.org/annotations/gaf/HUMAN-uniprot.gaf.gz
+    dest: reference/ontology/HUMAN-uniprot.gaf.gz
+    license: CC BY 4.0
+    attribution: Gene Ontology Consortium
+    permitted_uses: [research, commercial]
+    verified: GO annotation downloads table
+  - id: cell_ontology
+    title: Cell Ontology (CL)
+    domains: [A, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://purl.obolibrary.org/obo/cl.obo
+    dest: reference/ontology/cl.obo
+    license: CC BY 4.0
+    attribution: Cell Ontology consortium
+    permitted_uses: [research, commercial]
+    verified: pattern (standard OBO Foundry PURL)
+  - id: uberon
+    title: Uberon anatomy ontology
+    domains: [A, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://purl.obolibrary.org/obo/uberon.obo
+    dest: reference/ontology/uberon.obo
+    license: CC BY 3.0
+    attribution: Uberon consortium
+    permitted_uses: [research, commercial]
+    verified: pattern (standard OBO Foundry PURL)
+  - id: reactome_pathways
+    title: Reactome pathway list
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://reactome.org/download/current/ReactomePathways.txt
+    dest: reference/reactome/ReactomePathways.txt
+    license: Creative Commons (see https://reactome.org/license)
+    attribution: Reactome
+    permitted_uses: [research, commercial]
+    verified: pattern (Reactome download page uses a version placeholder; 'current' is the long-standing alias)
+  - id: reactome_hierarchy
+    title: Reactome pathway hierarchy
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://reactome.org/download/current/ReactomePathwaysRelation.txt
+    dest: reference/reactome/ReactomePathwaysRelation.txt
+    license: Creative Commons (see https://reactome.org/license)
+    attribution: Reactome
+    permitted_uses: [research, commercial]
+    verified: pattern (as above)
+  - id: reactome_ensembl
+    title: Ensembl gene to lowest-level Reactome pathway
+    domains: [C, K]
+    tier: 1
+    access: open
+    method: http
+    url: https://reactome.org/download/current/Ensembl2Reactome.txt
+    dest: reference/reactome/Ensembl2Reactome.txt
+    license: Creative Commons (see https://reactome.org/license)
+    attribution: Reactome
+    permitted_uses: [research, commercial]
+    verified: pattern (as above)
+
+  # ------------------------------------------------------------------ tier 2
+  - id: tms_facs_all_tissues
+    title: Tabula Muris Senis, all tissues, Smart-seq2 (FACS), primary cells
+    domains: [A, B]
+    tier: 2
+    access: open
+    method: census
+    census:
+      census_version: "2025-11-08"
+      organism: Mus musculus
+      obs_value_filter: "assay == 'Smart-seq2' and is_primary_data == True"
+      collection_match: tabula muris senis
+      obs_column_names: [dataset_id, assay, cell_type, development_stage, donor_id, sex, tissue, tissue_general, disease, is_primary_data]
+      var_column_names: [soma_joinid, feature_id, feature_name, feature_length]
+    dest: processed/tms_facs_all_tissues.h5ad
+    license: CC BY 4.0
+    attribution: Tabula Muris Consortium (2020) Nature; CZ CELLxGENE Discover Census
+    permitted_uses: [research, commercial]
+    verified: as tms_liver_smartseq2
+    notes: Cross-tissue aging signatures. Several GB; needs about 16 GB RAM to build.
+  - id: gtex_v10_gene_tpm
+    title: GTEx v10 gene TPM, all tissues (open access)
+    domains: [B, C, N]
+    tier: 2
+    access: open
+    method: gcs
+    gcs: {bucket: adult-gtex, prefix: bulk-gex/v10/rna-seq/, pattern: 'gene_tpm\.gct\.gz$'}
+    dest: external/gtex/v10/
+    license: GTEx open-access data use policy
+    attribution: GTEx Consortium
+    permitted_uses: [research]
+    verified: bucket path gs://adult-gtex/bulk-gex/v10/rna-seq/ (CFDE); file name resolved at download time
+  - id: gtex_v10_annotations
+    title: GTEx v10 sample attributes and subject phenotypes (age brackets)
+    domains: [B, N]
+    tier: 2
+    access: open
+    method: gcs
+    gcs: {bucket: adult-gtex, prefix: annotations/v10/metadata-files/, pattern: '(SampleAttributesDS|SubjectPhenotypesDS)\.txt$', all: true}
+    dest: external/gtex/v10/
+    license: GTEx open-access data use policy
+    attribution: GTEx Consortium
+    permitted_uses: [research]
+    verified: pattern; resolved at download time
+  - id: hannum_methylation
+    title: Hannum et al. blood DNA methylation (GSE40279), series matrix
+    domains: [B]
+    tier: 2
+    access: open
+    method: http
+    url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE40nnn/GSE40279/matrix/GSE40279_series_matrix.txt.gz
+    dest: external/geo/GSE40279_series_matrix.txt.gz
+    license: NCBI GEO (no NCBI restrictions; submitter terms may apply)
+    attribution: Hannum et al. (2013) Molecular Cell
+    permitted_uses: [research]
+    verified: pattern (standard GEO series-matrix path)
+  - id: string_mouse
+    title: STRING v12.5 mouse protein links
+    domains: [C, K]
+    tier: 2
+    access: open
+    method: http
+    url: https://stringdb-downloads.org/download/protein.links.v12.5/10090.protein.links.v12.5.txt.gz
+    dest: reference/string/10090.protein.links.v12.5.txt.gz
+    license: CC BY 4.0
+    attribution: Szklarczyk et al., STRING
+    permitted_uses: [research, commercial]
+    verified: pattern (STRING 12.5 is current; species file naming per download page)
+  - id: string_human
+    title: STRING v12.5 human protein links
+    domains: [C, K]
+    tier: 2
+    access: open
+    method: http
+    url: https://stringdb-downloads.org/download/protein.links.v12.5/9606.protein.links.v12.5.txt.gz
+    dest: reference/string/9606.protein.links.v12.5.txt.gz
+    license: CC BY 4.0
+    attribution: Szklarczyk et al., STRING
+    permitted_uses: [research, commercial]
+    verified: pattern (as above)
+  - id: gwas_catalog_associations
+    title: NHGRI-EBI GWAS Catalog associations with ontology annotations
+    domains: [C, D]
+    tier: 2
+    access: open
+    method: http
+    url: https://ftp.ebi.ac.uk/pub/databases/gwas/releases/latest/gwas-catalog-associations_ontology-annotated-full.zip
+    dest: external/gwas/gwas-catalog-associations_ontology-annotated-full.zip
+    license: EMBL-EBI terms of use
+    attribution: Cerezo et al., GWAS Catalog
+    permitted_uses: [research, commercial]
+    verified: GWAS Catalog file-downloads page
+  - id: gwas_catalog_studies
+    title: NHGRI-EBI GWAS Catalog studies
+    domains: [C, D]
+    tier: 2
+    access: open
+    method: http
+    url: https://ftp.ebi.ac.uk/pub/databases/gwas/releases/latest/gwas-catalog-download-studies-v1.0.3.1.tsv
+    dest: external/gwas/gwas-catalog-studies-v1.0.3.1.tsv
+    license: EMBL-EBI terms of use
+    attribution: GWAS Catalog
+    permitted_uses: [research, commercial]
+    verified: GWAS Catalog file-downloads page
+  - id: opentargets_associations
+    title: Open Targets Platform overall direct target-disease associations (latest release)
+    domains: [E]
+    tier: 2
+    access: open
+    method: listing
+    listing:
+      - {index: "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/", pattern: '^(\d+)\.(\d+)/$'}
+      - {append: "output/association_overall_direct/"}
+      - {pattern: '\.parquet$', all: true}
+    dest: external/opentargets/association_overall_direct/
+    license: CC0 1.0
+    attribution: Open Targets Platform
+    permitted_uses: [research, commercial]
+    verified: pattern (release folder layout per Open Targets docs; dataset folder name checked at download time)
+  - id: opentargets_targets
+    title: Open Targets Platform target annotations (latest release)
+    domains: [E]
+    tier: 2
+    access: open
+    method: listing
+    listing:
+      - {index: "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/", pattern: '^(\d+)\.(\d+)/$'}
+      - {append: "output/target/"}
+      - {pattern: '\.parquet$', all: true}
+    dest: external/opentargets/target/
+    license: CC0 1.0
+    attribution: Open Targets Platform
+    permitted_uses: [research, commercial]
+    verified: pattern (as above)
+  - id: hpa_proteinatlas
+    title: Human Protein Atlas v25.1 summary table
+    domains: [E, N]
+    tier: 2
+    access: open
+    method: http
+    url: https://www.proteinatlas.org/download/proteinatlas.tsv.zip
+    dest: reference/hpa/proteinatlas.tsv.zip
+    license: CC BY 4.0
+    attribution: Uhlen et al., Human Protein Atlas (v25.1)
+    permitted_uses: [research, commercial]
+    verified: HPA download and licence pages
+  - id: hetionet
+    title: Hetionet v1.0 knowledge graph (JSON)
+    domains: [K]
+    tier: 2
+    access: open
+    method: http
+    url: https://media.githubusercontent.com/media/hetio/hetionet/main/hetnet/json/hetionet-v1.0.json.bz2
+    dest: external/kg/hetionet-v1.0.json.bz2
+    license: CC0 1.0 (repository); integrated sources keep their own licenses per edge
+    attribution: Himmelstein et al. (2017) eLife
+    permitted_uses: [research]
+    verified: hetionet repository README; URL answered 200 on 2026-10-30
+  - id: primekg
+    title: PrimeKG precision-medicine knowledge graph (kg.csv)
+    domains: [K, N]
+    tier: 2
+    access: open
+    method: http
+    url: https://dataverse.harvard.edu/api/access/datafile/6180620
+    dest: external/kg/primekg_kg.csv
+    license: see Harvard Dataverse record (not stated on the repository page)
+    attribution: Chandak et al. (2023) Scientific Data
+    permitted_uses: [research]
+    verified: PrimeKG repository README (the authors now recommend OptimusKG)
+
+  # ------------------------------------------------------------------ tier 3
+  - id: chembl_sqlite
+    title: ChEMBL (latest) SQLite
+    domains: [F, G]
+    tier: 3
+    access: open
+    method: listing
+    listing:
+      - {index: "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/latest/", pattern: 'chembl_(\d+)_sqlite\.tar\.gz$'}
+    dest: external/chembl/
+    license: CC BY-SA 3.0
+    attribution: Zdrazil et al., ChEMBL
+    permitted_uses: [research, commercial]
+    verified: pattern (file name resolved at download time); about 5 GB
+  - id: alphafold_mouse
+    title: AlphaFold DB mouse proteome structures
+    domains: [F]
+    tier: 3
+    access: open
+    method: listing
+    listing:
+      - {index: "https://ftp.ebi.ac.uk/pub/databases/alphafold/latest/", pattern: 'UP000000589_10090_MOUSE_v(\d+)\.tar$'}
+    dest: external/alphafold/
+    license: CC BY 4.0
+    attribution: Varadi et al., AlphaFold DB
+    permitted_uses: [research, commercial]
+    verified: pattern (version resolved at download time); several GB
+  - id: alphafold_human
+    title: AlphaFold DB human proteome structures
+    domains: [F]
+    tier: 3
+    access: open
+    method: listing
+    listing:
+      - {index: "https://ftp.ebi.ac.uk/pub/databases/alphafold/latest/", pattern: 'UP000005640_9606_HUMAN_v(\d+)\.tar$'}
+    dest: external/alphafold/
+    license: CC BY 4.0
+    attribution: Varadi et al., AlphaFold DB
+    permitted_uses: [research, commercial]
+    verified: pattern; several GB
+  - id: tdc_admet
+    title: Therapeutics Data Commons ADMET benchmark group
+    domains: [G]
+    tier: 3
+    access: open
+    method: manual
+    instructions: "pip install PyTDC; python -c \"from tdc.benchmark_group import admet_group; admet_group(path='<data root>/external/tdc')\""
+    dest: external/tdc/
+    license: per-dataset (see TDC documentation)
+    attribution: Huang et al., Therapeutics Data Commons
+    permitted_uses: [research]
+    verified: not checked (TDC downloads from Harvard Dataverse)
+  - id: depmap_crispr
+    title: DepMap CRISPR gene effect (latest public release)
+    domains: [E]
+    tier: 3
+    access: open
+    method: manual
+    instructions: Download CRISPRGeneEffect.csv and Model.csv from the DepMap portal 'Downloads' section (the portal asks not to scrape it), then place them in external/depmap/.
+    dest: external/depmap/
+    license: see DepMap release terms (public releases are typically CC BY 4.0)
+    attribution: DepMap, Broad Institute
+    permitted_uses: [research]
+    verified: portal asks for manual download
+  - id: replogle_perturbseq
+    title: Replogle et al. (2022) genome-scale Perturb-seq, processed
+    domains: [H, D]
+    tier: 3
+    access: open
+    method: manual
+    instructions: Download the processed K562 essential-gene and RPE1 h5ad files from the figshare+ record linked in Replogle et al. (2022) Cell, into external/perturbseq/.
+    dest: external/perturbseq/
+    license: see figshare record
+    attribution: Replogle et al. (2022) Cell
+    permitted_uses: [research]
+    verified: not checked
+  - id: qm9
+    title: QM9 small-molecule quantum chemistry benchmark
+    domains: [I]
+    tier: 3
+    access: open
+    method: manual
+    instructions: Obtain through PyTorch Geometric (torch_geometric.datasets.QM9) or DeepChem loaders into external/qm9/.
+    dest: external/qm9/
+    license: see original figshare record (Ramakrishnan et al. 2014)
+    attribution: Ramakrishnan et al. (2014) Scientific Data
+    permitted_uses: [research]
+    verified: not checked
+  - id: biomodels
+    title: BioModels curated mechanistic models (SBML)
+    domains: [J]
+    tier: 3
+    access: open
+    method: api
+    instructions: Query https://www.ebi.ac.uk/biomodels/ per model when a digital-twin module needs one; nothing is bulk-downloaded.
+    license: CC0 1.0 (curated models)
+    attribution: BioModels, EMBL-EBI
+    permitted_uses: [research, commercial]
+    verified: not checked
+  - id: clinicaltrials_gov
+    title: ClinicalTrials.gov registry (API v2)
+    domains: [N, M]
+    tier: 3
+    access: open
+    method: api
+    instructions: Query https://clinicaltrials.gov/api/v2/studies on demand from the literature/clinical modules.
+    license: public domain (U.S. NLM); see ClinicalTrials.gov terms
+    attribution: U.S. National Library of Medicine
+    permitted_uses: [research, commercial]
+    verified: not checked
+  - id: openfda_faers
+    title: FDA adverse event reports (openFDA)
+    domains: [G, N]
+    tier: 3
+    access: open
+    method: api
+    instructions: Query https://api.fda.gov/drug/event.json on demand (an API key raises rate limits).
+    license: CC0 / public domain (openFDA)
+    attribution: U.S. FDA, openFDA
+    permitted_uses: [research, commercial]
+    verified: not checked
+  - id: europe_pmc
+    title: Europe PMC literature search and open-access full text
+    domains: [M]
+    tier: 3
+    access: open
+    method: api
+    instructions: Query https://www.ebi.ac.uk/europepmc/webservices/rest/search on demand; full text only for the open-access subset.
+    license: per article (open-access subset licenses vary)
+    attribution: Europe PMC
+    permitted_uses: [research]
+    verified: not checked
+  - id: curated_metagenomic
+    title: curatedMetagenomicData human microbiome profiles
+    domains: [P]
+    tier: 3
+    access: open
+    method: manual
+    instructions: Install the Bioconductor package curatedMetagenomicData in R and export the cohorts you need to external/microbiome/.
+    dest: external/microbiome/
+    license: Artistic-2.0 (package); per-study data terms
+    attribution: Pasolli et al. (2017) Nature Methods
+    permitted_uses: [research]
+    verified: not checked
+
+  # ------------------------------------------- registration / controlled access
+  - id: msigdb
+    title: MSigDB gene set collections
+    domains: [C]
+    tier: 2
+    access: registration
+    method: manual
+    instructions: Register at gsea-msigdb.org, accept the license for the collections you need, download GMT files into reference/msigdb/.
+    license: collection-specific (CC BY 4.0 for many; some collections restricted)
+    attribution: Subramanian et al. / Liberzon et al.
+    permitted_uses: [research]
+    verified: not checked
+  - id: drugbank
+    title: DrugBank full database
+    domains: [F, G]
+    tier: 3
+    access: registration
+    method: manual
+    instructions: Requires a DrugBank account and an academic or commercial license; download into external/drugbank/ after approval.
+    license: DrugBank license agreement
+    attribution: Knox et al., DrugBank
+    permitted_uses: [research]
+    verified: not checked
+  - id: gtex_protected
+    title: GTEx protected data (genotypes, raw reads) via dbGaP phs000424
+    domains: [C, N]
+    tier: 3
+    access: controlled
+    method: manual
+    instructions: Apply through dbGaP (study phs000424) with an institutional signing official; store only in an approved environment.
+    license: dbGaP data use certification
+    attribution: GTEx Consortium
+    permitted_uses: [approved_protocol_only]
+    verified: not checked
+  - id: tcga_controlled
+    title: TCGA controlled-access data via GDC
+    domains: [N, Q]
+    tier: 3
+    access: controlled
+    method: manual
+    instructions: Apply for dbGaP authorization, then use the GDC Data Transfer Tool in an approved environment.
+    license: dbGaP data use certification
+    attribution: TCGA Research Network
+    permitted_uses: [approved_protocol_only]
+    verified: not checked
+  - id: uk_biobank
+    title: UK Biobank
+    domains: [B, C, N]
+    tier: 3
+    access: controlled
+    method: manual
+    instructions: Apply through the UK Biobank Access Management System. Approved data is analysed inside the UK Biobank Research Analysis Platform, not downloaded here.
+    license: UK Biobank material transfer and access agreement
+    attribution: UK Biobank
+    permitted_uses: [approved_protocol_only]
+    verified: not checked

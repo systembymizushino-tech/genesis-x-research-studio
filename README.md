@@ -17,6 +17,7 @@ This is version 0.2, a from-scratch rebuild (30 Oct 2026) that implements the **
 | AGE-X: age-stage training and evaluation, all-donor splits, pseudobulk, gene-stability audit, inference | partially implemented | `modules/aging/age_x` |
 | Experiment readiness gate (fail-closed simulation) | partially implemented | `modules/experimental_science` |
 | Research dashboard | partially implemented | `apps/web` |
+| Dataset acquisition: 48-source manifest across the domains, checksummed resumable downloads, CELLxGENE Census queries, registration | partially implemented | `datasets/manifest.yaml`, `genesis-x data fetch` |
 | 17 other domains (genomics, causal, targets, molecules, quantum, digital twins, agents, ...) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
 
 The live status of every service and domain is in `modules/catalog.yaml` and at `GET /api/v1/system/modules`.
@@ -38,7 +39,7 @@ genesis-x worker                                          # second terminal: run
 cd apps/web && npm install && npm run dev                 # dashboard on http://localhost:3000
 ```
 
-Run the tests with `pytest` (63 tests: unit, contract, leakage, scientific, security, end-to-end).
+Run the tests with `pytest` (73 tests: unit, contract, leakage, scientific, security, end-to-end).
 
 ## Layout
 

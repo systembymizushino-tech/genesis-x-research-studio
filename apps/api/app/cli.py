@@ -102,6 +102,86 @@ def cmd_audit(args: argparse.Namespace) -> int:
     return 0 if result["valid"] else 1
 
 
+def cmd_data(args: argparse.Namespace) -> int:
+    import os
+
+    from genesis_x_data.acquisition import fetch_dataset, load_manifest, register_downloads
+
+    manifest = load_manifest()
+    selected = manifest.select(tier=args.tier, only=args.only.split(",") if args.only else None)
+    if args.action == "list":
+        for d in selected:
+            print(f"{d.id:28} tier {d.tier}  {d.access:12} {d.method:8} {d.license[:28]:28} {d.title}")
+        return 0
+    dest = Path(args.dest or os.getenv("GENESIS_DATA_ROOT") or "var/data").expanduser().resolve()
+    dest.mkdir(parents=True, exist_ok=True)
+    print(f"Manifest {manifest.manifest_version}; destination {dest}; {len(selected)} sources" + (" (dry run)" if args.dry_run else ""))
+    results = []
+    for spec in selected:
+        print(f"- {spec.id} [{spec.access}, {spec.method}, {spec.license}]")
+        result = fetch_dataset(spec, dest, dry_run=args.dry_run, force=args.force)
+        results.append(result)
+        if result.message:
+            print(f"  {result.status}: {result.message}")
+        for f in result.files:
+            size = f.get("bytes")
+            print(f"  {result.status}: {f['path']}" + (f" ({size / 1e6:,.1f} MB)" if size else "") + (f" sha256 {f['sha256'][:12]}..." if f.get("sha256") else ""))
+            census = f.get("census")
+            if census:
+                print(f"  census: {census['observed']}; {census['collection_filter']}")
+                if census["expectation_mismatches"]:
+                    print(f"  WARNING expectation mismatch: {census['expectation_mismatches']}")
+    counts = {}
+    for r in results:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    print("Summary:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    if args.register and not args.dry_run:
+        done = register_downloads(dest, [r.dataset_id for r in results if r.status in ("downloaded", "present")], database_url=_settings().database_url)
+        print(f"Registered {len(done)} datasets in the platform registry.")
+    return 1 if counts.get("failed") else 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    """Submit a workflow on a registered dataset and execute it in this process."""
+    import getpass
+
+    from sqlalchemy import select
+
+    from genesis_x_core.contracts import Role
+    from genesis_x_core.storage.db import make_engine, make_session_factory, session_scope
+    from genesis_x_core.storage.orm import Dataset, DatasetVersion
+    from genesis_x_governance.permissions import Principal
+    from genesis_x_workflows.engine import get_run, run_pending, submit
+    from workflows import load_all
+
+    load_all()
+    settings = _settings()
+    alembic_upgrade(settings.database_url)
+    factory = make_session_factory(make_engine(settings.database_url))
+    principal = Principal(args.as_user or getpass.getuser(), Role.RESEARCHER)
+    params = {}
+    for item in args.param or []:
+        key, _, value = item.partition("=")
+        params[key] = int(value) if value.lstrip("-").isdigit() else value
+    with session_scope(factory) as session:
+        inputs = {}
+        if args.dataset:
+            dataset = session.execute(select(Dataset).where(Dataset.name == args.dataset)).scalar_one_or_none()
+            if dataset is None:
+                print(f"No registered dataset named '{args.dataset}'. Run: genesis-x data fetch --only {args.dataset} --register")
+                return 2
+            version = session.execute(select(DatasetVersion).where(DatasetVersion.dataset_id == dataset.id).order_by(DatasetVersion.created_at.desc())).scalars().first()
+            inputs["dataset_version_id"] = version.id
+        run = submit(session, principal, args.workflow_id, inputs=inputs, parameters=params, dataset_permitted_uses=[dataset.permitted_uses] if args.dataset else [])
+        run_id = run.id
+    print(f"Submitted {args.workflow_id} as {run_id}; executing locally...")
+    run_pending(factory)
+    with session_scope(factory) as session:
+        run = get_run(session, run_id)
+        print(json.dumps({"run_id": run.id, "state": run.state, "error": run.error, "final": run.outputs.get("final")}, indent=2, default=str))
+        return 0 if run.state == "succeeded" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="genesis-x", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -131,7 +211,24 @@ def main(argv: list[str] | None = None) -> int:
     audit = sub.add_parser("audit", help="verify the tamper-evident audit chain")
     audit.add_argument("action", choices=["verify"])
     audit.set_defaults(func=cmd_audit)
+    run = sub.add_parser("run", help="submit a workflow and execute it locally")
+    run.add_argument("workflow_id")
+    run.add_argument("--dataset", help="registered dataset name; its newest version is the input")
+    run.add_argument("--param", action="append", help="workflow parameter key=value (repeatable)")
+    run.add_argument("--as-user", help="principal name recorded in provenance (default: OS user)")
+    run.set_defaults(func=cmd_run)
+    data = sub.add_parser("data", help="list or download datasets from datasets/manifest.yaml")
+    data.add_argument("action", choices=["list", "fetch"])
+    data.add_argument("--tier", type=int, default=None, help="include tiers up to this number (default: all for list, required for fetch unless --only)")
+    data.add_argument("--only", help="comma-separated dataset ids")
+    data.add_argument("--dest", help="data root (default: GENESIS_DATA_ROOT or var/data)")
+    data.add_argument("--dry-run", action="store_true", help="resolve sources and report sizes without downloading")
+    data.add_argument("--force", action="store_true", help="download again even if present")
+    data.add_argument("--register", action="store_true", help="register downloaded files as dataset versions")
+    data.set_defaults(func=cmd_data)
     args = parser.parse_args(argv)
+    if args.command == "data" and args.action == "fetch" and args.tier is None and not args.only:
+        parser.error("data fetch needs --tier N or --only id[,id]")
     return args.func(args)
 
 

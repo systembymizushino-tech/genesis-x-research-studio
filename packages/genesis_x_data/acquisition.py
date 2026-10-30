@@ -1,0 +1,419 @@
+"""Dataset acquisition: manifest, source resolution, checksummed downloads, lock file.
+
+Run on a machine with internet access:
+
+    genesis-x data fetch --tier 1 --dest /path/to/data --dry-run
+    genesis-x data fetch --tier 1 --dest /path/to/data --register
+
+Design rules:
+* Registration and controlled-access sources are never downloaded automatically.
+* Every file gets a SHA-256 and an entry in ``<dest>/genesis-x-downloads.json``
+  (source URL, resolved URL, license, retrieval time) so it can be registered
+  as a dataset version with its provenance.
+* Downloads resume, are written to a temporary name and only renamed when complete.
+* Sources are fetched one at a time with a descriptive User-Agent (some providers,
+  such as HAGR, ask users not to hammer their servers).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+MANIFEST_PATH = Path(__file__).resolve().parents[2] / "datasets" / "manifest.yaml"
+LOCK_NAME = "genesis-x-downloads.json"
+USER_AGENT = "GENESIS-X-Research-Studio dataset fetcher/0.2 (non-commercial research; one request at a time)"
+CHUNK = 1024 * 1024
+
+
+# --------------------------------------------------------------------------- manifest
+
+class CensusSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    census_version: str
+    organism: str
+    obs_value_filter: str
+    obs_column_names: list[str]
+    var_column_names: list[str]
+    collection_match: str | None = None
+    expect: dict[str, int] = Field(default_factory=dict)
+
+
+class GcsSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bucket: str
+    prefix: str
+    pattern: str
+    all: bool = False
+
+
+class ListingStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    index: str | None = None
+    pattern: str | None = None
+    append: str | None = None
+    all: bool = False
+
+
+class DatasetSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(pattern=r"^[a-z0-9_]+$")
+    title: str
+    domains: list[str]
+    tier: Literal[1, 2, 3]
+    access: Literal["open", "registration", "controlled"]
+    method: Literal["http", "listing", "gcs", "census", "api", "manual"]
+    url: str | None = None
+    listing: list[ListingStep] | None = None
+    gcs: GcsSpec | None = None
+    census: CensusSpec | None = None
+    instructions: str | None = None
+    dest: str | None = None
+    license: str
+    attribution: str
+    permitted_uses: list[str]
+    verified: str
+    notes: str | None = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> DatasetSpec:
+        needs = {"http": "url", "listing": "listing", "gcs": "gcs", "census": "census"}
+        if self.method in needs and getattr(self, needs[self.method]) is None:
+            raise ValueError(f"{self.id}: method '{self.method}' requires '{needs[self.method]}'")
+        if self.method in ("api", "manual") and not self.instructions:
+            raise ValueError(f"{self.id}: method '{self.method}' requires instructions")
+        if self.access != "open" and self.method != "manual":
+            raise ValueError(f"{self.id}: registration/controlled sources must use method 'manual'")
+        if self.method in ("http", "listing", "gcs", "census") and not self.dest:
+            raise ValueError(f"{self.id}: dest is required for downloadable sources")
+        if self.dest and (self.dest.startswith("/") or ".." in Path(self.dest).parts):
+            raise ValueError(f"{self.id}: dest must be a relative path inside the data root")
+        return self
+
+    @property
+    def downloadable(self) -> bool:
+        return self.access == "open" and self.method in ("http", "listing", "gcs", "census")
+
+
+class Manifest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: str
+    manifest_version: str
+    datasets: list[DatasetSpec]
+
+    @model_validator(mode="after")
+    def _unique(self) -> Manifest:
+        ids = [d.id for d in self.datasets]
+        dupes = {i for i in ids if ids.count(i) > 1}
+        if dupes:
+            raise ValueError(f"duplicate dataset ids: {sorted(dupes)}")
+        return self
+
+    def select(self, *, tier: int | None = None, only: list[str] | None = None) -> list[DatasetSpec]:
+        if only:
+            unknown = set(only) - {d.id for d in self.datasets}
+            if unknown:
+                raise ValueError(f"unknown dataset ids: {sorted(unknown)}")
+            return [d for d in self.datasets if d.id in only]
+        return [d for d in self.datasets if tier is None or d.tier <= tier]
+
+
+def load_manifest(path: str | Path | None = None) -> Manifest:
+    return Manifest.model_validate(yaml.safe_load(Path(path or MANIFEST_PATH).read_text(encoding="utf-8")))
+
+
+# --------------------------------------------------------------------------- resolution
+
+class _Links(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            for key, value in attrs:
+                if key == "href" and value:
+                    self.hrefs.append(value)
+
+
+def parse_index(html: str) -> list[str]:
+    """Entry names from an Apache/nginx-style directory index."""
+    parser = _Links()
+    parser.feed(html)
+    names = []
+    for href in parser.hrefs:
+        if href.startswith(("?", "#", "/", "..", "mailto:")) or "://" in href:
+            continue
+        names.append(urllib.parse.unquote(href))
+    return list(dict.fromkeys(names))
+
+
+def version_key(match: re.Match[str]) -> tuple:
+    groups = match.groups() or (match.group(0),)
+    return tuple(int(g) if g and g.isdigit() else (g or "") for g in groups)
+
+
+def pick(names: list[str], pattern: str, *, all_matches: bool = False) -> list[str]:
+    regex = re.compile(pattern)
+    matched = [(n, m) for n in names if (m := regex.search(n))]
+    if not matched:
+        return []
+    if all_matches:
+        return [n for n, _ in matched]
+    return [max(matched, key=lambda nm: version_key(nm[1]))[0]]
+
+
+Fetcher = Callable[[str], bytes]
+
+
+def http_get(url: str, timeout: float = 60) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - URLs come from the reviewed manifest
+        return response.read()
+
+
+def resolve_listing(steps: list[ListingStep], fetch: Fetcher = http_get) -> list[str]:
+    """Walk listing steps; returns one or more absolute URLs."""
+    base: str | None = None
+    urls: list[str] = []
+    for step in steps:
+        if step.index:
+            base = step.index
+        if step.append:
+            base = urllib.parse.urljoin(base or "", step.append)
+        if step.pattern:
+            if base is None:
+                raise ValueError("listing step has a pattern but no index")
+            names = parse_index(fetch(base).decode("utf-8", "replace"))
+            chosen = pick(names, step.pattern, all_matches=step.all)
+            if not chosen:
+                raise LookupError(f"nothing in {base} matches /{step.pattern}/ (found: {names[:15]})")
+            if step.all:
+                urls = [urllib.parse.urljoin(base, n) for n in chosen]
+                base = None
+            else:
+                base = urllib.parse.urljoin(base, chosen[0])
+    if base is not None:
+        urls = [base]
+    return urls
+
+
+def resolve_gcs(spec: GcsSpec, fetch: Fetcher = http_get) -> list[tuple[str, int | None]]:
+    """Public-bucket listing through the GCS JSON API (no credentials needed)."""
+    query = urllib.parse.urlencode({"prefix": spec.prefix, "delimiter": "/", "fields": "items(name,size),nextPageToken"})
+    payload = json.loads(fetch(f"https://storage.googleapis.com/storage/v1/b/{spec.bucket}/o?{query}"))
+    items = payload.get("items", [])
+    names = [i["name"] for i in items]
+    chosen = pick(names, spec.pattern, all_matches=spec.all)
+    if not chosen:
+        raise LookupError(f"no object under gs://{spec.bucket}/{spec.prefix} matches /{spec.pattern}/ (found: {names[:15]})")
+    sizes = {i["name"]: int(i["size"]) if "size" in i else None for i in items}
+    return [(f"https://storage.googleapis.com/{spec.bucket}/{urllib.parse.quote(n)}", sizes.get(n)) for n in chosen]
+
+
+# --------------------------------------------------------------------------- download
+
+@dataclass
+class FetchResult:
+    dataset_id: str
+    status: str  # downloaded | present | planned | skipped | failed | manual
+    files: list[dict[str, Any]] = field(default_factory=list)
+    message: str = ""
+
+
+def _remote_size(url: str) -> int | None:
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+            length = response.headers.get("Content-Length")
+            return int(length) if length else None
+    except (urllib.error.URLError, ValueError):
+        return None
+
+
+def download_file(url: str, target: Path, *, retries: int = 3) -> dict[str, Any]:
+    """Resumable download to ``target`` with SHA-256; atomic rename on completion."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_name(target.name + ".part")
+    for attempt in range(1, retries + 1):
+        offset = partial.stat().st_size if partial.exists() else 0
+        headers = {"User-Agent": USER_AGENT}
+        if offset:
+            headers["Range"] = f"bytes={offset}-"
+        try:
+            request = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
+                resumed = offset and response.status == 206
+                mode = "ab" if resumed else "wb"
+                with partial.open(mode) as handle:
+                    while chunk := response.read(CHUNK):
+                        handle.write(chunk)
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == retries:
+                raise
+            time.sleep(2 * attempt)
+    digest = hashlib.sha256()
+    with partial.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(CHUNK), b""):
+            digest.update(chunk)
+    partial.replace(target)
+    return {"path": str(target), "url": url, "sha256": digest.hexdigest(), "bytes": target.stat().st_size}
+
+
+def _census_download(spec: DatasetSpec, target: Path) -> dict[str, Any]:
+    try:
+        import cellxgene_census
+    except ImportError as exc:
+        raise RuntimeError("Install the [data] extra (cellxgene-census) on Linux or macOS (WSL on Windows) to use Census sources.") from exc
+    c = spec.census
+    assert c is not None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    value_filter = c.obs_value_filter
+    collection_note = "not requested"
+    with cellxgene_census.open_soma(census_version=c.census_version) as census:
+        if c.collection_match:
+            datasets = census["census_info"]["datasets"].read().concat().to_pandas()
+            hit = datasets[datasets["collection_name"].str.lower().str.contains(c.collection_match.lower(), regex=False)]
+            if len(hit):
+                ids = ", ".join(repr(x) for x in sorted(hit["dataset_id"]))
+                value_filter = f"({value_filter}) and dataset_id in [{ids}]"
+                collection_note = f"restricted to {len(hit)} datasets of collections matching '{c.collection_match}'"
+            else:
+                collection_note = f"no collection matched '{c.collection_match}'; filter applied without collection restriction"
+        adata = cellxgene_census.get_anndata(
+            census, organism=c.organism, obs_value_filter=value_filter, obs_column_names=c.obs_column_names, var_column_names=c.var_column_names
+        )
+    partial = target.with_name(target.name + ".part")
+    adata.write_h5ad(partial)
+    partial.replace(target)
+    digest = hashlib.sha256()
+    with target.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(CHUNK), b""):
+            digest.update(chunk)
+    observed = {"n_obs": int(adata.n_obs), "n_vars": int(adata.n_vars), "n_donors": int(adata.obs["donor_id"].nunique()) if "donor_id" in adata.obs else None}
+    mismatches = {k: {"expected": v, "observed": observed.get(k)} for k, v in c.expect.items() if observed.get(k) != v}
+    return {
+        "path": str(target), "url": f"census:{c.census_version}", "sha256": digest.hexdigest(), "bytes": target.stat().st_size,
+        "census": {"version": c.census_version, "obs_value_filter": value_filter, "collection_filter": collection_note, "observed": observed, "expectation_mismatches": mismatches},
+    }
+
+
+def _lock_path(dest_root: Path) -> Path:
+    return dest_root / LOCK_NAME
+
+
+def read_lock(dest_root: Path) -> dict[str, Any]:
+    path = _lock_path(dest_root)
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"datasets": {}}
+
+
+def write_lock(dest_root: Path, lock: dict[str, Any]) -> None:
+    path = _lock_path(dest_root)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(lock, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
+
+
+def plan_urls(spec: DatasetSpec, fetch: Fetcher = http_get) -> list[tuple[str, int | None]]:
+    if spec.method == "http":
+        return [(spec.url or "", None)]
+    if spec.method == "listing":
+        return [(u, None) for u in resolve_listing(spec.listing or [], fetch)]
+    if spec.method == "gcs":
+        assert spec.gcs is not None
+        return resolve_gcs(spec.gcs, fetch)
+    return []
+
+
+def _target_for(spec: DatasetSpec, dest_root: Path, url: str) -> Path:
+    assert spec.dest is not None
+    if spec.dest.endswith("/"):
+        name = urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/", 1)[-1])
+        return dest_root / spec.dest / name
+    return dest_root / spec.dest
+
+
+def fetch_dataset(spec: DatasetSpec, dest_root: Path, *, dry_run: bool = False, force: bool = False, log: Callable[[str], None] = print) -> FetchResult:
+    if not spec.downloadable:
+        return FetchResult(spec.id, "manual", message=f"[{spec.access}/{spec.method}] {spec.instructions}")
+    lock = read_lock(dest_root)
+    previous = lock["datasets"].get(spec.id)
+    if previous and not force and all(Path(f["path"]).is_file() for f in previous.get("files", [])):
+        return FetchResult(spec.id, "present", previous["files"], "already downloaded (use --force to refetch)")
+    try:
+        if spec.method == "census":
+            target = dest_root / (spec.dest or "")
+            if dry_run:
+                return FetchResult(spec.id, "planned", [{"path": str(target), "url": f"census:{spec.census.census_version}"}], spec.census.obs_value_filter)
+            log(f"  querying CELLxGENE Census {spec.census.census_version} (this can take minutes)")
+            files = [_census_download(spec, target)]
+        else:
+            urls = plan_urls(spec)
+            if dry_run:
+                planned = []
+                for url, size in urls:
+                    planned.append({"path": str(_target_for(spec, dest_root, url)), "url": url, "bytes": size if size is not None else _remote_size(url)})
+                return FetchResult(spec.id, "planned", planned)
+            files = []
+            for url, _size in urls:
+                log(f"  downloading {url}")
+                files.append(download_file(url, _target_for(spec, dest_root, url)))
+    except Exception as exc:  # noqa: BLE001 - reported per dataset; other datasets continue
+        return FetchResult(spec.id, "failed", message=f"{type(exc).__name__}: {exc}")
+    lock["datasets"][spec.id] = {
+        "title": spec.title, "license": spec.license, "attribution": spec.attribution, "permitted_uses": spec.permitted_uses,
+        "domains": spec.domains, "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "files": files,
+    }
+    write_lock(dest_root, lock)
+    return FetchResult(spec.id, "downloaded", files)
+
+
+def register_downloads(dest_root: Path, ids: list[str], *, database_url: str | None = None, principal_name: str = "dataset-fetcher") -> list[str]:
+    """Register downloaded files as dataset versions (checksummed, with license and permitted uses)."""
+    from sqlalchemy import select
+
+    from genesis_x_core.contracts import Role
+    from genesis_x_core.storage.db import make_engine, make_session_factory, session_scope
+    from genesis_x_core.storage.orm import Dataset
+    from genesis_x_data.registry import add_version, register_dataset
+    from genesis_x_governance.permissions import Principal
+
+    lock = read_lock(dest_root)
+    principal = Principal(principal_name, Role.RESEARCHER)
+    factory = make_session_factory(make_engine(database_url))
+    registered = []
+    with session_scope(factory) as session:
+        for dataset_id in ids:
+            entry = lock["datasets"].get(dataset_id)
+            if not entry:
+                continue
+            dataset = session.execute(select(Dataset).where(Dataset.name == dataset_id)).scalar_one_or_none()
+            if dataset is None:
+                dataset = register_dataset(session, principal, {
+                    "name": dataset_id, "source": entry["attribution"], "license": entry["license"],
+                    "permitted_uses": entry["permitted_uses"], "description": entry["title"],
+                })
+            version_label = entry["retrieved_at"][:10]
+            existing = {v.version for v in dataset.versions}
+            for index, file in enumerate(entry["files"]):
+                label = version_label if len(entry["files"]) == 1 else f"{version_label}#{index + 1}"
+                if label in existing:
+                    continue
+                add_version(session, principal, dataset.id, {"version": label, "path": file["path"],
+                                                             "lineage": {"source_url": file["url"], "retrieved_at": entry["retrieved_at"], **({"census": file["census"]} if "census" in file else {})}})
+            registered.append(dataset_id)
+    return registered

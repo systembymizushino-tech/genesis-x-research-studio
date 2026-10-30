@@ -33,19 +33,16 @@ npm run dev                      # http://localhost:3000
 ## Reproducing AGE-X on the real data
 
 ```bash
-# with GENESIS_DATA_ROOT=/home/geronet/AGE-X/data and GENESIS_AUTH_MODE=dev in .env
-curl -s -X POST localhost:8000/api/v1/datasets -H 'Content-Type: application/json' -d '{
-  "name": "tms-liver-smartseq2", "source": "Tabula Muris Senis via CELLxGENE Census", "organism": "Mus musculus",
-  "tissue": "liver", "assay": "Smart-seq2", "license": "CC-BY-4.0", "permitted_uses": ["research"]}'
-curl -s -X POST localhost:8000/api/v1/datasets/<DATASET_ID>/versions -H 'Content-Type: application/json' -d '{
-  "version": "2026-10", "path": "/home/geronet/AGE-X/data/processed/tms_liver_smartseq2.h5ad"}'
+# inside WSL, environment activated, .env loaded
+uv pip install 'cellxgene-census>=1.16'
+export GENESIS_DATA_ROOT=/mnt/c/Users/presi/AGE-X/data
+genesis-x data fetch --only tms_liver_smartseq2 --register      # CELLxGENE Census 2025-11-08 query, checksummed
 for wf in aging.train_stage_classifier aging.evaluate_all_donor_splits aging.pseudobulk_evaluation aging.gene_stability_audit; do
-  curl -s -X POST localhost:8000/api/v1/workflows/runs -H 'Content-Type: application/json' \
-    -d "{\"workflow_id\": \"$wf\", \"inputs\": {\"dataset_version_id\": \"<VERSION_ID>\"}}"
+  genesis-x run "$wf" --dataset tms_liver_smartseq2 --param seed=42
 done
 ```
 
-Check the license recorded for TMS before relying on `CC-BY-4.0`. Results land in `var/results/<run_id>/`, each with a `reproducibility-passport.json`, and are listed under `GET /api/v1/reports/runs/<run_id>`.
+If you prefer the copy already in WSL (`/home/geronet/AGE-X/data/processed/tms_liver_smartseq2.h5ad`), set `GENESIS_DATA_ROOT=/home/geronet/AGE-X/data` and register it with `POST /api/v1/datasets` and `/versions` instead. Results land in `var/results/<run_id>/`, each with a `reproducibility-passport.json`, and are listed under `GET /api/v1/reports/runs/<run_id>`. The full dataset catalog and the download instructions are in `docs/data_governance/DATASETS.md`.
 
 ## Authentication
 
