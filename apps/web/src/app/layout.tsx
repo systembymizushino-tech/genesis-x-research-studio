@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { HoloStage } from "@/components/holo/HoloStage";
+import { Hud } from "@/components/holo/Hud";
 import { TopRail } from "@/components/TopRail";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <HoloStage />
         <TopRail />
         <main id="content" className="main">{children}</main>
+        <Hud />
       </body>
     </html>
   );

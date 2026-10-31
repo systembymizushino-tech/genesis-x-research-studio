@@ -12,6 +12,11 @@ export const shared = {
   uRevealMax: { value: 4.2 },
   uGlitch: { value: 1 },
   uPixelRatio: { value: 1 },
+  uPointer: { value: new THREE.Vector3(0, -100, 0) }, // where the pointer meets the projection plane (world)
+  uTouch: { value: 0 }, // 0..1, eases in while the pointer is over the canvas
+  uMorph: { value: 1 }, // particle assembly progress
+  uRest: { value: 0.2 }, // brightness of landed particles
+  uBoot: { value: 1 }, // projector ignition on first load
 };
 
 /** Light colours of the projection (sRGB hex). Working capability = beam cyan; planned = ghost violet. */
@@ -73,10 +78,13 @@ const HOLO_VERT = /* glsl */ `
   uniform float uTime;
   uniform float uGlitch;
   uniform vec3 uColor;
+  uniform vec3 uPointer;
+  uniform float uTouch;
   varying vec3 vNormalV;
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec3 vColor;
+  varying float vTouch;
   void main() {
     vec4 local = vec4(position, 1.0);
     vec3 n = normal;
@@ -90,6 +98,12 @@ const HOLO_VERT = /* glsl */ `
     float band = floor(world.y * 7.0);
     float r = fract(sin(band * 91.7 + tick * 13.1) * 43758.5453);
     world.x += step(0.982, r) * (r - 0.982) * 7.0 * uGlitch;
+    // Touch: the projection ripples and brightens around the pointer.
+    float pd = distance(world.xyz, uPointer);
+    float touch = uTouch * exp(-pd * pd * 1.4);
+    vec3 nw = normalize(mat3(modelMatrix) * n);
+    world.xyz += nw * touch * 0.07 * sin(uTime * 13.0 - pd * 10.0);
+    vTouch = touch;
     vWorld = world.xyz;
     vec4 mv = viewMatrix * world;
     vViewDir = normalize(-mv.xyz);
@@ -117,6 +131,7 @@ const HOLO_FRAG = /* glsl */ `
   varying vec3 vViewDir;
   varying vec3 vWorld;
   varying vec3 vColor;
+  varying float vTouch;
   vec3 film(float t) {
     // Thin-film interference: the colour shifts with viewing angle, like a real hologram foil.
     return 0.5 + 0.5 * cos(6.28318 * (vec3(0.02, 0.36, 0.68) + t));
@@ -133,8 +148,8 @@ const HOLO_FRAG = /* glsl */ `
     vec3 irid = film(fres * 0.55 + vWorld.y * 0.07 + uTime * 0.025);
     vec3 col = mix(vColor, vColor * 0.55 + irid * 0.75, uIrid * fres);
     float a = (uBase + fres * 1.15) * scan * bands * flicker * uOpacity;
-    col = col * uIntensity + vec3(0.8, 1.0, 1.0) * edge * 2.2;
-    gl_FragColor = vec4(col, clamp(a + edge, 0.0, 1.0));
+    col = col * uIntensity + vec3(0.8, 1.0, 1.0) * edge * 2.2 + vec3(0.55, 1.0, 1.0) * vTouch * 1.4;
+    gl_FragColor = vec4(col, clamp(a + edge + vTouch * 0.35, 0.0, 1.0));
     #include <colorspace_fragment>
   }
 `;
@@ -160,6 +175,8 @@ export function holoMaterial(opts: HoloOptions = {}) {
       uReveal: shared.uReveal,
       uRevealMin: shared.uRevealMin,
       uRevealMax: shared.uRevealMax,
+      uPointer: shared.uPointer,
+      uTouch: shared.uTouch,
       uColor: { value: new THREE.Color(opts.color ?? PALETTE.beam) },
       uOpacity: { value: opts.opacity ?? 1 },
       uFresnel: { value: opts.fresnel ?? 2.0 },

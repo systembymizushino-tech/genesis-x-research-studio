@@ -2,7 +2,6 @@
 
 import { Html } from "@react-three/drei";
 
-import { useHolo } from "./store";
 import type { Callout } from "./types";
 
 /** Annotated-specimen labels: a leader line from a point on the projection to a reading. */
@@ -22,20 +21,6 @@ export function Callouts({ items }: { items: Callout[] }) {
         </Html>
       ))}
     </>
-  );
-}
-
-/** Hover read-out for whatever the pointer is over. */
-export function HoverTip() {
-  const hover = useHolo((s) => s.hover);
-  if (!hover) return null;
-  return (
-    <Html position={hover.position} zIndexRange={[20, 10]} style={{ pointerEvents: "none" }}>
-      <div className="holo-tip" role="status">
-        <strong>{hover.title}</strong>
-        <span>{hover.detail}</span>
-      </div>
-    </Html>
   );
 }
 

@@ -16,11 +16,16 @@ const RING_FRAG = /* glsl */ `
   uniform float uDuty;
   uniform float uOpacity;
   uniform float uPulse;
+  uniform float uBoot;
+  uniform float uIndex;
   uniform vec3 uColor;
   varying vec3 vLocal;
   void main() {
     float angle = atan(vLocal.z, vLocal.x) / 6.28318 + 0.5;
     float dash = step(uDuty, fract(angle * uDashes + uTime * uSpeed));
+    // Ignition: rings light one after another, each sweeping around once.
+    float on = clamp(uBoot * 5.0 - uIndex * 0.7, 0.0, 1.0);
+    if (angle > on) discard;
     float a = (0.25 + dash * 0.75) * uOpacity * (1.0 + uPulse * 2.5);
     gl_FragColor = vec4(uColor * (1.4 + uPulse * 2.0), a);
     #include <colorspace_fragment>
@@ -52,15 +57,18 @@ const BEAM_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uPulse;
+  uniform float uBoot;
   uniform vec3 uColor;
   varying vec2 vUv;
   varying vec3 vNormalV;
   varying vec3 vViewDir;
   void main() {
+    float power = smoothstep(0.55, 1.0, uBoot);
+    if (vUv.y > power * 1.02) discard;
     float rim = pow(1.0 - abs(dot(normalize(vNormalV), normalize(vViewDir))), 1.4);
     float height = pow(1.0 - vUv.y, 1.7);
     float streak = 0.55 + 0.45 * sin(vUv.x * 6.28318 * 34.0 + uTime * 0.6) * sin(vUv.x * 6.28318 * 7.0 - uTime * 0.25);
-    float a = height * (0.05 + rim * 0.16) * (0.7 + 0.3 * streak) * uOpacity * (1.0 + uPulse * 1.5);
+    float a = height * (0.05 + rim * 0.16) * (0.7 + 0.3 * streak) * uOpacity * (1.0 + uPulse * 1.5) * power;
     gl_FragColor = vec4(uColor, a);
     #include <colorspace_fragment>
   }
@@ -91,6 +99,7 @@ const DUST_VERT = /* glsl */ `
 
 const DUST_FRAG = /* glsl */ `
   uniform float uTime;
+  uniform float uBoot;
   varying float vSeed;
   varying float vFade;
   void main() {
@@ -100,18 +109,20 @@ const DUST_FRAG = /* glsl */ `
     vec3 cyan = vec3(0.39, 0.96, 1.0);
     vec3 violet = vec3(0.63, 0.55, 1.0);
     vec3 col = mix(cyan, violet, step(0.78, vSeed));
-    gl_FragColor = vec4(col * 1.2, soft * twinkle * vFade * 0.38);
+    gl_FragColor = vec4(col * 1.2, soft * twinkle * vFade * 0.38 * smoothstep(0.6, 1.0, uBoot));
     #include <colorspace_fragment>
   }
 `;
 
-function ringMaterial(color: string, dashes: number, duty: number, speed: number, opacity: number) {
+function ringMaterial(color: string, dashes: number, duty: number, speed: number, opacity: number, index: number) {
   return new THREE.ShaderMaterial({
     vertexShader: RING_VERT,
     fragmentShader: RING_FRAG,
     uniforms: {
       uTime: shared.uTime,
       uPulse: emitterPulse,
+      uBoot: shared.uBoot,
+      uIndex: { value: index },
       uSpeed: { value: speed },
       uDashes: { value: dashes },
       uDuty: { value: duty },
@@ -131,11 +142,11 @@ export const emitterPulse = { value: 0 };
 export function Emitter({ dust }: { dust: number }) {
   const rings = useMemo(
     () => [
-      { inner: 1.18, outer: 1.24, mat: ringMaterial(PALETTE.beam, 1, 0.0, 0, 0.9) },
-      { inner: 1.36, outer: 1.46, mat: ringMaterial(PALETTE.beam, 48, 0.55, 0.035, 0.75) },
-      { inner: 1.62, outer: 1.66, mat: ringMaterial(PALETTE.violet, 6, 0.3, -0.02, 0.6) },
-      { inner: 2.05, outer: 2.08, mat: ringMaterial(PALETTE.beam, 120, 0.7, 0.012, 0.35) },
-      { inner: 2.9, outer: 2.92, mat: ringMaterial(PALETTE.violet, 1, 0.0, 0, 0.18) },
+      { inner: 1.18, outer: 1.24, mat: ringMaterial(PALETTE.beam, 1, 0.0, 0, 0.9, 0) },
+      { inner: 1.36, outer: 1.46, mat: ringMaterial(PALETTE.beam, 48, 0.55, 0.035, 0.75, 1) },
+      { inner: 1.62, outer: 1.66, mat: ringMaterial(PALETTE.violet, 6, 0.3, -0.02, 0.6, 2) },
+      { inner: 2.05, outer: 2.08, mat: ringMaterial(PALETTE.beam, 120, 0.7, 0.012, 0.35, 3) },
+      { inner: 2.9, outer: 2.92, mat: ringMaterial(PALETTE.violet, 1, 0.0, 0, 0.18, 4) },
     ],
     [],
   );
@@ -144,7 +155,7 @@ export function Emitter({ dust }: { dust: number }) {
       new THREE.ShaderMaterial({
         vertexShader: BEAM_VERT,
         fragmentShader: BEAM_FRAG,
-        uniforms: { uTime: shared.uTime, uPulse: emitterPulse, uOpacity: { value: 1 }, uColor: { value: new THREE.Color(PALETTE.beam) } },
+        uniforms: { uTime: shared.uTime, uPulse: emitterPulse, uBoot: shared.uBoot, uOpacity: { value: 1 }, uColor: { value: new THREE.Color(PALETTE.beam) } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -176,7 +187,7 @@ export function Emitter({ dust }: { dust: number }) {
       new THREE.ShaderMaterial({
         vertexShader: DUST_VERT,
         fragmentShader: DUST_FRAG,
-        uniforms: { uTime: shared.uTime, uPixelRatio: shared.uPixelRatio, uHeight: { value: BEAM_HEIGHT }, uBase: { value: 0 } },
+        uniforms: { uTime: shared.uTime, uBoot: shared.uBoot, uPixelRatio: shared.uPixelRatio, uHeight: { value: BEAM_HEIGHT }, uBase: { value: 0 } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,

@@ -2,6 +2,7 @@
 
 import type { ThreeEvent } from "@react-three/fiber";
 
+import { sound } from "./audio";
 import { useHolo } from "./store";
 
 /** Global motion multiplier: 0 when the visitor prefers reduced motion. */
@@ -22,7 +23,8 @@ export function useInteract() {
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
       document.body.style.cursor = target.href ? "pointer" : "default";
-      setHover({ id: target.id, title: target.title, detail: target.detail, position: [e.point.x, e.point.y + 0.3, e.point.z] });
+      setHover({ id: target.id, title: target.title, detail: target.detail, position: [e.point.x, e.point.y, e.point.z] });
+      sound.tick();
     },
     onPointerOut: () => {
       document.body.style.cursor = "";

@@ -20,7 +20,7 @@ export default async function Overview() {
     return (
       <>
         <Projection spec={noSignal()} />
-        <Hero title={<><span className="nobr">GENESIS-X</span> Research Studio</>} lede="The projection draws on the live platform API, which isn't answering.">
+        <Hero title="GENESIS-X Research Studio" lede="The projection draws on the live platform API, which isn't answering.">
           <ApiError code={registry.code} message={registry.message} />
         </Hero>
       </>
@@ -50,7 +50,7 @@ export default async function Overview() {
         }}
       />
       <Hero
-        title={<><span className="nobr">GENESIS-X</span> Research Studio</>}
+        title="GENESIS-X Research Studio"
         lede="Every foundation service and scientific domain, projected from the live module registry. Point at a node for its status; click it to open it in the registry."
         readings={readings}
       />

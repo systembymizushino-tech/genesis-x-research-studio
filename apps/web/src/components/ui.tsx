@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { DecodeText } from "./holo/DecodeText";
+
 export { when } from "@/lib/format";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -72,11 +74,11 @@ export interface Reading {
 }
 
 /** Page title over the projection. Readings are also drawn as callouts on the specimen on wide screens. */
-export function Hero({ title, lede, readings, children }: { title: ReactNode; lede: ReactNode; readings?: Reading[]; children?: ReactNode }) {
+export function Hero({ title, lede, readings, children }: { title: string; lede: ReactNode; readings?: Reading[]; children?: ReactNode }) {
   return (
     <section className="hero">
       <div className="hero-copy">
-        <h1>{title}</h1>
+        <h1><DecodeText text={title} /></h1>
         <p className="lede">{lede}</p>
         {readings?.length ? (
           <dl className="readings">
