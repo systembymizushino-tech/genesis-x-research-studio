@@ -39,7 +39,7 @@ export default async function EvidencePage() {
       <Projection
         spec={{
           scene: "ladder",
-          claims: items.map((c) => ({ id: c.id, statement: c.statement, maturity: c.maturity, status: c.status })),
+          claims: items.map((c) => ({ id: c.id, statement: c.statement, maturity: c.maturity, status: c.status, claimType: c.claim_type, createdBy: c.created_by, created: c.created_at })),
           callouts: leftColumn(readings.map((r, i) => ({ id: `e${i}`, ...r, tone: i === 3 ? "warn" : "live" })), -2.6, 2.0, 1.2),
         }}
       />

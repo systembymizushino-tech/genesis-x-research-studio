@@ -19,7 +19,13 @@ export const START_API = "genesis-x serve";
 
 export function registryNodes(registry: Registry): CoreNode[] {
   return [
-    ...registry.services.map((s) => ({ id: s.id, name: s.name, kind: "service" as const, status: s.status, href: `/modules#${s.id}` })),
-    ...registry.domains.map((d) => ({ id: d.id, name: d.name, kind: "domain" as const, status: d.status, href: `/modules#${d.id}` })),
+    ...registry.services.map((s) => ({
+      id: s.id, name: s.name, kind: "service" as const, status: s.status, href: `/modules#${s.id}`,
+      location: s.location, implemented: s.implemented, gaps: s.gaps,
+    })),
+    ...registry.domains.map((d) => ({
+      id: d.id, name: d.name, kind: "domain" as const, status: d.status, href: `/modules#${d.id}`,
+      location: d.location, api: d.api_namespace, layer: d.layer, related: d.additional_module,
+    })),
   ];
 }

@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { motion, useInteract, words } from "../interact";
+import { motion, type Target, useInteract, words } from "../interact";
 import { holoMaterial, PALETTE, polylineGeometry, pulseLineMaterial, ringPoints, segmentsGeometry, toneMaterial, toneOf } from "../materials";
 import { Callouts, Tag } from "../Overlay";
 import { useHolo } from "../store";
@@ -129,15 +129,36 @@ export function CoreScene({ nodes, callouts, labels }: { nodes: CoreNode[]; call
         <lineSegments geometry={links} material={linkMat} />
         {placed.map(({ node, pos, tone, size }) => {
           const detail = `${node.kind === "service" ? "Foundation service" : `Domain ${node.id}`}: ${words(node.status)}`;
+          const target: Target = {
+            id: node.id,
+            title: node.kind === "domain" ? `${node.id}  ${node.name}` : node.name,
+            kind: node.kind === "service" ? "Foundation service" : "Scientific domain",
+            detail,
+            href: node.href,
+            rows: [
+              ["Status", words(node.status)],
+              ["Code", node.location ?? "none yet"],
+              ...(node.api ? ([["API", `/api/v1/${node.api}`]] as [string, string][]) : []),
+              ...(node.layer ? ([["Layer", node.layer]] as [string, string][]) : []),
+              ...(node.related ? ([["Related module", node.related]] as [string, string][]) : []),
+            ],
+            body: [
+              node.implemented?.length ? `Implemented: ${node.implemented.join(", ")}.` : "",
+              node.gaps?.length ? `Gaps: ${node.gaps.join(", ")}.` : "",
+              node.status === "planned" ? "Planned: its API namespace answers 501 until it ships." : "",
+            ].filter(Boolean).join(" ") || undefined,
+          };
+          const handlers = interact(target);
           return (
             <group key={node.id} position={pos}>
               <mesh
+                {...handlers}
                 ref={(obj) => {
                   if (obj) nodeRefs.current.set(node.id, obj);
                   else nodeRefs.current.delete(node.id);
+                  handlers.ref(obj);
                 }}
                 material={materials.get(tone)}
-                {...interact({ id: node.id, title: node.name, detail, href: node.href })}
               >
                 <icosahedronGeometry args={[size, tone === "ghost" || tone === "quiet" ? 0 : 1]} />
               </mesh>

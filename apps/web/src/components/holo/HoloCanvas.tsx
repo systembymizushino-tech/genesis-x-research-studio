@@ -9,6 +9,7 @@ import * as THREE from "three";
 
 import { sound } from "./audio";
 import { Bokeh, Floor, Reticle, Streak, Sun } from "./Cinema";
+import { Capture, ExploreControls } from "./Controls";
 import { Emitter, EMITTER_Y, emitterPulse } from "./Emitter";
 import { motion } from "./interact";
 import { shared } from "./materials";
@@ -58,7 +59,7 @@ function Scene({ spec }: { spec: SceneSpec }) {
     case "vault":
       return <VaultScene datasets={spec.datasets} callouts={spec.callouts} />;
     case "chain":
-      return <ChainScene events={spec.events} firstInvalid={spec.firstInvalid} pending={spec.pending} callouts={spec.callouts} />;
+      return <ChainScene events={spec.events} firstInvalid={spec.firstInvalid} pending={spec.pending} callouts={spec.callouts} recent={spec.recent} />;
     case "dogma":
       return <DogmaScene chapter={spec.chapter} callouts={spec.callouts} />;
     case "nosignal":
@@ -77,7 +78,7 @@ let booted = false; // the projector ignites once per visit
  * Runs the show: shared uniforms, the projection timeline (particles fly, then the hologram
  * materialises), the projector ignition, camera moves, pointer tracking and the frame counter.
  */
-function Director({ specKey, scene, reduced, particles, onShock, onGlitch }: { specKey: string; scene: SceneName | null; reduced: boolean; particles: boolean; onShock: () => void; onGlitch: (on: boolean) => void }) {
+function Director({ specKey, scene, reduced, particles, explore, speed, onShock, onGlitch }: { specKey: string; scene: SceneName | null; reduced: boolean; particles: boolean; explore: boolean; speed: number; onShock: () => void; onGlitch: (on: boolean) => void }) {
   const { camera, gl } = useThree();
   const setFps = useHolo((s) => s.setFps);
   const start = useRef(-1);
@@ -117,7 +118,8 @@ function Director({ specKey, scene, reduced, particles, onShock, onGlitch }: { s
 
   useFrame((state, dt) => {
     const now = state.clock.elapsedTime;
-    shared.uTime.value = now;
+    // Hologram time runs at the chosen speed (slow motion, pause, double speed).
+    shared.uTime.value += dt * (reduced ? 0 : speed);
     shared.uPixelRatio.value = gl.getPixelRatio();
 
     // Projector ignition, once per visit.
@@ -156,7 +158,19 @@ function Director({ specKey, scene, reduced, particles, onShock, onGlitch }: { s
     }
 
     // Camera: each scene has its framing; a slow push-in after every change, a gentle drift, pointer parallax.
+    // In explore mode the visitor drives the camera instead.
     const [cy, cz, ly] = SHOTS[scene ?? "core"];
+    if (explore) {
+      ray.current.setFromCamera(pointer.current, camera);
+      if (ray.current.ray.intersectPlane(plane.current, hit.current)) shared.uPointer.value.copy(hit.current);
+      shared.uTouch.value = THREE.MathUtils.damp(shared.uTouch.value, inside.current && !reduced ? 1 : 0, 6, dt);
+      frames.current.n++;
+      if (now - frames.current.t >= 0.5) {
+        setFps(Math.round(frames.current.n / (now - frames.current.t)));
+        frames.current = { n: 0, t: now };
+      }
+      return;
+    }
     const push = reduced ? 0 : (1 - smooth(t / 3.2)) * 1.6;
     const drift = reduced ? 0 : Math.sin(now * 0.11) * 0.25;
     const k = reduced ? 0 : 1;
@@ -185,6 +199,7 @@ function Director({ specKey, scene, reduced, particles, onShock, onGlitch }: { s
  */
 function Stage({ children, stageRef }: { children: React.ReactNode; stageRef: React.RefObject<THREE.Group | null> }) {
   const { size, viewport } = useThree();
+  const placed = useRef(false);
   // Phones: small, in the top half of the screen, above the title.
   let x = 0;
   let y = 1.6;
@@ -199,11 +214,21 @@ function Stage({ children, stageRef }: { children: React.ReactNode; stageRef: Re
     y = 0.15;
     scale = 0.72;
   }
-  return (
-    <group ref={stageRef} position={[x, y, 0]} scale={scale}>
-      {children}
-    </group>
-  );
+  useFrame((_, dt) => {
+    const g = stageRef.current;
+    if (!g) return;
+    if (!placed.current) {
+      g.position.set(x, y, 0);
+      g.scale.setScalar(scale);
+      placed.current = true;
+      return;
+    }
+    // Glide to the new layout when the window is resized.
+    g.position.x = THREE.MathUtils.damp(g.position.x, x, 4, dt);
+    g.position.y = THREE.MathUtils.damp(g.position.y, y, 4, dt);
+    g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, scale, 4, dt));
+  });
+  return <group ref={stageRef}>{children}</group>;
 }
 
 function Effects({ quality, sun, shockRef, glitchRef }: { quality: Quality; sun: THREE.Mesh | null; shockRef: React.RefObject<ShockWaveEffect | null>; glitchRef: React.RefObject<GlitchEffect | null> }) {
@@ -248,6 +273,10 @@ export default function HoloCanvas() {
   const specKey = useHolo((s) => s.specKey);
   const quality = useHolo((s) => s.quality);
   const setWebgl = useHolo((s) => s.setWebgl);
+  const explore = useHolo((s) => s.explore);
+  const speed = useHolo((s) => s.speed);
+  const requestFocus = useHolo((s) => s.requestFocus);
+  const setExplore = useHolo((s) => s.setExplore);
   const [reduced, setReduced] = useState(false);
   const [dprCap, setDprCap] = useState(1);
   const [sun, setSun] = useState<THREE.Mesh | null>(null);
@@ -260,13 +289,17 @@ export default function HoloCanvas() {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
       setReduced(media.matches);
-      motion.scale = media.matches ? 0 : 1;
       shared.uGlitch.value = media.matches ? 0 : 1;
     };
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, []);
+
+  useEffect(() => {
+    motion.scale = reduced ? 0 : speed;
+    shared.uGlitch.value = reduced || speed === 0 ? 0 : 1;
+  }, [reduced, speed]);
 
   const cinematic = quality === "cinematic";
   const particles = SWARM[quality] > 0;
@@ -291,6 +324,8 @@ export default function HoloCanvas() {
         scene={spec?.scene ?? null}
         reduced={reduced}
         particles={particles}
+        explore={explore}
+        speed={speed}
         onShock={() => {
           const shock = shockRef.current;
           if (!shock) return;
@@ -303,17 +338,29 @@ export default function HoloCanvas() {
           if (glitchRef.current) glitchRef.current.mode = on ? GlitchMode.CONSTANT_MILD : GlitchMode.DISABLED;
         }}
       />
+      {explore ? <ExploreControls stageRef={stageRef} sceneRoot={sceneRoot} /> : null}
       <Stage stageRef={stageRef}>
         {cinematic ? <Floor /> : null}
         {cinematic ? <Sun ref={setSun} /> : null}
         <Emitter key={quality} dust={DUST[quality]} />
         {cinematic || quality === "ultra" ? <Streak /> : null}
-        <group ref={sceneRoot}>{spec ? <Scene key={specKey} spec={spec} /> : null}</group>
+        <group
+          ref={sceneRoot}
+          onDoubleClick={(e) => {
+            // Double-click zooms toward the point under the pointer.
+            e.stopPropagation();
+            if (!explore) setExplore(true);
+            requestFocus([e.point.x, e.point.y, e.point.z], 0.7);
+          }}
+        >
+          {spec ? <Scene key={specKey} spec={spec} /> : null}
+        </group>
         {particles ? <Swarm key={quality} count={SWARM[quality]} root={sceneRoot} frame={stageRef} specKey={specKey} size={cinematic ? 1.05 : 1.2} /> : null}
       </Stage>
       {cinematic ? <Bokeh /> : null}
       <Reticle />
       <Effects quality={quality} sun={cinematic ? sun : null} shockRef={shockRef} glitchRef={glitchRef} />
+      <Capture afterComposer={quality !== "eco"} />
     </Canvas>
   );
 }

@@ -36,7 +36,13 @@ export default async function DatasetsPage() {
       <Projection
         spec={{
           scene: "vault",
-          datasets: items.map((d) => ({ id: d.id, name: d.name, license: d.license, bytes: totalBytes(d), versions: d.versions.length, commercial: d.permitted_uses.includes("commercial") })),
+          datasets: items.map((d) => {
+            const latest = d.versions[d.versions.length - 1];
+            return {
+              id: d.id, name: d.name, license: d.license, bytes: totalBytes(d), versions: d.versions.length, commercial: d.permitted_uses.includes("commercial"),
+              description: d.description, uses: d.permitted_uses, versionId: latest?.id, versionLabel: latest?.version, sha: latest?.checksum_sha256, qc: latest?.qc_status, uri: latest?.uri,
+            };
+          }),
           callouts: leftColumn(readings.map((r, i) => ({ id: `d${i}`, ...r, tone: i === 3 ? "ghost" : "live" })), -2.5, 1.9, 1.15),
         }}
       />

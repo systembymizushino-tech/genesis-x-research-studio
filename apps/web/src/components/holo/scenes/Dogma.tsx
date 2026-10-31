@@ -6,9 +6,9 @@ import * as THREE from "three";
 
 import { type Base, BASE_COLOR } from "../bases";
 import { motion } from "../interact";
-import { holoMaterial, PALETTE } from "../materials";
+import { holoMaterial, holoTime, PALETTE } from "../materials";
 import { Callouts, Tag } from "../Overlay";
-import type { Callout } from "../types";
+import type { Callout, Target } from "../types";
 
 /**
  * From gene to protein, as six schematic holograms (not to scale). Each chapter is a separate
@@ -129,8 +129,8 @@ function Beads({ points, colors, radius, material, count }: { points: THREE.Vect
 
 function useSway(amount = 0.4, speed = 0.22) {
   const ref = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (ref.current) ref.current.rotation.y = Math.sin(state.clock.elapsedTime * speed) * amount * motion.scale;
+  useFrame(() => {
+    if (ref.current) ref.current.rotation.y = Math.sin(holoTime() * speed) * amount;
   });
   return ref;
 }
@@ -152,6 +152,50 @@ function useMats() {
     }),
     [],
   );
+}
+
+const PARTS: Record<string, { title: string; body: string }> = {
+  membrane: { title: "Cell membrane", body: "A lipid bilayer that encloses the cell and controls what enters and leaves it." },
+  nucleus: { title: "Nucleus", body: "Holds the chromosomes. Its double membrane is crossed by nuclear pores, through which mRNA leaves for the cytoplasm." },
+  nucleolus: { title: "Nucleolus", body: "A dense region inside the nucleus where ribosomal RNA is transcribed and ribosome subunits are assembled." },
+  mitochondria: { title: "Mitochondria", body: "Produce most of the cell’s ATP. They carry their own small genome and ribosomes." },
+  ribosomes: { title: "Ribosomes", body: "Protein factories made of rRNA and proteins, free in the cytoplasm or bound to the endoplasmic reticulum." },
+  er: { title: "Endoplasmic reticulum", body: "A membrane network around the nucleus. Ribosomes on its rough part make proteins that are secreted or placed in membranes." },
+  centromere: { title: "Centromere", body: "The constricted region that holds sister chromatids together and where spindle fibres attach during division." },
+  locus: { title: "Gene locus", body: "The position of a gene on a chromosome. GENCODE gives the locus of every annotated mouse and human gene." },
+  nucleosome: { title: "Nucleosomes", body: "About 147 base pairs of DNA wrapped around eight histone proteins, the first level of DNA packing; it also controls which genes can be read." },
+  backbone: { title: "Sugar-phosphate backbone", body: "Alternating deoxyribose sugars and phosphate groups that form each strand’s outside; the bases point inward." },
+  basepairs: { title: "Base pairs", body: "Adenine pairs with thymine (two hydrogen bonds) and guanine with cytosine (three). The pairing lets each strand template the other." },
+  promoter: { title: "Promoter", body: "A DNA sequence upstream of a gene where RNA polymerase and transcription factors bind to start transcription." },
+  exons: { title: "Exons", body: "The parts of a gene that remain in the mature mRNA after splicing; together they carry the protein-coding sequence and untranslated ends." },
+  introns: { title: "Introns", body: "Sequences inside a gene that are transcribed but removed from the RNA by the spliceosome before export." },
+  polymerase: { title: "RNA polymerase II", body: "The enzyme that transcribes protein-coding genes in eukaryotes. It reads the template strand 3′ to 5′ and builds RNA 5′ to 3′." },
+  template: { title: "Template strand", body: "The DNA strand that RNA polymerase reads; the mRNA is complementary to it." },
+  coding: { title: "Coding strand", body: "The DNA strand with the same sequence as the mRNA (with T in place of U)." },
+  mrna: { title: "Messenger RNA", body: "A single-stranded copy of a gene. RNA uses uracil (U) instead of thymine (T). AGE-X counts mRNA molecules per gene in each cell." },
+  cap: { title: "5′ cap", body: "A modified guanine added to the 5′ end of the mRNA; it protects the transcript and helps ribosomes find it." },
+  large: { title: "Large ribosomal subunit", body: "In eukaryotes the 60S subunit. Its rRNA forms the peptidyl transferase centre that links amino acids." },
+  small: { title: "Small ribosomal subunit", body: "In eukaryotes the 40S subunit. It binds the mRNA and checks codon–anticodon pairing." },
+  codons: { title: "Codons", body: "Groups of three mRNA bases. 61 of the 64 codons specify an amino acid; UAA, UAG and UGA mean stop; AUG also means start." },
+  trna: { title: "Transfer RNA", body: "An L-shaped RNA about 76 nucleotides long. Its anticodon pairs with a codon and its 3′ end carries the matching amino acid." },
+  sites: { title: "A, P and E sites", body: "A new tRNA enters the A (aminoacyl) site, the growing chain sits on the tRNA in the P (peptidyl) site, and the empty tRNA leaves from the E (exit) site." },
+  peptide: { title: "Growing peptide chain", body: "Amino acids joined by peptide bonds, emerging through the exit tunnel of the large subunit, N-terminus first." },
+  rrna: { title: "Ribosomal RNA", body: "rRNA is the ribosome’s catalytic core: the ribosome is a ribozyme, and its RNA forms each peptide bond." },
+  helix: { title: "Alpha helix", body: "A right-handed coil held by hydrogen bonds between backbone groups four residues apart, 3.6 residues per turn." },
+  sheet: { title: "Beta sheet", body: "Extended strands lying side by side, linked by backbone hydrogen bonds; here antiparallel." },
+  loop: { title: "Loop", body: "Irregular segments that connect helices and strands, often on the surface and often flexible." },
+  site: { title: "Active site", body: "A pocket shaped by the fold where a substrate or drug binds. Shown here as an example position." },
+  surface: { title: "Molecular surface", body: "The outline a solvent molecule can touch; its shape and charge decide what the protein interacts with." },
+  nterm: { title: "N-terminus", body: "The start of the chain, with a free amino group; made first by the ribosome." },
+  cterm: { title: "C-terminus", body: "The end of the chain, with a free carboxyl group; made last." },
+  chromatid: { title: "Sister chromatid", body: "After DNA replication each chromosome is two identical chromatids joined at the centromere; they separate when the cell divides." },
+};
+
+/** Information-panel entry for a labelled part. */
+function part(key: string, id = key): Target {
+  const p = PARTS[key];
+  const [first, ...rest] = p.body.split(/(?<=\.) /);
+  return { id: `bio-${id}`, title: p.title, kind: "Cell biology", detail: first, body: rest.join(" ") || undefined };
 }
 
 // ------------------------------------------------------------------ 1. cell
@@ -236,12 +280,12 @@ function CellChapter() {
         </mesh>
       ))}
       <Beads points={parts.ribosomes} colors={[PALETTE.beamHot]} radius={0.028} material={m.instanced} />
-      <Tag position={[1.95, 2.0, 0]} tone="ghost">cell membrane</Tag>
-      <Tag position={[0, 1.5, 0]} tone="live">nucleus (DNA lives here)</Tag>
-      <Tag position={[0.35, 0.68, 0.2]} tone="warn">nucleolus (makes rRNA)</Tag>
-      <Tag position={[1.3, -1.3, 1.4]} tone="warn">mitochondria</Tag>
-      <Tag position={[-1.9, 1.6, 1.0]} tone="valid">ribosomes</Tag>
-      <Tag position={[-1.75, -0.35, 0]} tone="live">endoplasmic reticulum</Tag>
+      <Tag position={[1.95, 2.0, 0]} tone="ghost" info={part("membrane")}>cell membrane</Tag>
+      <Tag position={[0, 1.5, 0]} tone="live" info={part("nucleus")}>nucleus (DNA lives here)</Tag>
+      <Tag position={[0.35, 0.68, 0.2]} tone="warn" info={part("nucleolus")}>nucleolus (makes rRNA)</Tag>
+      <Tag position={[1.3, -1.3, 1.4]} tone="warn" info={part("mitochondria")}>mitochondria</Tag>
+      <Tag position={[-1.9, 1.6, 1.0]} tone="valid" info={part("ribosomes")}>ribosomes</Tag>
+      <Tag position={[-1.75, -0.35, 0]} tone="live" info={part("er")}>endoplasmic reticulum</Tag>
     </group>
   );
 }
@@ -317,11 +361,11 @@ function ChromosomeChapter() {
           </mesh>
         </group>
       ))}
-      <Tag position={[-1.15, 1.7, 0]} tone="ghost">sister chromatid</Tag>
-      <Tag position={[1.2, 1.7, 0]} tone="live">sister chromatid</Tag>
-      <Tag position={[0.55, 0.05, 0]} tone="valid">centromere</Tag>
-      <Tag position={[parts.locus.x + 0.75, parts.locus.y - 0.2, 0]} tone="warn">gene locus</Tag>
-      <Tag position={[2.1, 2.0, 0.2]} tone="live">nucleosomes: DNA wound on histones</Tag>
+      <Tag position={[-1.15, 1.7, 0]} tone="ghost" info={part("chromatid", "chromatid-1")}>sister chromatid</Tag>
+      <Tag position={[1.2, 1.7, 0]} tone="live" info={part("chromatid", "chromatid-2")}>sister chromatid</Tag>
+      <Tag position={[0.55, 0.05, 0]} tone="valid" info={part("centromere")}>centromere</Tag>
+      <Tag position={[parts.locus.x + 0.75, parts.locus.y - 0.2, 0]} tone="warn" info={part("locus")}>gene locus</Tag>
+      <Tag position={[2.1, 2.0, 0.2]} tone="live" info={part("nucleosome")}>nucleosomes: DNA wound on histones</Tag>
     </group>
   );
 }
@@ -403,11 +447,11 @@ function DnaChapter() {
         <mesh position={[1.12, parts.promoterY + 0.22, 0]} material={m.hot}>
           <coneGeometry args={[0.1, 0.3, 12]} />
         </mesh>
-        <Tag position={[-1.0, 2.6, 0]} tone="live">sugar-phosphate backbone</Tag>
-        <Tag position={[1.25, -1.6, 0]} tone="valid">base pairs: A–T, G–C</Tag>
-        <Tag position={[1.7, parts.promoterY - 0.15, 0]} tone="valid">promoter: transcription starts here</Tag>
-        <Tag position={[1.55, parts.exonRings[2].y + 0.1, 0]} tone="warn">gene: exons (kept)</Tag>
-        <Tag position={[-1.45, (parts.exonRings[0].y + parts.exonRings[1].y) / 2, 0]} tone="ghost">introns (spliced out)</Tag>
+        <Tag position={[-1.0, 2.6, 0]} tone="live" info={part("backbone")}>sugar-phosphate backbone</Tag>
+        <Tag position={[1.25, -1.6, 0]} tone="valid" info={part("basepairs")}>base pairs: A–T, G–C</Tag>
+        <Tag position={[1.7, parts.promoterY - 0.15, 0]} tone="valid" info={part("promoter")}>promoter: transcription starts here</Tag>
+        <Tag position={[1.55, parts.exonRings[2].y + 0.1, 0]} tone="warn" info={part("exons")}>gene: exons (kept)</Tag>
+        <Tag position={[-1.45, (parts.exonRings[0].y + parts.exonRings[1].y) / 2, 0]} tone="ghost" info={part("introns")}>introns (spliced out)</Tag>
       </group>
     </group>
   );
@@ -461,8 +505,8 @@ function TranscriptionChapter() {
   const baseRef = useRef<THREE.InstancedMesh>(null);
   const capRef = useRef<THREE.Mesh>(null);
   const capLabel = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    const t = motion.scale ? (state.clock.elapsedTime % 8) / 6.5 : 1;
+  useFrame(() => {
+    const t = motion.scale ? (holoTime() % 8) / 6.5 : 1;
     const grown = Math.min(1, 0.2 + t * 0.8);
     const mesh = rnaMesh.current;
     if (mesh) {
@@ -492,12 +536,12 @@ function TranscriptionChapter() {
       <mesh ref={capRef} position={parts.cap} material={m.amber}>
         <sphereGeometry args={[0.1, 16, 12]} />
       </mesh>
-      <Tag position={[parts.center.x - 1.45, parts.center.y + 0.15, 0]} tone="ghost">RNA polymerase II</Tag>
-      <Tag position={[-0.95, -1.7, 0]} tone="live">template strand</Tag>
-      <Tag position={[-0.9, 2.5, 0]} tone="ghost">coding strand</Tag>
-      <Tag position={[2.1, 0.2, 0.4]} tone="valid">mRNA: U replaces T</Tag>
+      <Tag position={[parts.center.x - 1.45, parts.center.y + 0.15, 0]} tone="ghost" info={part("polymerase")}>RNA polymerase II</Tag>
+      <Tag position={[-0.95, -1.7, 0]} tone="live" info={part("template")}>template strand</Tag>
+      <Tag position={[-0.9, 2.5, 0]} tone="ghost" info={part("coding")}>coding strand</Tag>
+      <Tag position={[2.1, 0.2, 0.4]} tone="valid" info={part("mrna")}>mRNA: U replaces T</Tag>
       <group ref={capLabel} position={[parts.cap.x, parts.cap.y + 0.3, parts.cap.z]}>
-        <Tag position={[0, 0, 0]} tone="warn">5′ cap</Tag>
+        <Tag position={[0, 0, 0]} tone="warn" info={part("cap")}>5′ cap</Tag>
       </group>
     </group>
   );
@@ -539,8 +583,8 @@ function TranslationChapter() {
   const incoming = useRef<THREE.Group>(null);
   const leaving = useRef<THREE.Group>(null);
   const beadsRef = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    const cycle = motion.scale ? (state.clock.elapsedTime % 6) / 6 : 1;
+  useFrame(() => {
+    const cycle = motion.scale ? (holoTime() % 6) / 6 : 1;
     const ease = 1 - Math.pow(1 - Math.min(1, cycle * 1.4), 3);
     if (incoming.current) incoming.current.position.set(THREE.MathUtils.lerp(2.2, 0.55, ease), THREE.MathUtils.lerp(1.7, 0, ease), THREE.MathUtils.lerp(1.2, 0, ease));
     if (leaving.current) {
@@ -548,7 +592,7 @@ function TranslationChapter() {
       leaving.current.visible = cycle < 0.9;
     }
     // One more residue joins the chain every cycle.
-    const residues = motion.scale ? 6 + Math.floor((state.clock.elapsedTime / 6) % 10) : 16;
+    const residues = motion.scale ? 6 + Math.floor((holoTime() / 6) % 10) : 16;
     if (beadsRef.current) beadsRef.current.children.forEach((c, i) => (c.visible = i < residues));
   });
   const trnaGeom = (t: ReturnType<typeof trna>) => curve([[t.anchor.x, t.anchor.y, t.anchor.z], [t.elbow.x, t.elbow.y, t.elbow.z], [t.acceptor.x, t.acceptor.y, t.acceptor.z]]);
@@ -600,13 +644,13 @@ function TranslationChapter() {
           </mesh>
         ))}
       </group>
-      <Tag position={[0, 1.6, 0]} tone="ghost">large subunit (rRNA + proteins)</Tag>
-      <Tag position={[0, -1.65, 0]} tone="live">small subunit</Tag>
-      <Tag position={[1.9, -1.05, 0]} tone="valid">mRNA codons: 3 bases each</Tag>
-      <Tag position={[1.45, 2.05, 0.8]} tone="warn">tRNA brings an amino acid</Tag>
-      <Tag position={[-0.95, 0.05, 0.5]} tone="warn">E P A sites</Tag>
-      <Tag position={[0.45, 2.75, 0.2]} tone="live">growing peptide chain</Tag>
-      <Tag position={[-1.45, 0.85, 0]} tone="valid">rRNA joins amino acids</Tag>
+      <Tag position={[0, 1.6, 0]} tone="ghost" info={part("large")}>large subunit (rRNA + proteins)</Tag>
+      <Tag position={[0, -1.65, 0]} tone="live" info={part("small")}>small subunit</Tag>
+      <Tag position={[1.9, -1.05, 0]} tone="valid" info={part("codons")}>mRNA codons: 3 bases each</Tag>
+      <Tag position={[1.45, 2.05, 0.8]} tone="warn" info={part("trna")}>tRNA brings an amino acid</Tag>
+      <Tag position={[-0.95, 0.05, 0.5]} tone="warn" info={part("sites")}>E P A sites</Tag>
+      <Tag position={[0.45, 2.75, 0.2]} tone="live" info={part("peptide")}>growing peptide chain</Tag>
+      <Tag position={[-1.45, 0.85, 0]} tone="valid" info={part("rrna")}>rRNA joins amino acids</Tag>
     </group>
   );
 }
@@ -654,8 +698,8 @@ function ProteinChapter() {
     return { helices, loops, strands, sheetY, nTerm, cTerm };
   }, []);
   const site = useRef<THREE.Mesh>(null);
-  useFrame((state) => {
-    if (site.current) site.current.scale.setScalar(1 + 0.25 * Math.sin(state.clock.elapsedTime * 3) * motion.scale);
+  useFrame(() => {
+    if (site.current) site.current.scale.setScalar(1 + 0.25 * Math.sin(holoTime() * 3) * Math.min(1, motion.scale));
   });
   return (
     <group ref={sway} position={[0, 0.35, 0]}>
@@ -683,13 +727,13 @@ function ProteinChapter() {
       <mesh ref={site} position={[0.95, 0.35, 0.85]} material={m.hot}>
         <sphereGeometry args={[0.12, 16, 12]} />
       </mesh>
-      <Tag position={[-1.1, 1.55, 0]} tone="ghost">alpha helices</Tag>
-      <Tag position={[1.55, parts.sheetY, 0]} tone="warn">beta sheet</Tag>
-      <Tag position={[1.25, 0.95, 0.4]} tone="live">loop</Tag>
-      <Tag position={[1.65, 0.35, 0.85]} tone="valid">active site</Tag>
-      <Tag position={[-1.85, -1.15, 0]} tone="live">molecular surface</Tag>
-      <Tag position={[parts.nTerm.x - 0.2, parts.nTerm.y - 0.15, parts.nTerm.z]} tone="ghost">N-terminus</Tag>
-      <Tag position={[parts.cTerm.x - 0.1, parts.cTerm.y + 0.2, parts.cTerm.z]} tone="ghost">C-terminus</Tag>
+      <Tag position={[-1.1, 1.55, 0]} tone="ghost" info={part("helix")}>alpha helices</Tag>
+      <Tag position={[1.55, parts.sheetY, 0]} tone="warn" info={part("sheet")}>beta sheet</Tag>
+      <Tag position={[1.25, 0.95, 0.4]} tone="live" info={part("loop")}>loop</Tag>
+      <Tag position={[1.65, 0.35, 0.85]} tone="valid" info={part("site")}>active site</Tag>
+      <Tag position={[-1.85, -1.15, 0]} tone="live" info={part("surface")}>molecular surface</Tag>
+      <Tag position={[parts.nTerm.x - 0.2, parts.nTerm.y - 0.15, parts.nTerm.z]} tone="ghost" info={part("nterm")}>N-terminus</Tag>
+      <Tag position={[parts.cTerm.x - 0.1, parts.cTerm.y + 0.2, parts.cTerm.z]} tone="ghost" info={part("cterm")}>C-terminus</Tag>
     </group>
   );
 }

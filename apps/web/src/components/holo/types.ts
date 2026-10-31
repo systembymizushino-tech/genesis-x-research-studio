@@ -12,12 +12,37 @@ export interface Callout {
   tone?: Tone;
 }
 
+/** Something a viewer can act on from the information panel. */
+export interface TargetAction {
+  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations";
+  id: string;
+  label: string;
+}
+
+/** Everything the information panel shows about a clickable object. */
+export interface Target {
+  id: string;
+  title: string;
+  detail: string;
+  kind?: string;
+  rows?: [string, string][];
+  body?: string;
+  href?: string;
+  actions?: TargetAction[];
+}
+
 export interface CoreNode {
   id: string;
   name: string;
   kind: "service" | "domain";
   status: string;
   href?: string;
+  location?: string | null;
+  api?: string | null;
+  layer?: string;
+  related?: string | null;
+  implemented?: string[];
+  gaps?: string[];
 }
 
 export interface PipelineRun {
@@ -25,6 +50,10 @@ export interface PipelineRun {
   workflow: string;
   state: string;
   created: string;
+  version?: string;
+  finished?: string | null;
+  requestedBy?: string;
+  error?: string | null;
 }
 
 export interface LadderClaim {
@@ -32,12 +61,19 @@ export interface LadderClaim {
   statement: string;
   maturity: string;
   status: string;
+  claimType?: string;
+  createdBy?: string;
+  created?: string;
 }
 
 export interface LifecycleVersion {
   id: string;
   label: string;
   lifecycle: string;
+  validation?: string;
+  artifact?: string;
+  created?: string;
+  limitations?: string[];
 }
 
 export interface GaugeMetric {
@@ -45,6 +81,7 @@ export interface GaugeMetric {
   label: string;
   value: number; // 0..1
   tone: Tone;
+  explain?: string;
 }
 
 export interface VaultDataset {
@@ -54,6 +91,22 @@ export interface VaultDataset {
   bytes: number;
   versions: number;
   commercial: boolean;
+  description?: string | null;
+  uses?: string[];
+  versionId?: string;
+  versionLabel?: string;
+  sha?: string | null;
+  qc?: string;
+  uri?: string;
+}
+
+export interface AuditEntry {
+  seq: number;
+  operation: string;
+  actor: string;
+  outcome: string;
+  object: string;
+  created: string;
 }
 
 export type SceneSpec =
@@ -62,7 +115,7 @@ export type SceneSpec =
   | { scene: "ladder"; callouts: Callout[]; claims: LadderClaim[] }
   | { scene: "lifecycle"; callouts: Callout[]; versions: LifecycleVersion[]; gauge: GaugeMetric[]; donors: { id: string; heldout: boolean }[] }
   | { scene: "vault"; callouts: Callout[]; datasets: VaultDataset[] }
-  | { scene: "chain"; callouts: Callout[]; events: number; firstInvalid: number | null; pending: number }
+  | { scene: "chain"; callouts: Callout[]; events: number; firstInvalid: number | null; pending: number; recent?: AuditEntry[] }
   | { scene: "dogma"; callouts: Callout[]; chapter: number }
   | { scene: "nosignal"; callouts: Callout[] };
 
@@ -73,4 +126,10 @@ export interface HoverInfo {
   title: string;
   detail: string;
   position: Vec3;
+}
+
+export interface FocusRequest {
+  position: Vec3;
+  radius: number;
+  nonce: number;
 }

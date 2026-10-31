@@ -34,6 +34,28 @@ The dashboard draws each page's live data as a 3D hologram (WebGL, three.js) beh
 
 The **Biology** page is a guided, auto-playing tour from gene to protein in six holograms: a cell (membrane, nucleus and pores, nucleolus, chromatin, mitochondria, ribosomes, endoplasmic reticulum); a duplicated chromosome with its centromere and a gene locus unwinding into nucleosomes; the DNA double helix with colour-coded A–T and G–C base pairs and a gene with promoter, exons and introns; transcription by RNA polymerase II into mRNA with a 5′ cap; translation by a ribosome (rRNA and protein subunits) with tRNAs at the E, P and A sites and a growing peptide; and a folded protein with helices, a beta sheet, loops, surface and active site. The particles flow from one chapter's hologram into the next. Each chapter ties the biology to what the platform measures, with live numbers from the API (cells and genes in the AGE-X dataset, genes stable across folds, module status, which reference data is registered). The shapes are schematic, not to scale.
 
+**Explore mode** makes every hologram interactive. Open it with "Explore in 3D", the **E** key, or by clicking or double-clicking anything in a hologram; the page steps aside and the hologram fills the screen.
+
+* Drag to rotate, scroll or pinch to zoom, right-drag to pan. Double-click zooms toward that point.
+* Click an object, or a label in the Biology tour, to fly the camera to it and open its information panel: module status, code location and gaps; run state, timing, errors; claim statement and maturity; model lifecycle, validation and limitations; what each AGE-X gauge measure means; donor roles; dataset license, uses, size, checksum and location; audit-event operation and actor; definitions for every labelled part of the cell.
+* The panel's buttons call the platform: **Run again** or **Cancel run** for workflow runs, **Verify checksum** and **Run quality check** (single-cell H5AD files) for datasets, **Show evaluation records** for model versions. "Show in the list" jumps to the matching row on the page.
+* The search box finds any object in the current hologram by name; ← and → step through them.
+* The toolbar has zoom in/out, reset view, auto-rotate, speed (pause, 0.25×, 0.5×, 1×, 2× for slow-motion viewing), labels on/off, full screen and a PNG screenshot of the current frame with all effects.
+
+| Key | Action |
+|---|---|
+| E | Enter explore mode |
+| Esc | Close the panel, then leave explore mode |
+| + / − | Zoom in / out |
+| R or 0 | Reset the view |
+| W A S D | Tilt and rotate |
+| ← / → | Previous / next object |
+| / | Search |
+| Space | Auto-rotate |
+| L | Labels |
+| F | Full screen |
+| P | Screenshot |
+
 The quality picker in the top bar sets the load:
 
 | Level | What you get |

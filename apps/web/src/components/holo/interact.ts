@@ -1,28 +1,78 @@
 "use client";
 
 import type { ThreeEvent } from "@react-three/fiber";
+import * as THREE from "three";
 
 import { sound } from "./audio";
 import { useHolo } from "./store";
+import type { Target } from "./types";
 
-/** Global motion multiplier: 0 when the visitor prefers reduced motion. */
+export type { Target } from "./types";
+
+/** Global motion multiplier: 0 when the visitor prefers reduced motion, otherwise the chosen speed. */
 export const motion = { scale: 1 };
 
-export interface Target {
-  id: string;
-  title: string;
-  detail: string;
-  href?: string;
+// ------------------------------------------------------------------ registry of clickable objects
+
+interface Entry {
+  target: Target;
+  object: THREE.Object3D;
 }
 
-/** Pointer handlers that drive the hover read-out and optional navigation. */
+const registry = new Map<string, Entry>();
+let bumpQueued = false;
+
+function bump() {
+  if (bumpQueued) return;
+  bumpQueued = true;
+  queueMicrotask(() => {
+    bumpQueued = false;
+    useHolo.getState().bumpTargets();
+  });
+}
+
+/** Every clickable object currently projected, in a stable order (for search and next/previous). */
+export function listTargets(): Entry[] {
+  return [...registry.values()].filter((e) => e.object.parent);
+}
+
+export function focusOn(object: THREE.Object3D) {
+  const box = new THREE.Box3().setFromObject(object);
+  const sphere = box.isEmpty() ? new THREE.Sphere(object.getWorldPosition(new THREE.Vector3()), 0.4) : box.getBoundingSphere(new THREE.Sphere());
+  const c = sphere.center;
+  useHolo.getState().requestFocus([c.x, c.y, c.z], Math.max(0.9, Math.min(sphere.radius, 3)));
+}
+
+/** Select an object: open its information panel, enter explore mode and fly the camera to it. */
+export function selectTarget(id: string) {
+  const entry = registry.get(id);
+  if (!entry) return;
+  const state = useHolo.getState();
+  state.setSelected(entry.target);
+  if (!state.explore) state.setExplore(true);
+  focusOn(entry.object);
+  sound.tick();
+}
+
+/** Pointer handlers plus a ref that registers the object for search, keyboard stepping and focus. */
 export function useInteract() {
   const setHover = useHolo((s) => s.setHover);
-  const navigate = useHolo((s) => s.navigate);
   return (target: Target) => ({
+    ref: (object: THREE.Object3D | null) => {
+      if (object) {
+        const existing = registry.get(target.id);
+        if (!existing || existing.object !== object || existing.target !== target) {
+          registry.set(target.id, { target, object });
+          bump();
+        }
+      } else if (registry.get(target.id)) {
+        registry.delete(target.id);
+        bump();
+      }
+    },
     onPointerOver: (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
-      document.body.style.cursor = target.href ? "pointer" : "default";
+      document.body.style.cursor = "pointer";
       setHover({ id: target.id, title: target.title, detail: target.detail, position: [e.point.x, e.point.y, e.point.z] });
       sound.tick();
     },
@@ -31,11 +81,11 @@ export function useInteract() {
       setHover(null);
     },
     onClick: (e: ThreeEvent<MouseEvent>) => {
-      if (!target.href) return;
       e.stopPropagation();
       document.body.style.cursor = "";
       setHover(null);
-      navigate(target.href);
+      if (!registry.has(target.id)) registry.set(target.id, { target, object: e.object });
+      selectTarget(target.id);
     },
   });
 }
@@ -58,4 +108,9 @@ export const STATUS_WORDS: Record<string, string> = {
 
 export function words(status: string) {
   return STATUS_WORDS[status] ?? status.replaceAll("_", " ");
+}
+
+export function when(value: string | null | undefined) {
+  if (!value) return "—";
+  return new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 }

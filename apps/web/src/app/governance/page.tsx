@@ -58,6 +58,7 @@ export default async function GovernancePage() {
           events,
           firstInvalid: valid ? null : firstInvalid,
           pending: pending.length,
+          recent: audit.ok ? audit.data.items.map((e) => ({ seq: e.seq, operation: e.operation, actor: `${e.actor} (${e.actor_role})`, outcome: e.outcome, object: `${e.object_type}${e.object_id ? ` ${e.object_id}` : ""}`, created: e.created_at })) : [],
           callouts: leftColumn(readings.map((r, i) => ({ id: `a${i}`, ...r, tone: i === 0 ? (valid ? "live" : "fault") : i === 2 && pending.length ? "warn" : "live" })), -2.6, 1.6, 1.4),
         }}
       />

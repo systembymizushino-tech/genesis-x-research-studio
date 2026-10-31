@@ -58,7 +58,7 @@ export default async function WorkflowsPage() {
       <Projection
         spec={{
           scene: "pipeline",
-          runs: items.map((r) => ({ id: r.id, workflow: r.workflow_id, state: r.state, created: r.created_at })),
+          runs: items.map((r) => ({ id: r.id, workflow: r.workflow_id, state: r.state, created: r.created_at, version: r.workflow_version, finished: r.finished_at, requestedBy: r.requested_by, error: r.error?.message ?? null })),
           definitions: defs.ok ? defs.data.items.length : 0,
           callouts: leftColumn(readings.map((r, i) => ({ id: `w${i}`, ...r, tone: i === 1 && count("failed") ? "fault" : i === 2 ? "warn" : "live" }))),
         }}

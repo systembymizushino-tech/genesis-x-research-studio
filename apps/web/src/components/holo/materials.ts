@@ -19,6 +19,11 @@ export const shared = {
   uBoot: { value: 1 }, // projector ignition on first load
 };
 
+/** Hologram time in seconds: follows the speed control (slow motion, pause). */
+export function holoTime() {
+  return shared.uTime.value;
+}
+
 /** Light colours of the projection (sRGB hex). Working capability = beam cyan; planned = ghost violet. */
 export const PALETTE = {
   beam: "#63f5ff",

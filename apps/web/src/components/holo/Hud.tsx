@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { ExploreButton } from "./ExploreOverlay";
 import { useHolo } from "./store";
 
 const SCENE_NAMES: Record<string, string> = {
@@ -36,6 +37,7 @@ export function Hud() {
       <span><b>{scene ? SCENE_NAMES[scene] : "Warming up"}</b></span>
       <span><b>{fps || "—"}</b> fps</span>
       <span><b>{PARTICLES[quality]}</b> particles</span>
+      <ExploreButton className="hud-explore" />
     </aside>
   );
 }

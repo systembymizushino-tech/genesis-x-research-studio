@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 
-import type { HoverInfo, SceneSpec } from "./types";
+import type { FocusRequest, HoverInfo, SceneSpec, Target } from "./types";
 
 export type Quality = "cinematic" | "ultra" | "high" | "eco";
 
@@ -27,6 +27,20 @@ interface HoloState {
   webgl: "pending" | "ok" | "failed";
   fps: number;
   sound: boolean;
+  explore: boolean;
+  selected: Target | null;
+  focus: FocusRequest | null;
+  labels: boolean;
+  autoRotate: boolean;
+  speed: number;
+  targetsVersion: number;
+  setExplore: (on: boolean) => void;
+  setSelected: (target: Target | null) => void;
+  requestFocus: (position: [number, number, number], radius: number) => void;
+  setLabels: (on: boolean) => void;
+  setAutoRotate: (on: boolean) => void;
+  setSpeed: (speed: number) => void;
+  bumpTargets: () => void;
   setFps: (fps: number) => void;
   setSound: (on: boolean) => void;
   navigate: (href: string) => void;
@@ -44,6 +58,20 @@ export const useHolo = create<HoloState>((set) => ({
   quality: "cinematic", // the saved choice is applied after hydration (see HoloStage)
   fps: 0,
   sound: false,
+  explore: false,
+  selected: null,
+  focus: null,
+  labels: true,
+  autoRotate: false,
+  speed: 1,
+  targetsVersion: 0,
+  setExplore: (explore) => set(explore ? { explore } : { explore, selected: null, focus: null }),
+  setSelected: (selected) => set({ selected }),
+  requestFocus: (position, radius) => set({ focus: { position, radius, nonce: Math.random() } }),
+  setLabels: (labels) => set({ labels }),
+  setAutoRotate: (autoRotate) => set({ autoRotate }),
+  setSpeed: (speed) => set({ speed }),
+  bumpTargets: () => set((s) => ({ targetsVersion: s.targetsVersion + 1 })),
   setFps: (fps) => set({ fps }),
   setSound: (sound) => {
     try {
@@ -57,7 +85,7 @@ export const useHolo = create<HoloState>((set) => ({
   highlight: null,
   webgl: "pending",
   navigate: () => undefined,
-  setSpec: (spec, specKey) => set((s) => (s.specKey === specKey ? s : { spec, specKey, hover: null })),
+  setSpec: (spec, specKey) => set((s) => (s.specKey === specKey ? s : { spec, specKey, hover: null, selected: null, focus: null })),
   setQuality: (quality) => {
     try {
       window.localStorage.setItem(QUALITY_KEY, quality);

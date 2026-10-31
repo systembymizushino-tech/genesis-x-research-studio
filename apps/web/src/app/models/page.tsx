@@ -76,14 +76,24 @@ export default async function ModelsPage() {
 
   const gauge: GaugeMetric[] = [];
   if (report) {
-    gauge.push({ id: "baseline", label: "Majority-class baseline, held-out donors", value: report.baseline.accuracy, tone: "warn" });
-    gauge.push({ id: "cells", label: "Cells classified correctly, single split", value: report.cell_level_metrics.accuracy, tone: "live" });
-    gauge.push({ id: "donors", label: "Held-out donors correct, single split", value: report.donor_level_metrics.accuracy, tone: "live" });
+    gauge.push({ id: "baseline", label: "Majority-class baseline, held-out donors", value: report.baseline.accuracy, tone: "warn", explain: "Always predicting the most common age class. A useful model has to beat this." });
+    gauge.push({ id: "cells", label: "Cells classified correctly, single split", value: report.cell_level_metrics.accuracy, tone: "live", explain: `Share of the ${report.cell_level_metrics.n} cells from the three held-out mice given the right age stage. Cells from one mouse are not independent, so donor-level numbers matter more.` });
+    gauge.push({ id: "donors", label: "Held-out donors correct, single split", value: report.donor_level_metrics.accuracy, tone: "live", explain: "Each held-out mouse counts once, by the majority vote of its cells. With three mice this is very uncertain." });
   }
-  if (allDonor?.mean !== undefined) gauge.push({ id: "folds", label: `Donors correct, mean of ${allDonor.n_folds ?? 24} splits`, value: allDonor.mean, tone: "live" });
-  if (pbAccuracy !== undefined) gauge.push({ id: "pseudobulk", label: "Donors correct, hepatocyte pseudobulk", value: pbAccuracy, tone: "live" });
+  if (allDonor?.mean !== undefined) gauge.push({ id: "folds", label: `Donors correct, mean of ${allDonor.n_folds ?? 24} splits`, value: allDonor.mean, tone: "live", explain: `Every combination of one held-out mouse per age class, ${allDonor.n_folds ?? 24} in all. The splits share training mice, so they are not independent replications.` });
+  if (pbAccuracy !== undefined) gauge.push({ id: "pseudobulk", label: "Donors correct, hepatocyte pseudobulk", value: pbAccuracy, tone: "live", explain: "Hepatocyte expression averaged per mouse, then each mouse left out in turn. Removes cell-count imbalance between mice." });
 
-  const versions = models.data.items.flatMap((m) => m.versions.map((v) => ({ id: v.id, label: `${m.name} ${v.version}`, lifecycle: v.lifecycle })));
+  const versions = models.data.items.flatMap((m) =>
+    m.versions.map((v) => ({
+      id: v.id,
+      label: `${m.name} ${v.version}`,
+      lifecycle: v.lifecycle,
+      validation: `${v.validation.status}${v.validation.independent_validation ? ", independent" : ", not independent"}`,
+      artifact: v.artifact_uri,
+      created: v.created_at,
+      limitations: v.limitations,
+    })),
+  );
   const donors = report ? [...report.train_donors.map((id) => ({ id, heldout: false })), ...report.heldout_donors.map((id) => ({ id, heldout: true }))] : [];
   const readings = [
     { value: aging.ok && aging.data.lifecycle ? aging.data.lifecycle.replaceAll("_", " ") : versions[0]?.lifecycle ?? "none", label: "AGE-X lifecycle stage" },

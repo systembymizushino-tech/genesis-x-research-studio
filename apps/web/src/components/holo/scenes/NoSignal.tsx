@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { motion } from "../interact";
-import { PALETTE, polylineGeometry, pulseLineMaterial, ringPoints } from "../materials";
+import { holoTime, PALETTE, polylineGeometry, pulseLineMaterial, ringPoints } from "../materials";
 import { Callouts } from "../Overlay";
 import type { Callout } from "../types";
 
@@ -21,11 +21,11 @@ export function NoSignalScene({ callouts }: { callouts: Callout[] }) {
       })),
     [],
   );
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     if (!group.current) return;
     group.current.rotation.y += dt * 0.2 * motion.scale;
     group.current.position.x = Math.random() < 0.04 * motion.scale ? (Math.random() - 0.5) * 0.08 : 0;
-    group.current.visible = Math.sin(state.clock.elapsedTime * 13) > -0.92;
+    group.current.visible = Math.sin(holoTime() * 13) > -0.92;
   });
   return (
     <group>

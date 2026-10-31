@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DecodeText } from "./holo/DecodeText";
+import { ExploreButton } from "./holo/ExploreOverlay";
 
 export { when } from "@/lib/format";
 
@@ -80,6 +81,10 @@ export function Hero({ title, lede, readings, children }: { title: string; lede:
       <div className="hero-copy">
         <h1><DecodeText text={title} /></h1>
         <p className="lede">{lede}</p>
+        <div className="hero-explore">
+          <ExploreButton className="btn btn-explore" />
+          <span className="muted">or click anything in the hologram</span>
+        </div>
         {readings?.length ? (
           <dl className="readings">
             {readings.map((r) => (

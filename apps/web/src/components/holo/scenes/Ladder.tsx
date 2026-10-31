@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { motion, useInteract, words } from "../interact";
+import { motion, useInteract, when, words } from "../interact";
 import { holoMaterial, PALETTE, polylineGeometry, pulseLineMaterial, ringPoints, segmentsGeometry, toneMaterial, toneOf } from "../materials";
 import { Callouts, Tag } from "../Overlay";
 import type { Callout, LadderClaim, Tone } from "../types";
@@ -17,6 +17,15 @@ export const LEVELS = [
   { id: "E4", name: "replicated in context" },
   { id: "E5", name: "translation evidence" },
 ];
+
+const LEVEL_RULES: Record<string, string> = {
+  E0: "A stated claim with no supporting evidence yet.",
+  E1: "At least one supporting analysis, model output, dataset or publication.",
+  E2: "Support from at least two independent sources. Promotion needs a reviewer.",
+  E3: "At least one supporting experimental observation.",
+  E4: "Experimental support replicated in at least two independent contexts.",
+  E5: "Clinical evidence plus an approved translational review.",
+};
 
 function level(i: number) {
   return { y: -2.15 + i * 0.95, r: 3.0 - i * 0.4 };
@@ -73,7 +82,18 @@ export function LadderScene({ claims, callouts }: { claims: LadderClaim[]; callo
         const golden = Math.PI * (3 - Math.sqrt(5));
         return (
           <group key={l.id} position={[0, y, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} material={discMat}>
+            <mesh
+              rotation={[-Math.PI / 2, 0, 0]}
+              material={discMat}
+              {...interact({
+                id: `level-${l.id}`,
+                title: `${l.id}: ${l.name}`,
+                kind: "Evidence level",
+                detail: `${byLevel[i].length} claim${byLevel[i].length === 1 ? "" : "s"} at this level`,
+                body: LEVEL_RULES[l.id],
+                rows: [["Claims here", String(byLevel[i].length)]],
+              })}
+            >
               <ringGeometry args={[r * 0.82, r, 96, 1]} />
             </mesh>
             <Tag position={[r + 0.15, 0.12, 0]} tone={i < 2 ? "live" : "ghost"}>{`${l.id} ${l.name}`}</Tag>
@@ -86,7 +106,21 @@ export function LadderScene({ claims, callouts }: { claims: LadderClaim[]; callo
                     key={claim.id}
                     position={[Math.cos(a) * r, 0, Math.sin(a) * r]}
                     material={materials.get(tone)}
-                    {...interact({ id: claim.id, title: `${claim.maturity}: ${words(claim.status)}`, detail: claim.statement.length > 120 ? `${claim.statement.slice(0, 117)}...` : claim.statement, href: `/evidence#${claim.id}` })}
+                    {...interact({
+                      id: claim.id,
+                      title: `${claim.maturity}: ${words(claim.status)}`,
+                      kind: "Claim",
+                      detail: claim.statement.length > 120 ? `${claim.statement.slice(0, 117)}...` : claim.statement,
+                      href: `/evidence#${claim.id}`,
+                      body: claim.statement,
+                      rows: [
+                        ["Maturity", `${claim.maturity} (${LEVELS.find((l) => l.id === claim.maturity)?.name ?? "?"})`],
+                        ["Status", words(claim.status)],
+                        ...(claim.claimType ? ([["Type", claim.claimType.replaceAll("_", " ")]] as [string, string][]) : []),
+                        ["Recorded by", claim.createdBy ?? "—"],
+                        ["Recorded", when(claim.created)],
+                      ],
+                    })}
                   >
                     <octahedronGeometry args={[0.13, 0]} />
                   </mesh>

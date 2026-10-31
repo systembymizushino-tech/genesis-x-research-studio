@@ -4,15 +4,15 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { motion, useInteract } from "../interact";
-import { holoMaterial, PALETTE, polylineGeometry, pulseLineMaterial } from "../materials";
+import { motion, useInteract, when } from "../interact";
+import { holoMaterial, holoTime, PALETTE, polylineGeometry, pulseLineMaterial } from "../materials";
 import { Callouts } from "../Overlay";
-import type { Callout } from "../types";
+import type { AuditEntry, Callout } from "../types";
 
 const MAX_LINKS = 180;
 
 /** The hash-chained audit log as a chain of links; links after a broken hash turn red. Pending approvals hover above as beacons. */
-export function ChainScene({ events, firstInvalid, pending, callouts }: { events: number; firstInvalid: number | null; pending: number; callouts: Callout[] }) {
+export function ChainScene({ events, firstInvalid, pending, callouts, recent = [] }: { events: number; firstInvalid: number | null; pending: number; callouts: Callout[]; recent?: AuditEntry[] }) {
   const group = useRef<THREE.Group>(null);
   const beacons = useRef<THREE.Group>(null);
   const interact = useInteract();
@@ -42,11 +42,11 @@ export function ChainScene({ events, firstInvalid, pending, callouts }: { events
   const thread = useMemo(() => polylineGeometry(links.map((l) => l.pos)), [links]);
   const threadMat = useMemo(() => pulseLineMaterial(firstInvalid === null ? PALETTE.beam : PALETTE.fault, 0.35, 0.5), [firstInvalid]);
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     if (group.current) group.current.rotation.y += dt * 0.1 * motion.scale;
     if (beacons.current) {
       beacons.current.rotation.y -= dt * 0.5 * motion.scale;
-      beacons.current.position.y = 3.15 + Math.sin(state.clock.elapsedTime * 1.4) * 0.08 * motion.scale;
+      beacons.current.position.y = 3.15 + Math.sin(holoTime() * 1.4) * 0.08 * Math.min(1, motion.scale);
     }
   });
 
@@ -60,7 +60,26 @@ export function ChainScene({ events, firstInvalid, pending, callouts }: { events
             position={l.pos}
             rotation={l.rot}
             material={l.broken ? mats.broken : i === links.length - 1 ? mats.head : mats.ok}
-            {...interact({ id: `seq-${l.seq}`, title: `Audit event ${l.seq}`, detail: l.broken ? "Hash does not match the chain from here on" : "Hash matches the previous event" })}
+            {...(() => {
+              const e = recent.find((r) => r.seq === l.seq);
+              return interact({
+                id: `seq-${l.seq}`,
+                title: e ? `${l.seq}: ${e.operation}` : `Audit event ${l.seq}`,
+                kind: "Audit event",
+                detail: l.broken ? "Hash does not match the chain from here on" : e ? `${e.actor}, ${e.outcome}` : "Hash matches the previous event",
+                rows: e
+                  ? [
+                      ["Operation", e.operation],
+                      ["Actor", e.actor],
+                      ["Outcome", e.outcome],
+                      ["Object", e.object],
+                      ["When", when(e.created)],
+                      ["Hash link", l.broken ? "broken" : "intact"],
+                    ]
+                  : [["Hash link", l.broken ? "broken" : "intact"]],
+                body: "Each event stores a hash of its content and of the event before it, so editing history breaks every later link.",
+              });
+            })()}
           >
             <torusGeometry args={[0.17, 0.036, 10, 32]} />
           </mesh>

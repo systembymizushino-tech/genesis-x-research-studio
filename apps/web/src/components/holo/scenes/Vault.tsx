@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { formatBytes } from "@/lib/format";
 
 import { motion, useInteract } from "../interact";
+import type { TargetAction } from "../types";
 import { holoMaterial, PALETTE, polylineGeometry, pulseLineMaterial, ringPoints, toneMaterial } from "../materials";
 import { Callouts } from "../Overlay";
 import type { Callout, VaultDataset } from "../types";
@@ -60,7 +61,34 @@ export function VaultScene({ datasets, callouts }: { datasets: VaultDataset[]; c
         {placed.map(({ d, pos, h }, i) =>
           d ? (
             <group key={d.id} position={pos}>
-              <mesh material={d.commercial ? mats.commercial : mats.research} {...interact({ id: d.id, title: d.name, detail: `${formatBytes(d.bytes)}, ${d.versions} version${d.versions === 1 ? "" : "s"}, ${d.license}`, href: `/datasets#${d.id}` })}>
+              <mesh
+                material={d.commercial ? mats.commercial : mats.research}
+                {...interact({
+                  id: d.id,
+                  title: d.name,
+                  kind: "Dataset",
+                  detail: `${formatBytes(d.bytes)}, ${d.versions} version${d.versions === 1 ? "" : "s"}, ${d.license}`,
+                  href: `/datasets#${d.id}`,
+                  body: d.description ?? undefined,
+                  rows: [
+                    ["License", d.license],
+                    ["Permitted uses", d.uses?.join(", ") || "—"],
+                    ["Size on disk", formatBytes(d.bytes)],
+                    ["Versions", String(d.versions)],
+                    ...(d.versionLabel ? ([["Latest version", d.versionLabel]] as [string, string][]) : []),
+                    ...(d.sha ? ([["SHA-256", `${d.sha.slice(0, 16)}…`]] as [string, string][]) : []),
+                    ...(d.qc ? ([["Quality check", d.qc.replaceAll("_", " ")]] as [string, string][]) : []),
+                    ...(d.uri ? ([["Location", d.uri]] as [string, string][]) : []),
+                  ],
+                  actions: d.versionId
+                    ? ([
+                        { kind: "verify", id: d.versionId, label: "Verify checksum" },
+                        // The quality check reads single-cell AnnData files only.
+                        ...(d.uri?.endsWith(".h5ad") ? [{ kind: "qc", id: d.versionId, label: "Run quality check" } as const] : []),
+                      ] satisfies TargetAction[])
+                    : undefined,
+                })}
+              >
                 <cylinderGeometry args={[0.12, 0.12, h, 6, Math.max(2, Math.round(h * 6))]} />
               </mesh>
               <mesh position={[0, h / 2 + 0.04, 0]} material={mats.cap}>
