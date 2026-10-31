@@ -16,7 +16,7 @@ This is version 0.2, a from-scratch rebuild (30 Oct 2026) that implements the **
 | Governance: API keys and roles, approvals, execution policies, tamper-evident audit chain | partially implemented | `packages/genesis_x_governance` |
 | AGE-X: age-stage training and evaluation, all-donor splits, pseudobulk, gene-stability audit, inference | partially implemented | `modules/aging/age_x` |
 | Experiment readiness gate (fail-closed simulation) | partially implemented | `modules/experimental_science` |
-| Research dashboard: cinematic 3D holograms (particle assembly, reflective floor, light rays) of the live registry, runs, evidence, models, datasets and audit chain | partially implemented | `apps/web` |
+| Research dashboard: cinematic 3D holograms (particle assembly, reflective floor, light rays) of the live registry, runs, evidence, models, datasets and audit chain; a guided gene-to-protein tour (cell, chromosome, DNA, mRNA, ribosome with rRNA and tRNA, protein) | partially implemented | `apps/web` |
 | Dataset acquisition: 48-source manifest across the domains, checksummed resumable downloads, CELLxGENE Census queries, registration | partially implemented | `datasets/manifest.yaml`, `genesis-x data fetch` |
 | 17 other domains (genomics, causal, targets, molecules, quantum, digital twins, agents, ...) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
 

@@ -104,7 +104,7 @@ code, .id { font-family: var(--code); font-size: 0.82em; color: var(--ink-dim); 
 .main { position: relative; z-index: 1; padding: 0 var(--gutter) 96px; pointer-events: none; }
 .main > * { pointer-events: auto; }
 .main > .hero { pointer-events: none; }
-.hero { min-height: calc(82vh - 64px); display: flex; align-items: center; padding: 40px 0 24px; }
+.hero { min-height: calc(82vh - 64px); display: flex; align-items: safe center; padding: 40px 0 24px; }
 .hero-copy { max-width: min(500px, 32vw); pointer-events: auto; }
 .nobr { white-space: nowrap; }
 .hero h1 {
@@ -265,3 +265,27 @@ td .id, li .id { display: block; margin-top: 2px; }
   * { transition: none !important; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- gene-to-protein tour */
+.journey { margin-top: 26px; display: grid; gap: 16px; }
+.journey-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.journey-steps button {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 0.8rem; color: var(--ink-dim);
+  background: rgba(1, 4, 12, 0.5); border: 1px solid var(--hairline); border-radius: 999px; padding: 4px 11px 4px 5px; cursor: pointer;
+}
+.journey-steps button:hover { color: var(--ink); border-color: var(--hairline-strong); }
+.journey-steps button.on { color: var(--ink); border-color: rgba(99, 245, 255, 0.6); box-shadow: 0 0 16px rgba(99, 245, 255, 0.25); }
+.step-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 0.72rem; background: rgba(150, 214, 255, 0.12); }
+.journey-steps button.on .step-n { background: var(--beam); color: var(--void); }
+.journey-card { background: var(--glass); backdrop-filter: blur(14px); border: 1px solid var(--hairline); border-radius: 16px; padding: 18px 20px; }
+.journey-card h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 1.25rem; letter-spacing: -0.005em; }
+.journey-card p { margin: 0 0 10px; color: var(--ink-dim); font-size: 0.95rem; }
+.journey-card .journey-platform { color: var(--ink); border-left: 2px solid var(--beam); padding-left: 10px; margin-bottom: 0; }
+.journey-card .readings { margin-top: 16px; }
+.bases { display: flex; gap: 14px; }
+.bases span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-variation-settings: "wght" 520; }
+.bases i { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.journey-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: relative; padding-bottom: 8px; }
+.journey-timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--film); transform-origin: left; animation: journey-progress linear forwards; opacity: 0.8; }
+@keyframes journey-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .journey-timer { display: none; } }

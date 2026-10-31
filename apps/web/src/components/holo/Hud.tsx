@@ -11,6 +11,7 @@ const SCENE_NAMES: Record<string, string> = {
   lifecycle: "Lifecycle and validation gauge",
   vault: "Dataset vault",
   chain: "Audit chain",
+  dogma: "From gene to protein",
   nosignal: "No signal",
 };
 

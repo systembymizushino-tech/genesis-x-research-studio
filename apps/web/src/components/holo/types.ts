@@ -63,6 +63,7 @@ export type SceneSpec =
   | { scene: "lifecycle"; callouts: Callout[]; versions: LifecycleVersion[]; gauge: GaugeMetric[]; donors: { id: string; heldout: boolean }[] }
   | { scene: "vault"; callouts: Callout[]; datasets: VaultDataset[] }
   | { scene: "chain"; callouts: Callout[]; events: number; firstInvalid: number | null; pending: number }
+  | { scene: "dogma"; callouts: Callout[]; chapter: number }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];
