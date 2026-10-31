@@ -19,7 +19,7 @@ The authoritative blueprint is the document "GENESIS-X Research Studio — Compl
 | 13 Validation gates and AGE-X checks | `genesis_x_validation`, `modules/aging/age_x` | implemented (see `docs/validation/VALIDATION_GATES.md`) |
 | 14 Security and governance | `genesis_x_governance`, `apps/api/app/core` | RBAC, API keys, approvals, policies, audit; SSO, consent tracking and encryption at rest planned |
 | 15 Deployment | `docs/operations/RUNNING.md`, `infra/` | development stage; research deployment documented |
-| 16 Testing | `tests/` | 73 tests across all ten levels except a separate integration-with-Postgres job |
+| 16 Testing | `tests/` | 79 tests across all ten levels except a separate integration-with-Postgres job |
 | 17 Roadmap | below | phases 01–02 complete, 03 started |
 | 18 Module status registry | `modules/catalog.yaml`, `GET /api/v1/system/modules` | implemented |
 | 19 Definition of done | `docs/architecture/DEFINITION_OF_DONE.md` | in force |
@@ -28,6 +28,6 @@ The authoritative blueprint is the document "GENESIS-X Research Studio — Compl
 ## Roadmap position
 
 * **01 Foundation and preservation — done.** Versioned schemas, module registry, reproducible workflow records, migrations. The preservation clause was deliberately overridden: the owner chose a clean rebuild with permanent deletion of the old files (30 Oct 2026). The project is now under git.
-* **02 Scientific validation foundation — done for AGE-X.** Donor-aware validation, leakage prevention, model registry, evaluation reports and reproducibility passports. Exit criterion pending: rerun the AGE-X workflows on the real TMS liver dataset to reproduce the historical results.
+* **02 Scientific validation foundation — done for AGE-X.** Donor-aware validation, leakage prevention, model registry, evaluation reports and reproducibility passports. Exit criterion met: the AGE-X workflows were rerun on the real TMS liver dataset on 30 Oct 2026 and reproduce the historical results (`docs/validation/AGE_X_RERUN_2026-10-30.md`).
 * **03 Biological data and mechanism intelligence — started.** Dataset registration, provenance, evidence records and the knowledge graph exist. Multi-omics workflows, pathway analysis and causal tracking are planned.
 * **04–07** planned.

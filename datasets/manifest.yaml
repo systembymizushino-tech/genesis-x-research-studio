@@ -259,14 +259,15 @@ datasets:
       organism: Mus musculus
       obs_value_filter: "assay == 'Smart-seq2' and is_primary_data == True"
       collection_match: tabula muris senis
+      split_by: tissue_general
       obs_column_names: [dataset_id, assay, cell_type, development_stage, donor_id, sex, tissue, tissue_general, disease, is_primary_data]
       var_column_names: [soma_joinid, feature_id, feature_name, feature_length]
-    dest: processed/tms_facs_all_tissues.h5ad
+    dest: processed/tms_facs_all_tissues/
     license: CC BY 4.0
     attribution: Tabula Muris Consortium (2020) Nature; CZ CELLxGENE Discover Census
     permitted_uses: [research, commercial]
     verified: as tms_liver_smartseq2
-    notes: Cross-tissue aging signatures. Several GB; needs about 16 GB RAM to build.
+    notes: Cross-tissue aging signatures. Written as one H5AD per tissue_general so peak memory is the largest tissue (a few GB), not the whole atlas; an interrupted fetch resumes at the next tissue. Several GB on disk.
   - id: gtex_v10_gene_tpm
     title: GTEx v10 gene TPM, all tissues (open access)
     domains: [B, C, N]

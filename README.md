@@ -39,7 +39,7 @@ genesis-x worker                                          # second terminal: run
 cd apps/web && npm install && npm run dev                 # dashboard on http://localhost:3000
 ```
 
-Run the tests with `pytest` (73 tests: unit, contract, leakage, scientific, security, end-to-end).
+Run the tests with `pytest` (79 tests: unit, contract, leakage, scientific, security, end-to-end).
 
 ## Layout
 

@@ -1,6 +1,7 @@
 """Dataset acquisition logic, tested without network access."""
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -136,3 +137,159 @@ def test_cli_run_reports_unknown_dataset(tmp_path, monkeypatch, capsys):
     assert main(["run", "aging.train_stage_classifier", "--dataset", "not_registered"]) == 2
     assert "data fetch --only not_registered" in capsys.readouterr().out
     assert main(["run", "system.selfcheck"]) == 0
+
+
+def _toy(url, dest, **kw):
+    return DatasetSpec(id=kw.pop("id", "toy"), title="toy", domains=["A"], tier=1, access="open", method=kw.pop("method", "http"), url=url, dest=dest,
+                       license="CC0", attribution="test", permitted_uses=["research"], verified="test", **kw)
+
+
+def test_existing_file_not_downloaded_by_the_fetcher_is_kept(tmp_path):
+    """A hand-placed or historical file (like the AGE-X liver H5AD) must never be silently replaced."""
+    source = tmp_path / "src.txt"
+    source.write_bytes(b"fresh copy")
+    root = tmp_path / "root"
+    (root / "ref").mkdir(parents=True)
+    (root / "ref" / "toy.txt").write_bytes(b"historical")
+    spec = _toy(source.as_uri(), "ref/toy.txt")
+    planned = fetch_dataset(spec, root, dry_run=True)
+    assert planned.status == "kept" and planned.files[0]["exists"]
+    kept = fetch_dataset(spec, root, log=lambda _m: None)
+    assert kept.status == "kept" and kept.files[0]["found_on_disk"]
+    assert (root / "ref" / "toy.txt").read_bytes() == b"historical"
+    assert "toy" not in read_lock(root)["datasets"]  # not recorded, so --register leaves it alone
+    replaced = fetch_dataset(spec, root, force=True, log=lambda _m: None)
+    assert replaced.status == "downloaded" and (root / "ref" / "toy.txt").read_bytes() == b"fresh copy"
+
+
+def test_error_pages_are_rejected_not_saved(tmp_path):
+    from genesis_x_data.acquisition import check_content
+
+    page = tmp_path / "served.zip"
+    page.write_bytes(b"\n  <!DOCTYPE html><html><body>Please accept cookies</body></html>")
+    with pytest.raises(ValueError, match="not a .zip file"):
+        download_file(page.as_uri(), tmp_path / "out" / "genage.zip")
+    assert not list((tmp_path / "out").iterdir())  # neither the file nor a .part is left behind
+    html_as_text = tmp_path / "served.txt"
+    html_as_text.write_bytes(b"<html><body>404</body></html>")
+    with pytest.raises(ValueError, match="HTML page"):
+        check_content(html_as_text, "ReactomePathways.txt")
+    good = tmp_path / "ok.gz"
+    good.write_bytes(b"\x1f\x8b\x08\x00rest")
+    check_content(good)
+    result = fetch_dataset(_toy(page.as_uri(), "ref/genage.zip"), tmp_path / "root", log=lambda _m: None)
+    assert result.status == "failed" and "error page" in result.message
+
+
+def test_interrupted_multi_file_fetch_resumes(tmp_path, monkeypatch):
+    import genesis_x_data.acquisition as acq
+
+    first, second = tmp_path / "part-0.parquet", tmp_path / "part-1.parquet"
+    first.write_bytes(b"PAR1 first")
+    monkeypatch.setattr(acq, "plan_urls", lambda spec: [(first.as_uri(), None), (second.as_uri(), None)])
+    spec = _toy(None, "ot/", method="listing", listing=[ListingStep(index="https://example.org/")])
+    root = tmp_path / "root"
+    failed = fetch_dataset(spec, root, log=lambda _m: None)
+    assert failed.status == "failed"
+    entry = read_lock(root)["datasets"]["toy"]
+    assert entry["complete"] is False and len(entry["files"]) == 1
+    second.write_bytes(b"PAR1 second")
+    resumed = fetch_dataset(spec, root, log=lambda _m: None)
+    assert resumed.status == "downloaded" and len(resumed.files) == 2
+    assert not resumed.files[0].get("found_on_disk")  # recognised from the lock, not treated as foreign
+    assert read_lock(root)["datasets"]["toy"]["complete"] is True
+    assert fetch_dataset(spec, root, log=lambda _m: None).status == "present"
+
+
+def test_census_split_needs_a_folder_destination():
+    from genesis_x_data.acquisition import CensusSpec
+
+    census = CensusSpec(census_version="2025-11-08", organism="Mus musculus", obs_value_filter="assay == 'Smart-seq2'",
+                        obs_column_names=["donor_id"], var_column_names=["feature_id"], split_by="tissue_general")
+    with pytest.raises(ValueError, match="folder"):
+        _toy(None, "processed/all.h5ad", method="census", census=census)
+    assert _toy(None, "processed/all/", method="census", census=census).census.split_by == "tissue_general"
+    spec = next(d for d in load_manifest().datasets if d.id == "tms_facs_all_tissues")
+    assert spec.census.split_by == "tissue_general" and spec.dest.endswith("/")
+
+
+def test_census_split_writes_one_file_per_tissue_and_resumes(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    import anndata as ad
+    import numpy as np
+    import pandas as pd
+    from contextlib import contextmanager
+
+    from genesis_x_data.acquisition import CensusSpec
+
+    obs = pd.DataFrame({"tissue_general": ["liver", "liver", "bone marrow", "heart"]})
+    queries = []
+
+    class Table:
+        def __init__(self, frame):
+            self.frame = frame
+
+        def read(self):
+            return self
+
+        def concat(self):
+            return self
+
+        def to_pandas(self):
+            return self.frame
+
+    datasets = pd.DataFrame({"collection_name": ["Tabula Muris Senis", "Other atlas"], "dataset_id": ["tms-1", "other-1"]})
+
+    @contextmanager
+    def open_soma(census_version):
+        yield {"census_info": {"datasets": Table(datasets)}}
+
+    def get_obs(census, organism, value_filter, column_names):
+        assert "dataset_id in ['tms-1']" in value_filter
+        return obs[column_names]
+
+    def get_anndata(census, organism, obs_value_filter, obs_column_names, var_column_names):
+        queries.append(obs_value_filter)
+        tissue = obs_value_filter.rsplit("== ", 1)[1].strip("'")
+        n = int((obs["tissue_general"] == tissue).sum())
+        return ad.AnnData(X=np.ones((n, 3), dtype=np.float32),
+                          obs=pd.DataFrame({"donor_id": [f"d{i}" for i in range(n)]}, index=[f"c{i}" for i in range(n)]))
+
+    monkeypatch.setitem(sys.modules, "cellxgene_census", types.SimpleNamespace(open_soma=open_soma, get_obs=get_obs, get_anndata=get_anndata))
+    census = CensusSpec(census_version="2025-11-08", organism="Mus musculus", obs_value_filter="assay == 'Smart-seq2'",
+                        obs_column_names=["donor_id"], var_column_names=["feature_id"], collection_match="tabula muris senis", split_by="tissue_general")
+    spec = _toy(None, "processed/tms_all/", method="census", census=census)
+    root = tmp_path / "root"
+    (root / "processed" / "tms_all").mkdir(parents=True)
+    ad.AnnData(X=np.zeros((1, 3), dtype=np.float32)).write_h5ad(root / "processed" / "tms_all" / "heart.h5ad")  # from an earlier, interrupted run
+    result = fetch_dataset(spec, root, log=lambda _m: None)
+    assert result.status == "downloaded"
+    names = sorted(Path(f["path"]).name for f in result.files)
+    assert names == ["bone_marrow.h5ad", "heart.h5ad", "liver.h5ad"]
+    assert len(queries) == 2 and not any("heart" in q for q in queries)  # the existing tissue was not queried again
+    liver = next(f for f in result.files if f["path"].endswith("liver.h5ad"))
+    assert liver["census"]["observed"]["n_obs"] == 2 and liver["census"]["part"] == {"tissue_general": "liver"}
+    assert ad.read_h5ad(liver["path"]).n_obs == 2
+    assert not list((root / "processed" / "tms_all").glob("*.part"))
+
+
+def test_cli_dry_run_shows_kept_files_sizes_and_total(tmp_path, monkeypatch, capsys):
+    import genesis_x_data.acquisition as acq
+    from app.cli import main
+
+    small, big = tmp_path / "small.txt", tmp_path / "big.txt"
+    small.write_bytes(b"x" * 20_000)
+    big.write_bytes(b"y" * 3_000_000)
+    root = tmp_path / "root"
+    (root / "ref").mkdir(parents=True)
+    (root / "ref" / "liver.txt").write_bytes(b"historical")
+    manifest = acq.Manifest(schema_version="1", manifest_version="test", datasets=[
+        _toy(small.as_uri(), "ref/small.txt", id="small"), _toy(big.as_uri(), "ref/big.txt", id="big"), _toy(big.as_uri(), "ref/liver.txt", id="liver")])
+    monkeypatch.setattr(acq, "load_manifest", lambda: manifest)
+    assert main(["data", "fetch", "--tier", "1", "--dest", str(root), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "(20.0 KB)" in out and "(3.0 MB)" in out
+    assert "keep: " in out and "liver.txt" in out and "left untouched" in out
+    assert "kept 1, planned 2" in out and "To download: 0.00 GB in 2 files" in out

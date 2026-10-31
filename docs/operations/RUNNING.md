@@ -42,6 +42,10 @@ for wf in aging.train_stage_classifier aging.evaluate_all_donor_splits aging.pse
 done
 ```
 
+Installing `cellxgene-census` (1.18) downgrades pandas from the lock's 3.1.0 to 2.3.3, because Census does not support pandas 3 yet. The full test suite passes with either version, and the AGE-X numbers do not depend on pandas.
+
+If `processed/tms_liver_smartseq2.h5ad` is already in the data root (as on the owner's computer), the fetch reports `kept` and neither replaces nor re-registers it. That copy is already registered as version `2026-09-29` in `var/genesis_x.db`.
+
 If you prefer the copy already in WSL (`/home/geronet/AGE-X/data/processed/tms_liver_smartseq2.h5ad`), set `GENESIS_DATA_ROOT=/home/geronet/AGE-X/data` and register it with `POST /api/v1/datasets` and `/versions` instead. Results land in `var/results/<run_id>/`, each with a `reproducibility-passport.json`, and are listed under `GET /api/v1/reports/runs/<run_id>`. The full dataset catalog and the download instructions are in `docs/data_governance/DATASETS.md`.
 
 ## Authentication

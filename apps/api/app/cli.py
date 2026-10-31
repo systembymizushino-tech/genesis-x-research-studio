@@ -102,6 +102,15 @@ def cmd_audit(args: argparse.Namespace) -> int:
     return 0 if result["valid"] else 1
 
 
+def _size_text(f: dict) -> str:
+    if "bytes" not in f:
+        return ""
+    size = f["bytes"]
+    if size is None:
+        return " (size not reported by the server)"
+    return f" ({size / 1e6:,.1f} MB)" if size >= 1e6 else f" ({size / 1e3:,.1f} KB)"
+
+
 def cmd_data(args: argparse.Namespace) -> int:
     import os
 
@@ -124,8 +133,9 @@ def cmd_data(args: argparse.Namespace) -> int:
         if result.message:
             print(f"  {result.status}: {result.message}")
         for f in result.files:
-            size = f.get("bytes")
-            print(f"  {result.status}: {f['path']}" + (f" ({size / 1e6:,.1f} MB)" if size else "") + (f" sha256 {f['sha256'][:12]}..." if f.get("sha256") else ""))
+            label = "keep" if f.get("exists") or f.get("found_on_disk") else result.status
+            print(f"  {label}: {f['path']}{_size_text(f)}" + (f" sha256 {f['sha256'][:12]}..." if f.get("sha256") else "")
+                  + (f" ({f['note']})" if f.get("note") else ""))
             census = f.get("census")
             if census:
                 print(f"  census: {census['observed']}; {census['collection_filter']}")
@@ -135,6 +145,11 @@ def cmd_data(args: argparse.Namespace) -> int:
     for r in results:
         counts[r.status] = counts.get(r.status, 0) + 1
     print("Summary:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    if args.dry_run:
+        to_get = [f for r in results if r.status == "planned" for f in r.files if not f.get("exists")]
+        sized = [f["bytes"] for f in to_get if f.get("bytes")]
+        unsized = len(to_get) - len(sized)
+        print(f"To download: {sum(sized) / 1e9:,.2f} GB in {len(sized)} files" + (f", plus {unsized} of unreported size (Census queries included)" if unsized else ""))
     if args.register and not args.dry_run:
         done = register_downloads(dest, [r.dataset_id for r in results if r.status in ("downloaded", "present")], database_url=_settings().database_url)
         print(f"Registered {len(done)} datasets in the platform registry.")

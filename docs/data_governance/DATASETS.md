@@ -13,12 +13,22 @@ cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate            # see docs/operations/RUNNING.md to create it
 uv pip install -r requirements/lock.txt -e . 'cellxgene-census>=1.16'
 export GENESIS_DATA_ROOT=/mnt/c/Users/presi/AGE-X/data   # Windows-visible, linked to Claude
-genesis-x data fetch --tier 1 --dry-run           # what would be downloaded, with sizes
-genesis-x data fetch --tier 1                     # about 1 GB including the Census query
-genesis-x data fetch --tier 2 --dry-run           # tens of GB: check disk space first
+genesis-x data fetch --tier 1 --dry-run           # what would be downloaded, with sizes and a total
+genesis-x data fetch --tier 1 --register          # about 0.5 GB
+genesis-x data fetch --tier 2 --dry-run           # check disk space first
 ```
 
-After a Census download, the fetcher compares the cell and donor counts with the expected values (2,859 cells and 9 donors for the liver dataset) and warns on any mismatch.
+Sizes measured by the dry run of 31 Oct 2026 (manifest 2026-10-30):
+
+* **Tier 1:** about 0.33 GB of files whose servers report a size. Reactome does not report sizes. The HAGR zips are each under 50 KB.
+* **Tier 2 on top of tier 1:** about 4.8 GB of reported sizes. Most of it is GTEx v10 TPM (2.26 GB), the Hannum series matrix (1.24 GB) and Open Targets associations (0.84 GB in 14 parquet parts). PrimeKG's size is not reported (roughly 1 GB). The Tabula Muris Senis all-tissue Census export comes on top, several GB.
+
+Behavior worth knowing:
+
+* **Existing files are never overwritten without `--force`.** A file that is already at its destination but was not downloaded by the fetcher is left untouched and is not registered again; the status is `kept`. This protects `processed/tms_liver_smartseq2.h5ad`, the checksummed input of the AGE-X validation runs.
+* **Error pages are rejected.** A download whose first bytes do not match its format (zip, gzip, bzip2, parquet, H5AD), or an HTML page where data was expected, fails instead of being saved.
+* **The all-tissue Census export is written one H5AD per tissue** (`processed/tms_facs_all_tissues/<tissue>.h5ad`). Peak memory is the largest tissue, not the whole atlas. If the fetch is interrupted, rerunning it resumes at the next tissue.
+* After a Census download, the fetcher compares the cell and donor counts with the expected values (2,859 cells and 9 donors for the liver dataset) and warns on any mismatch.
 
 ## Catalog
 

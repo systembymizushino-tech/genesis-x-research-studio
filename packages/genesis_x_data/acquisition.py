@@ -11,6 +11,8 @@ Design rules:
   (source URL, resolved URL, license, retrieval time) so it can be registered
   as a dataset version with its provenance.
 * Downloads resume, are written to a temporary name and only renamed when complete.
+* Existing files are never overwritten without ``--force``, and a download that is
+  plainly an error page (wrong file signature, or HTML) is rejected.
 * Sources are fetched one at a time with a descriptive User-Agent (some providers,
   such as HAGR, ask users not to hammer their servers).
 """
@@ -49,6 +51,7 @@ class CensusSpec(BaseModel):
     obs_column_names: list[str]
     var_column_names: list[str]
     collection_match: str | None = None
+    split_by: str | None = None  # write one H5AD per value of this obs column (bounded memory)
     expect: dict[str, int] = Field(default_factory=dict)
 
 
@@ -99,6 +102,8 @@ class DatasetSpec(BaseModel):
             raise ValueError(f"{self.id}: registration/controlled sources must use method 'manual'")
         if self.method in ("http", "listing", "gcs", "census") and not self.dest:
             raise ValueError(f"{self.id}: dest is required for downloadable sources")
+        if self.census and self.census.split_by and not (self.dest or "").endswith("/"):
+            raise ValueError(f"{self.id}: census split_by writes one file per value, so dest must be a folder ending in '/'")
         if self.dest and (self.dest.startswith("/") or ".." in Path(self.dest).parts):
             raise ValueError(f"{self.id}: dest must be a relative path inside the data root")
         return self
@@ -229,9 +234,33 @@ def resolve_gcs(spec: GcsSpec, fetch: Fetcher = http_get) -> list[tuple[str, int
 @dataclass
 class FetchResult:
     dataset_id: str
-    status: str  # downloaded | present | planned | skipped | failed | manual
+    status: str  # downloaded | present | kept | planned | failed | manual
     files: list[dict[str, Any]] = field(default_factory=list)
     message: str = ""
+
+
+KEPT_MESSAGE = ("already on disk but not downloaded by this tool: left untouched and not registered "
+                "(--force replaces it with a fresh download)")
+
+# Leading bytes of the binary formats in the manifest; a mismatch usually means an HTML error,
+# login or cookie page was served instead of the file.
+MAGIC = {".zip": b"PK", ".gz": b"\x1f\x8b", ".bz2": b"BZh", ".parquet": b"PAR1", ".h5ad": b"\x89HDF"}
+
+
+def check_content(path: Path, name: str | None = None) -> None:
+    """Raise ValueError when a downloaded file is clearly not the file it is named as."""
+    name = (name or path.name).lower()
+    with path.open("rb") as handle:
+        head = handle.read(512)
+    if not head:
+        raise ValueError(f"{name}: the server sent an empty file")
+    for suffix, magic in MAGIC.items():
+        if name.endswith(suffix):
+            if not head.startswith(magic):
+                raise ValueError(f"{name}: not a {suffix} file (starts with {head[:24]!r}); the server probably sent an error page")
+            return
+    if not name.endswith((".html", ".htm")) and head.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise ValueError(f"{name}: the server sent an HTML page instead of the data file")
 
 
 def _remote_size(url: str) -> int | None:
@@ -244,8 +273,20 @@ def _remote_size(url: str) -> int | None:
         return None
 
 
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(CHUNK), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _file_record(path: Path, url: str, **extra: Any) -> dict[str, Any]:
+    return {"path": str(path), "url": url, "sha256": _sha256(path), "bytes": path.stat().st_size, **extra}
+
+
 def download_file(url: str, target: Path, *, retries: int = 3) -> dict[str, Any]:
-    """Resumable download to ``target`` with SHA-256; atomic rename on completion."""
+    """Resumable download to ``target`` with SHA-256 and a content check; atomic rename on completion."""
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
     for attempt in range(1, retries + 1):
@@ -266,50 +307,88 @@ def download_file(url: str, target: Path, *, retries: int = 3) -> dict[str, Any]
             if attempt == retries:
                 raise
             time.sleep(2 * attempt)
-    digest = hashlib.sha256()
-    with partial.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(CHUNK), b""):
-            digest.update(chunk)
+    try:
+        check_content(partial, target.name)
+    except ValueError:
+        partial.unlink(missing_ok=True)
+        raise
     partial.replace(target)
-    return {"path": str(target), "url": url, "sha256": digest.hexdigest(), "bytes": target.stat().st_size}
+    return _file_record(target, url)
 
 
-def _census_download(spec: DatasetSpec, target: Path) -> dict[str, Any]:
+def _slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_") or "unknown"
+
+
+def _collection_filter(census: Any, c: CensusSpec) -> tuple[str, str]:
+    if not c.collection_match:
+        return c.obs_value_filter, "not requested"
+    datasets = census["census_info"]["datasets"].read().concat().to_pandas()
+    hit = datasets[datasets["collection_name"].str.lower().str.contains(c.collection_match.lower(), regex=False)]
+    if not len(hit):
+        return c.obs_value_filter, f"no collection matched '{c.collection_match}'; filter applied without collection restriction"
+    ids = ", ".join(repr(x) for x in sorted(hit["dataset_id"]))
+    return f"({c.obs_value_filter}) and dataset_id in [{ids}]", f"restricted to {len(hit)} datasets of collections matching '{c.collection_match}'"
+
+
+def _census_part(census: Any, c: CensusSpec, value_filter: str, target: Path, collection_note: str, *,
+                 expect: dict[str, int], part: dict[str, str] | None = None) -> dict[str, Any]:
+    import gc
+
+    import cellxgene_census
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    adata = cellxgene_census.get_anndata(
+        census, organism=c.organism, obs_value_filter=value_filter, obs_column_names=c.obs_column_names, var_column_names=c.var_column_names
+    )
+    if adata.n_obs == 0:
+        raise ValueError(f"no cells matched {value_filter}")
+    observed = {"n_obs": int(adata.n_obs), "n_vars": int(adata.n_vars),
+                "n_donors": int(adata.obs["donor_id"].nunique()) if "donor_id" in adata.obs else None}
+    partial = target.with_name(target.name + ".part")
+    adata.write_h5ad(partial)
+    del adata
+    gc.collect()
+    partial.replace(target)
+    mismatches = {k: {"expected": v, "observed": observed.get(k)} for k, v in expect.items() if observed.get(k) != v}
+    return _file_record(target, f"census:{c.census_version}", census={
+        "version": c.census_version, "obs_value_filter": value_filter, "collection_filter": collection_note,
+        "observed": observed, "expectation_mismatches": mismatches, **({"part": part} if part else {}),
+    })
+
+
+def _census_download(spec: DatasetSpec, dest_root: Path, *, reuse: Callable[[Path, str], dict[str, Any] | None],
+                     add: Callable[[dict[str, Any], bool], None], log: Callable[[str], None]) -> None:
+    """Query CELLxGENE Census. With ``split_by``, one H5AD per value, so peak memory is the largest part."""
     try:
         import cellxgene_census
     except ImportError as exc:
         raise RuntimeError("Install the [data] extra (cellxgene-census) on Linux or macOS (WSL on Windows) to use Census sources.") from exc
     c = spec.census
-    assert c is not None
-    target.parent.mkdir(parents=True, exist_ok=True)
-    value_filter = c.obs_value_filter
-    collection_note = "not requested"
+    assert c is not None and spec.dest is not None
+    source = f"census:{c.census_version}"
     with cellxgene_census.open_soma(census_version=c.census_version) as census:
-        if c.collection_match:
-            datasets = census["census_info"]["datasets"].read().concat().to_pandas()
-            hit = datasets[datasets["collection_name"].str.lower().str.contains(c.collection_match.lower(), regex=False)]
-            if len(hit):
-                ids = ", ".join(repr(x) for x in sorted(hit["dataset_id"]))
-                value_filter = f"({value_filter}) and dataset_id in [{ids}]"
-                collection_note = f"restricted to {len(hit)} datasets of collections matching '{c.collection_match}'"
-            else:
-                collection_note = f"no collection matched '{c.collection_match}'; filter applied without collection restriction"
-        adata = cellxgene_census.get_anndata(
-            census, organism=c.organism, obs_value_filter=value_filter, obs_column_names=c.obs_column_names, var_column_names=c.var_column_names
-        )
-    partial = target.with_name(target.name + ".part")
-    adata.write_h5ad(partial)
-    partial.replace(target)
-    digest = hashlib.sha256()
-    with target.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(CHUNK), b""):
-            digest.update(chunk)
-    observed = {"n_obs": int(adata.n_obs), "n_vars": int(adata.n_vars), "n_donors": int(adata.obs["donor_id"].nunique()) if "donor_id" in adata.obs else None}
-    mismatches = {k: {"expected": v, "observed": observed.get(k)} for k, v in c.expect.items() if observed.get(k) != v}
-    return {
-        "path": str(target), "url": f"census:{c.census_version}", "sha256": digest.hexdigest(), "bytes": target.stat().st_size,
-        "census": {"version": c.census_version, "obs_value_filter": value_filter, "collection_filter": collection_note, "observed": observed, "expectation_mismatches": mismatches},
-    }
+        value_filter, collection_note = _collection_filter(census, c)
+        if not c.split_by:
+            add(_census_part(census, c, value_filter, dest_root / spec.dest, collection_note, expect=c.expect), True)
+            return
+        column = c.split_by
+        obs = cellxgene_census.get_obs(census, c.organism, value_filter=value_filter, column_names=[column])
+        values = sorted(obs[column].astype(str).unique())
+        if not values:
+            raise ValueError(f"no cells matched {value_filter}")
+        log(f"  {len(obs):,} cells in {len(values)} parts by {column}: {', '.join(values)}")
+        del obs
+        for value in values:
+            target = dest_root / spec.dest / f"{_slug(value)}.h5ad"
+            record = reuse(target, source)
+            if record is not None:
+                log(f"  {value}: keeping {target.name} (already on disk)")
+                add(record, False)
+                continue
+            log(f"  {value}: querying")
+            add(_census_part(census, c, f"({value_filter}) and {column} == {value!r}", target, collection_note,
+                             expect={}, part={column: value}), True)
 
 
 def _lock_path(dest_root: Path) -> Path:
@@ -347,39 +426,103 @@ def _target_for(spec: DatasetSpec, dest_root: Path, url: str) -> Path:
     return dest_root / spec.dest
 
 
+def _plan(spec: DatasetSpec, dest_root: Path) -> list[dict[str, Any]]:
+    """What a fetch would do, without downloading: target paths, sizes, and which files are already on disk."""
+    if spec.method == "census":
+        c = spec.census
+        assert c is not None and spec.dest is not None
+        if c.split_by:
+            folder = dest_root / spec.dest
+            have = len(list(folder.glob("*.h5ad"))) if folder.is_dir() else 0
+            note = f"one H5AD per {c.split_by}" + (f"; {have} already on disk will be kept" if have else "")
+            return [{"path": f"{folder}/", "url": f"census:{c.census_version}", "note": note}]
+        target = dest_root / spec.dest
+        exists = target.is_file()
+        return [{"path": str(target), "url": f"census:{c.census_version}", "exists": exists,
+                 **({"bytes": target.stat().st_size} if exists else {})}]
+    planned = []
+    for url, size in plan_urls(spec):
+        target = _target_for(spec, dest_root, url)
+        exists = target.is_file()
+        planned.append({"path": str(target), "url": url, "exists": exists,
+                        "bytes": target.stat().st_size if exists else (size if size is not None else _remote_size(url))})
+    return planned
+
+
 def fetch_dataset(spec: DatasetSpec, dest_root: Path, *, dry_run: bool = False, force: bool = False, log: Callable[[str], None] = print) -> FetchResult:
+    """Fetch one manifest source into ``dest_root``.
+
+    Files already on disk are never overwritten without ``force``: a file recorded in the lock is
+    reused, and a file the fetcher did not download is kept as is (status ``kept`` when every
+    file of the source is like that, so a hand-placed or historical file is not re-registered).
+    The lock is updated after every file, so an interrupted multi-file fetch resumes.
+    """
     if not spec.downloadable:
         return FetchResult(spec.id, "manual", message=f"[{spec.access}/{spec.method}] {spec.instructions}")
     lock = read_lock(dest_root)
     previous = lock["datasets"].get(spec.id)
-    if previous and not force and all(Path(f["path"]).is_file() for f in previous.get("files", [])):
+    if previous and previous.get("complete", True) and not force and all(Path(f["path"]).is_file() for f in previous.get("files", [])):
         return FetchResult(spec.id, "present", previous["files"], "already downloaded (use --force to refetch)")
+    if dry_run:
+        try:
+            planned = _plan(spec, dest_root)
+        except Exception as exc:  # noqa: BLE001 - reported per dataset
+            return FetchResult(spec.id, "failed", message=f"{type(exc).__name__}: {exc}")
+        if not force and planned and all(p.get("exists") for p in planned):
+            return FetchResult(spec.id, "kept", planned, KEPT_MESSAGE)
+        return FetchResult(spec.id, "planned", planned, spec.census.obs_value_filter if spec.census else "")
+
+    known = {} if force or not previous else {f["path"]: f for f in previous.get("files", [])}
+    files: list[dict[str, Any]] = []
+    new = 0
+
+    def save(complete: bool) -> None:
+        lock["datasets"][spec.id] = {
+            "title": spec.title, "license": spec.license, "attribution": spec.attribution, "permitted_uses": spec.permitted_uses,
+            "domains": spec.domains, "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "complete": complete, "files": files,
+        }
+        write_lock(dest_root, lock)
+
+    def reuse(target: Path, url: str) -> dict[str, Any] | None:
+        if force or not target.is_file():
+            return None
+        record = known.get(str(target))
+        if record and record.get("bytes") == target.stat().st_size:
+            return record
+        return _file_record(target, url, found_on_disk=True)
+
+    def add(record: dict[str, Any], downloaded: bool) -> None:
+        nonlocal new
+        files.append(record)
+        if downloaded:
+            new += 1
+            save(complete=False)
+
     try:
         if spec.method == "census":
-            target = dest_root / (spec.dest or "")
-            if dry_run:
-                return FetchResult(spec.id, "planned", [{"path": str(target), "url": f"census:{spec.census.census_version}"}], spec.census.obs_value_filter)
-            log(f"  querying CELLxGENE Census {spec.census.census_version} (this can take minutes)")
-            files = [_census_download(spec, target)]
+            assert spec.census is not None and spec.dest is not None
+            existing = None if spec.census.split_by else reuse(dest_root / spec.dest, f"census:{spec.census.census_version}")
+            if existing is not None:
+                add(existing, False)
+            else:
+                log(f"  querying CELLxGENE Census {spec.census.census_version} (this can take minutes)")
+                _census_download(spec, dest_root, reuse=reuse, add=add, log=log)
         else:
-            urls = plan_urls(spec)
-            if dry_run:
-                planned = []
-                for url, size in urls:
-                    planned.append({"path": str(_target_for(spec, dest_root, url)), "url": url, "bytes": size if size is not None else _remote_size(url)})
-                return FetchResult(spec.id, "planned", planned)
-            files = []
-            for url, _size in urls:
-                log(f"  downloading {url}")
-                files.append(download_file(url, _target_for(spec, dest_root, url)))
+            for url, _size in plan_urls(spec):
+                target = _target_for(spec, dest_root, url)
+                record = reuse(target, url)
+                if record is not None:
+                    log(f"  keeping {target} (already on disk)")
+                    add(record, False)
+                else:
+                    log(f"  downloading {url}")
+                    add(download_file(url, target), True)
     except Exception as exc:  # noqa: BLE001 - reported per dataset; other datasets continue
-        return FetchResult(spec.id, "failed", message=f"{type(exc).__name__}: {exc}")
-    lock["datasets"][spec.id] = {
-        "title": spec.title, "license": spec.license, "attribution": spec.attribution, "permitted_uses": spec.permitted_uses,
-        "domains": spec.domains, "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "files": files,
-    }
-    write_lock(dest_root, lock)
-    return FetchResult(spec.id, "downloaded", files)
+        return FetchResult(spec.id, "failed", files, message=f"{type(exc).__name__}: {exc}")
+    if new == 0 and previous is None and all(f.get("found_on_disk") for f in files):
+        return FetchResult(spec.id, "kept", files, KEPT_MESSAGE)
+    save(complete=True)
+    return FetchResult(spec.id, "downloaded" if new else "present", files)
 
 
 def register_downloads(dest_root: Path, ids: list[str], *, database_url: str | None = None, principal_name: str = "dataset-fetcher") -> list[str]:
@@ -414,6 +557,7 @@ def register_downloads(dest_root: Path, ids: list[str], *, database_url: str | N
                 if label in existing:
                     continue
                 add_version(session, principal, dataset.id, {"version": label, "path": file["path"],
-                                                             "lineage": {"source_url": file["url"], "retrieved_at": entry["retrieved_at"], **({"census": file["census"]} if "census" in file else {})}})
+                                                             "lineage": {"source_url": file["url"], "retrieved_at": entry["retrieved_at"], **({"census": file["census"]} if "census" in file else {}),
+                                                                         **({"found_on_disk": True} if file.get("found_on_disk") else {})}})
             registered.append(dataset_id)
     return registered
