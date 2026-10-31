@@ -1,103 +1,97 @@
-import { ApiError, Empty, PageHeader, Panel, Status, when } from "@/components/ui";
-import { api, type Approval, type Claim, type Registry, type Run } from "@/lib/api";
+import { HighlightOnHover, Projection } from "@/components/holo/Projection";
+import { ApiError, Empty, Hero, Legend, Panel, Status, when } from "@/components/ui";
+import { api, type Approval, type Claim, type Dataset, type Registry, type Run } from "@/lib/api";
+import { leftColumn, noSignal, registryNodes } from "@/lib/projection";
 
 export const dynamic = "force-dynamic";
 
-const SEGMENTS: { key: string; label: string; color: string }[] = [
-  { key: "validated_for_scope", label: "Validated for scope", color: "var(--mint)" },
-  { key: "partially_implemented", label: "Partially implemented", color: "var(--cyan)" },
-  { key: "experimental", label: "Experimental", color: "var(--amber)" },
-  { key: "planned", label: "Planned", color: "#2b4256" },
-];
+const WORKING = ["partially_implemented", "validated_for_scope", "existing_verified", "existing_unverified"];
 
-export default async function Home() {
-  const [registry, runs, approvals, claims] = await Promise.all([
+export default async function Overview() {
+  const [registry, runs, approvals, claims, datasets] = await Promise.all([
     api<Registry>("/system/modules"),
     api<{ items: Run[] }>("/workflows/runs?limit=8"),
     api<{ items: Approval[] }>("/governance/approvals?decision=pending"),
-    api<{ items: Claim[] }>("/evidence/claims?status=proposed&limit=6"),
+    api<{ items: Claim[] }>("/evidence/claims?status=proposed&limit=100"),
+    api<{ items: Dataset[] }>("/datasets"),
   ]);
+
   if (!registry.ok) {
     return (
       <>
-        <PageHeader eyebrow="Research home" title="GENESIS-X Research Studio" />
-        <ApiError code={registry.code} message={registry.message} />
+        <Projection spec={noSignal()} />
+        <Hero title={<><span className="nobr">GENESIS-X</span> Research Studio</>} lede="The projection draws on the live platform API, which isn't answering.">
+          <ApiError code={registry.code} message={registry.message} />
+        </Hero>
       </>
     );
   }
-  const counts = registry.data.counts;
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const failed = runs.ok ? runs.data.items.filter((r) => r.state === "failed").length : 0;
+
+  const all = [...registry.data.services, ...registry.data.domains];
+  const working = all.filter((m) => WORKING.includes(m.status)).length;
+  const waiting = approvals.ok ? approvals.data.items.length : null;
+  const toReview = claims.ok ? claims.data.items.length : null;
+  const datasetCount = datasets.ok ? datasets.data.items.length : null;
+  const readings = [
+    { value: `${working} of ${all.length}`, label: "services and domains working" },
+    { value: waiting === null ? "—" : String(waiting), label: waiting === 1 ? "approval waiting" : "approvals waiting" },
+    { value: toReview === null ? "—" : String(toReview), label: toReview === 1 ? "claim to review" : "claims to review" },
+    { value: datasetCount === null ? "—" : String(datasetCount), label: datasetCount === 1 ? "dataset registered" : "datasets registered" },
+  ];
 
   return (
     <>
-      <PageHeader eyebrow="Research home" title="What exists, what is running, what needs review">
-        Every result traces to a registered dataset, a versioned workflow and a model lifecycle state. Planned capabilities are listed but never presented as working.
-      </PageHeader>
-
-      <div className="grid grid-4">
-        <div className="panel stat">
-          <div className="stat-label">Modules and services working (partially or fully)</div>
-          <div className="stat-value">{(counts.partially_implemented ?? 0) + (counts.validated_for_scope ?? 0)}<span className="muted"> / {total}</span></div>
-          <div className="stat-foot">registry updated {registry.data.updated}</div>
-        </div>
-        <div className="panel stat">
-          <div className="stat-label">Approvals waiting</div>
-          <div className="stat-value">{approvals.ok ? approvals.data.items.length : "—"}</div>
-          <div className="stat-foot">separation of duties enforced</div>
-        </div>
-        <div className="panel stat">
-          <div className="stat-label">Claims awaiting evidence review</div>
-          <div className="stat-value">{claims.ok ? claims.data.items.length : "—"}</div>
-          <div className="stat-foot">status: proposed</div>
-        </div>
-        <div className="panel stat">
-          <div className="stat-label">Failed runs (latest 8)</div>
-          <div className="stat-value">{runs.ok ? failed : "—"}</div>
-          <div className="stat-foot">see Workflows for errors</div>
-        </div>
-      </div>
-
-      <Panel title="Platform build-out" caption={`${total} registered services and domains by status`}>
-        <div className="bar" aria-hidden>
-          {SEGMENTS.map((s) => (counts[s.key] ? <span key={s.key} style={{ width: `${(100 * counts[s.key]) / total}%`, background: s.color }} /> : null))}
-        </div>
-        <div className="legend">
-          {SEGMENTS.map((s) => (
-            <span key={s.key}>
-              <i style={{ background: s.color }} />
-              {s.label}: {counts[s.key] ?? 0}
-            </span>
-          ))}
-        </div>
-      </Panel>
-
-      <div className="grid grid-2">
-        <Panel title="Recent workflow runs" caption="Long-running analyses execute in the worker">
-          {!runs.ok ? <ApiError code={runs.code} message={runs.message} /> : runs.data.items.length === 0 ? (
-            <Empty>No runs yet. Start the platform self-check from Workflows.</Empty>
-          ) : (
-            <table>
-              <thead><tr><th>Workflow</th><th>State</th><th>By</th><th>Created</th></tr></thead>
-              <tbody>
-                {runs.data.items.map((r) => (
-                  <tr key={r.id}><td>{r.workflow_id}<div className="mono">{r.id}</div></td><td><Status value={r.state} /></td><td>{r.requested_by}</td><td className="mono">{when(r.created_at)}</td></tr>
+      <Projection
+        spec={{
+          scene: "core",
+          labels: false,
+          nodes: registryNodes(registry.data),
+          callouts: leftColumn(readings.map((r, i) => ({ id: `r${i}`, ...r, tone: i === 1 && waiting ? "warn" : "live" }))),
+        }}
+      />
+      <Hero
+        title={<><span className="nobr">GENESIS-X</span> Research Studio</>}
+        lede="Every foundation service and scientific domain, projected from the live module registry. Point at a node for its status; click it to open it in the registry."
+        readings={readings}
+      />
+      <div className="stack">
+        <Panel title="How to read the projection" caption={`Registry updated ${registry.data.updated}. The helix is the shared platform core; services orbit it, domains form the outer shell.`}>
+          <Legend />
+        </Panel>
+        <div className="grid-2">
+          <Panel title="Recent workflow runs" caption="The worker runs long analyses and records a reproducibility passport for each">
+            {!runs.ok ? <ApiError code={runs.code} message={runs.message} /> : runs.data.items.length === 0 ? (
+              <Empty>No runs yet. Start the platform self-check from Workflows.</Empty>
+            ) : (
+              <table>
+                <thead><tr><th>Workflow</th><th>State</th><th>Created</th></tr></thead>
+                <tbody>
+                  {runs.data.items.map((r) => (
+                    <HighlightOnHover key={r.id} id={r.id}>
+                      <td><a href={`/workflows#${r.id}`}>{r.workflow_id}</a><span className="id">{r.id}</span></td>
+                      <td><Status value={r.state} /></td>
+                      <td className="muted">{when(r.created_at)}</td>
+                    </HighlightOnHover>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Panel>
+          <Panel title="Waiting for you" caption="Approvals need someone other than the requester">
+            {!approvals.ok ? <ApiError code={approvals.code} message={approvals.message} /> : approvals.data.items.length === 0 ? (
+              <Empty>Nothing is waiting for a decision.</Empty>
+            ) : (
+              <ul className="list">
+                {approvals.data.items.map((a) => (
+                  <li key={a.id}>
+                    <a href="/governance#approvals">{a.action}</a>, requested by {a.requested_by}
+                    <span className="id">{a.reasons.join("; ")}</span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          )}
-        </Panel>
-        <Panel title="Needs your attention" caption="Pending approvals">
-          {!approvals.ok ? <ApiError code={approvals.code} message={approvals.message} /> : approvals.data.items.length === 0 ? (
-            <Empty>Nothing is waiting for approval.</Empty>
-          ) : (
-            <ul className="list">
-              {approvals.data.items.map((a) => (
-                <li key={a.id}>{a.action} — requested by {a.requested_by}<div className="mono">{a.reasons.join("; ")}</div></li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+              </ul>
+            )}
+          </Panel>
+        </div>
       </div>
     </>
   );

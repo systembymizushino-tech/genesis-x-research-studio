@@ -123,3 +123,53 @@ export interface Approval {
   decision: string;
   created_at: string;
 }
+
+export interface DatasetVersion {
+  id: string;
+  dataset_id: string;
+  version: string;
+  uri: string;
+  checksum_sha256: string | null;
+  size_bytes: number | null;
+  qc_status: string;
+  lineage: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface Dataset {
+  id: string;
+  name: string;
+  source: string;
+  organism: string | null;
+  tissue: string | null;
+  assay: string | null;
+  license: string;
+  permitted_uses: string[];
+  steward: string;
+  description: string | null;
+  created_at: string;
+  versions: DatasetVersion[];
+}
+
+export interface RunDetail extends Run {
+  inputs: Record<string, unknown>;
+  parameters: Record<string, unknown>;
+  outputs: Record<string, unknown>;
+}
+
+export interface ResultRecord {
+  id: string;
+  run_id: string;
+  result_type: string;
+  payload_uri: string;
+  payload_sha256: string;
+  summary: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface RunReport {
+  run: RunDetail;
+  results: ResultRecord[];
+  passport: Record<string, unknown> | null;
+  output_verification: { verified: boolean } | Record<string, unknown> | null;
+}

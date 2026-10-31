@@ -14,7 +14,7 @@ The authoritative blueprint is the document "GENESIS-X Research Studio — Compl
 | 8 Workflows 1–6 | `workflows/templates/*.yaml`; executable: `aging.*`, `data.dataset_qc`, `system.selfcheck` | stages mapped; most stages planned |
 | 9 API architecture | `apps/api/app/api/v1` | all 22 namespaces exist; 11 implemented, the rest answer 501 |
 | 10 Model registry and lifecycle | `genesis_x_models` | implemented; drift monitoring planned |
-| 11 Frontend | `apps/web` | home, registry, workflows, evidence, models/AGE-X, governance; the other blueprint screens are planned |
+| 11 Frontend | `apps/web` | overview, registry, workflows, evidence, models/AGE-X, datasets, governance, each with a live WebGL projection of its data; the other blueprint screens are planned |
 | 12 Database schema | `storage/orm.py`, `migrations/versions/0001_initial*` | all essential entities |
 | 13 Validation gates and AGE-X checks | `genesis_x_validation`, `modules/aging/age_x` | implemented (see `docs/validation/VALIDATION_GATES.md`) |
 | 14 Security and governance | `genesis_x_governance`, `apps/api/app/core` | RBAC, API keys, approvals, policies, audit; SSO, consent tracking and encryption at rest planned |

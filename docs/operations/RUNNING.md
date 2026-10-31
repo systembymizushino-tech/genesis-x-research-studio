@@ -30,6 +30,10 @@ npm install
 npm run dev                      # http://localhost:3000
 ```
 
+The dashboard draws each page's live data as a 3D hologram (WebGL, three.js) behind the page: the module registry as a helix with orbiting services and domains, runs as a spiral, evidence as a ring tower from E0 to E5, model lifecycle stations around the AGE-X validation gauge, datasets as light columns and the audit log as a chain. The quality switch in the top bar sets the load: **Ultra** (bloom, colour fringing, film grain, 42,000 particles), **High** (bloom, 18,000 particles) or **Eco** (no post-processing, 6,000 particles). The choice is remembered per browser. Resolution drops automatically if the frame rate falls, motion stops for visitors who prefer reduced motion, and the pages still work without WebGL. When the API is down, every page shows a "No signal" projection and how to start the API.
+
+`npm run dev` compiles pages on first visit; for the smoothest experience use `npm run build` then `npm start`.
+
 ## Reproducing AGE-X on the real data
 
 ```bash

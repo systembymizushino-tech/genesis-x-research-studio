@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
+export { when } from "@/lib/format";
+
 const STATUS_LABEL: Record<string, string> = {
   existing_verified: "Verified",
   existing_unverified: "Unverified",
-  partially_implemented: "Partial",
+  partially_implemented: "Partially implemented",
   planned: "Planned",
   experimental: "Experimental",
   validated_for_scope: "Validated for scope",
@@ -16,51 +18,89 @@ const STATUS_LABEL: Record<string, string> = {
   requires_approval: "Needs approval",
   evaluated: "Evaluated",
   reviewed: "Reviewed",
-  approved_for_use: "Approved",
+  reproduced: "Reproduced",
+  approved_for_use: "Approved for use",
   registered: "Registered",
+  monitored: "Monitored",
+  superseded: "Superseded",
   pending: "Pending",
+  proposed: "Proposed",
+  under_review: "Under review",
+  supported: "Supported",
+  contradicted: "Contradicted",
+  replicated: "Replicated",
+  passed: "Passed",
+  passed_with_warnings: "Passed with warnings",
+  not_run: "Not run",
 };
 
+// Same encoding as the projection: working = solid light, planned = dashed outline.
 const TONE: Record<string, string> = {
-  partially_implemented: "info",
-  existing_verified: "good",
-  validated_for_scope: "good",
-  succeeded: "good",
-  approved_for_use: "good",
-  planned: "quiet",
-  retired: "quiet",
-  queued: "quiet",
-  cancelled: "quiet",
+  existing_verified: "valid",
+  validated_for_scope: "valid",
+  approved_for_use: "valid",
+  replicated: "valid",
+  partially_implemented: "live",
+  existing_unverified: "live",
+  succeeded: "live",
+  running: "live",
+  evaluated: "live",
+  reviewed: "live",
+  reproduced: "live",
+  monitored: "live",
+  supported: "live",
+  passed: "live",
   experimental: "warn",
   requires_approval: "warn",
   pending: "warn",
-  evaluated: "info",
-  reviewed: "info",
-  running: "info",
-  failed: "bad",
+  under_review: "warn",
+  passed_with_warnings: "warn",
+  failed: "fault",
+  contradicted: "fault",
+  retired: "quiet",
+  superseded: "quiet",
+  cancelled: "quiet",
 };
 
 export function Status({ value }: { value: string }) {
-  return <span className={`pill pill-${TONE[value] ?? "quiet"}`}>{STATUS_LABEL[value] ?? value}</span>;
+  return <span className={`pill tone-${TONE[value] ?? "ghost"}`}>{STATUS_LABEL[value] ?? value.replaceAll("_", " ")}</span>;
 }
 
-export function PageHeader({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+export interface Reading {
+  value: string;
+  label: string;
+}
+
+/** Page title over the projection. Readings are also drawn as callouts on the specimen on wide screens. */
+export function Hero({ title, lede, readings, children }: { title: ReactNode; lede: ReactNode; readings?: Reading[]; children?: ReactNode }) {
   return (
-    <header className="page-header">
-      <div className="eyebrow">{eyebrow}</div>
-      <h1>{title}</h1>
-      {children ? <p className="subtitle">{children}</p> : null}
-    </header>
+    <section className="hero">
+      <div className="hero-copy">
+        <h1>{title}</h1>
+        <p className="lede">{lede}</p>
+        {readings?.length ? (
+          <dl className="readings">
+            {readings.map((r) => (
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {children ? <div className="hero-actions">{children}</div> : null}
+      </div>
+    </section>
   );
 }
 
-export function Panel({ title, caption, children, action }: { title: string; caption?: string; children: ReactNode; action?: ReactNode }) {
+export function Panel({ title, caption, children, action, id }: { title: string; caption?: ReactNode; children: ReactNode; action?: ReactNode; id?: string }) {
   return (
-    <section className="panel">
+    <section className="panel" id={id}>
       <div className="panel-head">
         <div>
-          <h2 className="panel-title">{title}</h2>
-          {caption ? <p className="panel-caption">{caption}</p> : null}
+          <h2>{title}</h2>
+          {caption ? <p className="caption">{caption}</p> : null}
         </div>
         {action}
       </div>
@@ -76,13 +116,19 @@ export function Empty({ children }: { children: ReactNode }) {
 export function ApiError({ message, code }: { message: string; code: string }) {
   return (
     <div className="api-error" role="alert">
-      <strong>{code === "api_unreachable" ? "API offline" : "Request failed"}</strong>
+      <strong>{code === "api_unreachable" ? "The API isn't answering" : `Request failed (${code})`}</strong>
       <span>{message}</span>
     </div>
   );
 }
 
-export function when(value: string | null | undefined) {
-  if (!value) return "—";
-  return new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+export function Legend() {
+  return (
+    <p className="legend">
+      <span><i className="key key-solid" /> Solid light: built and working</span>
+      <span><i className="key key-valid" /> White core: validated for its scope</span>
+      <span><i className="key key-warn" /> Amber: experimental or waiting on a person</span>
+      <span><i className="key key-ghost" /> Wireframe: planned, not built yet</span>
+    </p>
+  );
 }

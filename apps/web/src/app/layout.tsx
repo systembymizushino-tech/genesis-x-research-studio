@@ -1,23 +1,29 @@
-import type { Metadata } from "next";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/geologica";
+import "@fontsource/ibm-plex-mono/400.css";
+import "./globals.css";
+
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { Sidebar } from "@/components/Sidebar";
-
-import "./globals.css";
+import { HoloStage } from "@/components/holo/HoloStage";
+import { TopRail } from "@/components/TopRail";
 
 export const metadata: Metadata = {
   title: "GENESIS-X Research Studio",
   description: "Evidence-first research platform for AGE-X, OMNI-GENOME-X and connected modules.",
 };
 
+export const viewport: Viewport = { themeColor: "#01040c", colorScheme: "dark" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <div className="shell">
-          <Sidebar />
-          <main className="main">{children}</main>
-        </div>
+        <a className="skip" href="#content">Skip to content</a>
+        <HoloStage />
+        <TopRail />
+        <main id="content" className="main">{children}</main>
       </body>
     </html>
   );
