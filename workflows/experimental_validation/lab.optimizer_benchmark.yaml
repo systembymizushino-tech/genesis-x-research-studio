@@ -1,0 +1,35 @@
+id: lab.optimizer_benchmark
+version: '1.0'
+title: Lab campaign optimiser against random search (analytic test functions)
+module: modules/domain_22_lab_automation
+master_prompt_workflow: K (active-learning selection) and Domain 22 (self-driving lab controller)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_22_lab_automation/config.yaml
+  names:
+  - budget
+  - candidates
+  - functions
+  - initial_points
+  - repeats
+  - seed
+steps:
+- benchmark
+outputs:
+- file: optimizer-benchmark.json
+  result_type: lab_optimizer_benchmark
+  schema: modules/domain_22_lab_automation/schemas.py:OptimizerBenchmarkReport
+- file: regret-curves.csv
+- file: reproducibility-passport.json (configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- scikit-learn (Gaussian process) and SciPy (Latin hypercube, Wilcoxon signed-rank test)
+validation_requirements:
+- Both methods use the same seeds and budget; regret is measured against each function's known global minimum.
+- The paired comparison (wins per seed, Wilcoxon signed-rank p) is descriptive; the report is labelled a software test, not laboratory data.
+failure_handling:
+- Unknown test functions, or initial points above the budget, stop the run before any evaluation.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- No dataset is read; the inputs are analytic functions defined in modules/domain_22_lab_automation/optimizer.py.
+- The run records parameters used, seeds, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

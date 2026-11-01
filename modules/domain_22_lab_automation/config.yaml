@@ -1,0 +1,50 @@
+# Domain 22 (V, Human-Supervised Self-Driving Lab Controller) configuration.
+# Every number here is a lab-editable assumption, not a measurement. The platform never drives an instrument:
+# it writes protocol text, checks it against these limits and dry-runs it on a simulated OT-2.
+
+robot: OT-2
+api_level: "2.15"                       # Opentrons Python Protocol API version written into exported protocols
+
+pipettes:                               # single-channel GEN2 volume ranges (µL)
+  p20_single_gen2: {min_ul: 1, max_ul: 20, tip_rack: opentrons_96_tiprack_20ul}
+  p300_single_gen2: {min_ul: 20, max_ul: 300, tip_rack: opentrons_96_tiprack_300ul}
+  p1000_single_gen2: {min_ul: 100, max_ul: 1000, tip_rack: opentrons_96_tiprack_1000ul}
+
+labware:                                # geometry and working volumes of the labware the generator uses
+  biorad_96_wellplate_200ul_pcr: {kind: plate, rows: 8, columns: 12, max_volume_ul: 200}
+  appliedbiosystemsmicroamp_384_wellplate_40ul: {kind: plate, rows: 16, columns: 24, max_volume_ul: 40}
+  opentrons_24_tuberack_nest_1.5ml_snapcap: {kind: tubes, rows: 4, columns: 6, max_volume_ul: 1500, dead_volume_ul: 20}
+  opentrons_24_aluminumblock_nest_1.5ml_snapcap: {kind: tubes, rows: 4, columns: 6, max_volume_ul: 1500, dead_volume_ul: 20, module_only: true}
+  nest_12_reservoir_15ml: {kind: reservoir, rows: 1, columns: 12, max_volume_ul: 15000, dead_volume_ul: 500}
+  opentrons_96_tiprack_20ul: {kind: tips, rows: 8, columns: 12}
+  opentrons_96_tiprack_300ul: {kind: tips, rows: 8, columns: 12}
+  opentrons_96_tiprack_1000ul: {kind: tips, rows: 8, columns: 12}
+
+modules:
+  temperature module gen2: {min_c: 4, max_c: 95}
+
+deck_slots: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   # slot 12 is the fixed trash
+
+qpcr:                                   # plate generation from a planned Domain 08 qPCR experiment
+  reference_gene: Actb                  # assay run on every sample; its stability across age must be checked before use
+  technical_replicates: 3
+  control_replicates: 3                 # per assay, for each control type below
+  controls:                             # every assay gets each of these; a protocol missing one is blocked
+    ntc: {label: No-template control, source: nuclease-free water}
+    no_rt: {label: No-RT control, source: pooled RNA without reverse transcriptase}
+    positive: {label: Positive control, source: inter-run calibrator cDNA}
+  formats:
+    "96": {plate: biorad_96_wellplate_200ul_pcr, mix_ul: 15, template_ul: 5}
+    "384": {plate: appliedbiosystemsmicroamp_384_wellplate_40ul, mix_ul: 7.5, template_ul: 2.5}
+  overage: 0.10                         # extra assay mix and template prepared beyond what the transfers use
+  reagent_temperature_c: 4
+  mix_after_template: {repetitions: 3}  # mix volume: half the reaction, capped at the pipette maximum
+
+workflows:
+  lab.optimizer_benchmark:
+    functions: [branin, hartmann3]
+    budget: 30                          # evaluations per run, including the Latin hypercube start
+    initial_points: 6
+    repeats: 20                         # independent seeds per function and method
+    candidates: 2000                    # random candidates scored by expected improvement at each step
+    seed: 42

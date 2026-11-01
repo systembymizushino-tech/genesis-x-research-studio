@@ -1,5 +1,47 @@
 # Test report
 
+## 1 Nov 2026, Domain 22 (V) backend: Human-Supervised Self-Driving Lab Controller
+
+**Result: 208 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (188 before; 19 new module tests and 1 new example test). On the owner's machine it ran in six batches, counted from JUnit reports: 37 (Domains 18 and 22), 27, 62, 6 and 7 (examples, split), and 69.
+
+### New tests (`modules/domain_22_lab_automation/tests/test_lab.py`, 19)
+
+| Test | What it checks |
+|---|---|
+| Both formats | A 12-animal qPCR plate passes all 11 interlocks on 96 wells and on 384 wells (with and without edges): 90 reactions (72 sample wells and 18 control wells). On 96 wells without edges (60 usable) it is refused, and the refusal suggests 384 wells. |
+| Seeded layouts | The same seed gives the same layout and a different seed a different one; each group's wells are reported |
+| Interlocks (9 cases) | Each of these blocks the protocol, through the expected check: <ul><li>a missing no-template control</li><li>a transfer above the pipette's range</li><li>too few tips</li><li>2 °C on a 4–95 °C module</li><li>two items in one slot</li><li>a source loaded into its dead volume</li><li>a reused tip touching liquid</li><li>a well with no template</li><li>an extra mix</li></ul> |
+| Overfill and reference gene | Wells ending above the reaction volume and a sample without the reference gene are caught |
+| Export equals plan | The exported 96- and 384-well scripts, executed on the simulated robot, fill every well to the reaction volume with the planned tips, dispenses and mixes |
+| Tampered scripts | Each of these is refused: <ul><li>a changed dispense volume</li><li>an `import os`</li><li>an over-range aspiration</li><li>one tip used across templates</li><li>a temperature out of range</li></ul> |
+| Release | Through the API: <ol><li>create the protocol from a planned experiment;</li><li>dry run;</li><li>read the draft script;</li><li>release refused before any request and before approval;</li><li>the requester and an agent cannot approve;</li><li>a reviewer approves;</li><li>release;</li><li>the script carries the approval id.</li></ol>A rejected request leaves its protocol rejected. |
+| Refusals | Non-qPCR or missing experiments, and a preview without a Domain 08 ranking |
+| Campaign | Latin hypercube start, then GP-EI suggestions; measurements validated against the ranges; model slices; budget enforced; closing |
+| Optimiser | Branin and Hartmann-3 minima reproduced; GP-EI below random search on a small paired run; best-so-far never worsens |
+| Workflow and sandbox | `lab.optimizer_benchmark` runs and passes its schema; `/lab/benchmark`, the test-function surface and a sandbox run |
+
+### Outside cross-check: the official Opentrons simulator
+
+The exported 96-well (no edge avoidance) and 384-well (edges avoided) scripts for a 12-animal plate were run with `opentrons_simulate` from opentrons 8.3.0 (Python 3.10, in a separate environment on the owner's machine; opentrons 10.1.0 failed to import there under Python 3.10).
+
+| Plate | Exit | Tips picked up | Aspirations | Dispenses | Mixes |
+|---|---|---|---|---|---|
+| 96-well | 0 | 92 | 450 | 450 | 90 |
+| 384-well | 0 | 92 | 450 | 450 | 90 |
+
+The counts agree with the GENESIS-X dry run: 92 tips, 180 transfers and 90 mixes of 3 repetitions. The Opentrons log counts each mix repetition as an aspiration and a dispense, so 180 + 90 × 3 = 450.
+
+### Optimiser benchmark, default settings (`run_03h5ocu46nru6kjf6bm24rvw6`, cloud copy)
+
+30 evaluations (6 Latin hypercube points, then GP-EI), 20 paired seeds, 2,000 candidates per step. This is a software test on analytic functions, not lab data.
+
+| Function | GP-EI median final regret | Random search median final regret | GP-EI better |
+|---|---|---|---|
+| Branin-Hoo (2-D) | 0.0030 | 0.988 | 20 of 20 seeds |
+| Hartmann-3 (3-D) | 0.0018 | 0.506 | 20 of 20 seeds |
+
+The Wilcoxon signed-rank p was 1.9 × 10⁻⁶ for both: with 20 wins in 20 pairs, this is the smallest p-value that test can give.
+
 ## 1 Nov 2026, R-1 dashboard view and `GET /api/v1/benchmarks/nested-cv`
 
 **Result: 188 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (five batches there: 18, 27, 62, 12 and 69 tests, counted from JUnit reports). No test was added; the R-1 workflow test now also checks the new route: it answers `available: false` before any run and for an unknown result id, and afterwards serves the same fold plan and sweep as the recorded file.

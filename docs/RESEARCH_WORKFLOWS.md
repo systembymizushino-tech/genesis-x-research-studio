@@ -43,6 +43,7 @@ The master prompt names twenty end-to-end workflows (Part 11). Each implemented 
 | `genomics.enrichment` | `modules/domain_03_omni_genome_x` | none | `workflows/genomics/genomics.enrichment.yaml` |
 | `integrity.reproducibility_audit` | `modules/domain_19_scientific_integrity` | none | `workflows/reproducibility/integrity.reproducibility_audit.yaml` |
 | `knowledge.build_reference_graph` | `modules/domain_11_knowledge_graph` | none | `workflows/knowledge_graph/knowledge.build_reference_graph.yaml` |
+| `lab.optimizer_benchmark` | `modules/domain_22_lab_automation` | none | `workflows/experimental_validation/lab.optimizer_benchmark.yaml` |
 | `quantum.advantage_verification` | `modules/domain_09_quantum_research` | none | `workflows/quantum_benchmarks/quantum.advantage_verification.yaml` |
 | `reliability.nested_cv` | `modules/domain_18_model_reliability` | dataset_version_id | `workflows/reproducibility/reliability.nested_cv.yaml` |
 | `system.selfcheck` | `modules/domain_21_mlops` | none | `workflows/reproducibility/system.selfcheck.yaml` |

@@ -56,6 +56,7 @@ Claims can also be contradicted, inconclusive, retired or restricted to a contex
 | 19 | Negative results and scientific integrity | software tested | 1 of 1 | — |
 | 20 | Privacy, security, ethics and governance | software tested | 2 of 2 | — |
 | 21 | Compute infrastructure and MLOps | software tested | 2 of 2 | — |
+| 22 | Laboratory automation | software tested | 5 of 5 | — |
 | 24 | Research orchestration and decision intelligence | software tested | 1 of 1 | — |
 <!-- /generated -->
 

@@ -11,7 +11,7 @@ from app.dependencies import requires
 from genesis_x_core.errors import ModuleNotImplementedError
 from modules.registry import load_catalog
 
-IMPLEMENTED = {"datasets", "aging", "genomics", "causal", "quantum", "evidence", "knowledge-graph", "models", "workflows", "governance", "system", "experiments", "reports", "benchmarks"}
+IMPLEMENTED = {"datasets", "aging", "genomics", "causal", "quantum", "evidence", "knowledge-graph", "models", "workflows", "governance", "system", "experiments", "reports", "benchmarks", "lab"}
 
 
 def build_planned_router() -> APIRouter:

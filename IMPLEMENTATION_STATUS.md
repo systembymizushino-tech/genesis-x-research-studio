@@ -2,7 +2,7 @@
 
 Generated from each module's `module.yaml` by `scripts/generate_docs.py` (master prompt, Part 15). Test results are in `TEST_REPORT.md`, the queue in `TASK_BACKLOG.md`, decisions in `DECISIONS.md`.
 
-**12 of 25 domains are partially implemented; 13 are planned. None is complete.** A domain is never marked complete because its folder exists: its manifest lists what is implemented, what is missing and how it was validated.
+**13 of 25 domains are partially implemented; 12 are planned. None is complete.** A domain is never marked complete because its folder exists: its manifest lists what is implemented, what is missing and how it was validated.
 
 Key: ✓ done for the implemented slice; partial; — not started.
 
@@ -29,7 +29,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | 19 | Negative results and scientific integrity | ✓ | ✓ | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 20 | Privacy, security, ethics and governance | ✓ | partial | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 21 | Compute infrastructure and MLOps | ✓ | partial | partial | partial | ✓ | ✓ `/workflows` | ✓ | software tested | ✓ |
-| 22 | Laboratory automation | ✓ | — | — | — | — (501) | — | — | not started | stub |
+| 22 | Laboratory automation | ✓ | ✓ | partial | partial | ✓ | — | ✓ | software tested | ✓ |
 | 23 | Product, manufacturing and therapeutic development | ✓ | — | — | — | — (501) | — | — | not started | stub |
 | 24 | Research orchestration and decision intelligence | ✓ | partial | partial | partial | ✓ | ✓ `/` | ✓ | software tested | ✓ |
 | 25 | Frontier research extensions | ✓ | — | — | — | — (501) | — | — | not started | stub |

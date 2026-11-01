@@ -149,6 +149,7 @@ SCHEMA_MODULES = (
     "modules.domain_11_knowledge_graph.schemas",
     "modules.domain_18_model_reliability.schemas",
     "modules.domain_19_scientific_integrity.schemas",
+    "modules.domain_22_lab_automation.schemas",
 )
 
 

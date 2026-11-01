@@ -106,9 +106,12 @@ Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after 
 
 - Local CPU only; no GPU was detected on the development machines.
 
-## 22 Laboratory automation (planned)
+## 22 Laboratory automation (partially implemented)
 
-- Not implemented: /api/v1/lab answers 501 module_not_implemented.
+- No instrument is driven; the dry run checks logic and volumes, not liquid-handling accuracy.
+- Interlock limits are configured from labware definitions, not calibration data.
+- The reference gene is a configured default whose stability across age is not checked here.
+- The optimiser benchmark uses analytic functions; it tests the software, not lab performance.
 
 ## 23 Product, manufacturing and therapeutic development (planned)
 

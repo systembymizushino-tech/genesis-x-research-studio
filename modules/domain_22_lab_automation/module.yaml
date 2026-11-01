@@ -4,29 +4,69 @@ number: 22
 id: V
 name: Laboratory automation
 additional_module: Human-Supervised Self-Driving Lab Controller
-status: planned
-validation_status: not_started
-version: '0.0'
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
 api_namespace: /api/v1/lab
 dashboard: null
 source:
 - modules/domain_22_lab_automation
-workflows: []
-schemas: []
-config: null
-tests: []
-example: null
+workflows:
+- lab.optimizer_benchmark
+schemas:
+- 'schemas.py: OptimizerBenchmarkReport'
+config: config.yaml
+tests:
+- modules/domain_22_lab_automation/tests
+example: examples/example_workflow.py
 datasets: []
 dependencies:
 - name: laboratory instruments
   status: unavailable
-  note: a simulated adapter will be used; no instrument is driven
-implemented: []
+  note: no instrument is driven; protocols are exported as text and dry-run on a simulated OT-2
+- name: Opentrons Python API (opentrons_simulate)
+  status: available
+  note: optional, outside the platform's environment; used to cross-check exported scripts (TEST_REPORT.md)
+- name: Domain 08 planned qPCR experiments
+  status: available
+  note: plates are generated from them or, for a preview, from the newest ranking's candidates
+implemented:
+- 'plate protocol model: deck, pipettes, tip racks, temperature module, reagents, well assignments and transfer blocks'
+- 'interlocks that block a protocol: deck slots, pipette and tip-rack fit, temperature range, wells exist, pipette volume range, tip count and tip reuse, well capacity, source dead volume, positive / no-RT / no-template controls per assay, reference gene per sample, technical replicates, each well receiving exactly its mix and template'
+- randomised 96- and 384-well layouts with optional edge avoidance, a seed and a per-group position report
+- qPCR plates from planned Domain 08 experiments, and previews from ranked candidates
+- Opentrons Python API v2 export, marked draft until released
+- simulated robot that executes the exported script step by step and compares the filled plate with the plan
+- release only through a reviewer's approval (separation of duties), bound to the protocol's SHA-256 fingerprint
+- pipetting worklist
+- 'optimisation campaigns: Latin hypercube start, Gaussian process with expected improvement, measurements recorded by people, model slices through the best point'
+- optimiser benchmark against random search on Branin and Hartmann-3 (workflow lab.optimizer_benchmark)
+- optimiser sandbox on test functions
 gaps:
-- 'Human-Supervised Self-Driving Lab Controller: everything; see the master prompt''s Domain 22 list'
+- the /lab dashboard (next commit)
+- multichannel pipettes, OT-2 GEN1 and Flex hardware definitions
+- plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation)
+- instrument adapters (deliberately absent; the platform never drives hardware)
+- importing qPCR instrument exports (Cq values) back into the Domain 08 closed loop
+- constraints and costs in campaign optimisation (batch suggestions after the start, infeasible regions)
 known_limitations:
-- 'Not implemented: /api/v1/lab answers 501 module_not_implemented.'
+- No instrument is driven; the dry run checks logic and volumes, not liquid-handling accuracy.
+- Interlock limits are configured from labware definitions, not calibration data.
+- The reference gene is a configured default whose stability across age is not checked here.
+- The optimiser benchmark uses analytic functions; it tests the software, not lab performance.
 acceptance:
-- criterion: Module implemented and tested
-  result: not_evaluated
-  evidence: ''
+- criterion: A protocol missing a control, over-filling a well, out of a pipette's range or short of tips is blocked
+  result: passed
+  evidence: modules/domain_22_lab_automation/tests/test_lab.py
+- criterion: The exported script, executed on the simulated robot, fills the plate exactly as planned
+  result: passed
+  evidence: modules/domain_22_lab_automation/tests/test_lab.py
+- criterion: Exported 96- and 384-well qPCR scripts run cleanly in the Opentrons simulator (opentrons 8.3.0) with the planned tips and transfers
+  result: passed
+  evidence: TEST_REPORT.md
+- criterion: A protocol is released only after a different person approves it, and only while its fingerprint matches
+  result: passed
+  evidence: modules/domain_22_lab_automation/tests/test_lab.py
+- criterion: On Branin and Hartmann-3 the GP optimiser's median final regret is below random search's at the same budget
+  result: passed
+  evidence: TEST_REPORT.md

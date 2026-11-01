@@ -42,7 +42,7 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | `/microbiome` | 16 | planned: answers 501 module_not_implemented |
 | `/resistance` | 17 | planned: answers 501 module_not_implemented |
 | `/benchmarks` | 18 | implemented |
-| `/lab` | 22 | planned: answers 501 module_not_implemented |
+| `/lab` | 22 | implemented |
 | `/manufacturing` | 23 | planned: answers 501 module_not_implemented |
 | `/frontier` | 25 | planned: answers 501 module_not_implemented |
 | `/omics` | 01 | planned: answers 501 module_not_implemented |
@@ -108,6 +108,26 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/knowledge-graph/reference/paths` | Shortest paths between two nodes. Expression and GO-membership edges are skipped unless include_bulk is set |
 | GET | `/api/v1/knowledge-graph/reference/search` | Search |
 | GET | `/api/v1/knowledge-graph/reference/status` | Status |
+| GET | `/api/v1/lab/benchmark` | The newest lab.optimizer_benchmark report |
+| GET | `/api/v1/lab/campaigns` | List Campaigns |
+| POST | `/api/v1/lab/campaigns` | Create Campaign |
+| GET | `/api/v1/lab/campaigns/{campaign_id}` | Get Campaign |
+| POST | `/api/v1/lab/campaigns/{campaign_id}/close` | Close |
+| POST | `/api/v1/lab/campaigns/{campaign_id}/observations` | Record |
+| POST | `/api/v1/lab/campaigns/{campaign_id}/suggest` | The next condition(s) to try: Latin hypercube first, then the Gaussian process. A proposal, not an instruction |
+| GET | `/api/v1/lab/instruments` | The simulated OT-2's pipettes, labware, modules and deck slots that the interlocks check against |
+| GET | `/api/v1/lab/plates/preview` | A qPCR plate for a ranked candidate (or a planned experiment), checked and dry-run. Nothing is stored |
+| GET | `/api/v1/lab/protocols` | List Protocols |
+| POST | `/api/v1/lab/protocols` | Generate, check and store a qPCR plate protocol for a planned experiment |
+| GET | `/api/v1/lab/protocols/{protocol_id}` | Get Protocol |
+| POST | `/api/v1/lab/protocols/{protocol_id}/dry-run` | Run the exported script on the simulated robot and compare the plate it fills with the plan |
+| POST | `/api/v1/lab/protocols/{protocol_id}/release` | Release an approved protocol, if the approved fingerprint still matches |
+| POST | `/api/v1/lab/protocols/{protocol_id}/request-release` | Ask a reviewer to approve release. The requester can never approve it (separation of duties) |
+| GET | `/api/v1/lab/protocols/{protocol_id}/script` | The Opentrons script. Drafts are marked DRAFT: NOT RELEASED; only a released protocol carries its release header |
+| GET | `/api/v1/lab/protocols/{protocol_id}/worklist` | Protocol Worklist |
+| POST | `/api/v1/lab/sandbox/run` | Run the optimiser on a test function and return every evaluation, to watch how it searches |
+| GET | `/api/v1/lab/sandbox/surface` | A test function on a grid (2-D; Hartmann-3 sliced at the third coordinate of its minimum), for display |
+| GET | `/api/v1/lab/status` | What the controller can do, what it is configured for, and how many protocols and campaigns exist |
 | GET | `/api/v1/models` | List Models |
 | POST | `/api/v1/models` | Create Model |
 | GET | `/api/v1/models/versions/{version_id}` | Get Version |

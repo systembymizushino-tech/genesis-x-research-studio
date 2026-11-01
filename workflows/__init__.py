@@ -18,6 +18,7 @@ def load_all() -> None:
     from modules.domain_03_omni_genome_x.workflows import register as register_genomics
     from modules.domain_18_model_reliability.workflows import register as register_reliability
     from modules.domain_19_scientific_integrity.audit import register as register_integrity
+    from modules.domain_22_lab_automation.workflows import register as register_lab
     from workflows.builtin import register as register_builtin
 
     register_builtin()
@@ -30,4 +31,5 @@ def load_all() -> None:
     register_experiments()
     register_reliability()
     register_integrity()
+    register_lab()
     _LOADED = True

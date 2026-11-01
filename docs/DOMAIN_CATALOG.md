@@ -26,7 +26,7 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 | 19 | [Negative results and scientific integrity](../modules/domain_19_scientific_integrity/README.md) | Reproducibility Passport | partially implemented | software tested | `/api/v1/reports` | `/governance` |
 | 20 | [Privacy, security, ethics and governance](../modules/domain_20_governance/README.md) | Policy-Aware Execution Gateway | partially implemented | software tested | `/api/v1/governance` | `/governance` |
 | 21 | [Compute infrastructure and MLOps](../modules/domain_21_mlops/README.md) | Compute Broker | partially implemented | software tested | `/api/v1/workflows` | `/workflows` |
-| 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | planned | not started | `/api/v1/lab` | — |
+| 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | partially implemented | software tested | `/api/v1/lab` | — |
 | 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | planned | not started | `/api/v1/manufacturing` | — |
 | 24 | [Research orchestration and decision intelligence](../modules/domain_24_research_orchestration/README.md) | Research Portfolio Intelligence Engine | partially implemented | software tested | `/api/v1/system` | `/` |
 | 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | planned | not started | `/api/v1/frontier` | — |
@@ -152,6 +152,22 @@ Gaps: consent tracking; encryption-at-rest configuration; single sign-on; differ
 
 Gaps: Compute Broker with GPU, cloud and quantum backends; resource quotas and cost monitoring; experiment tracking (MLflow-style) and drift alerts; CI/CD, backup and recovery.
 
+### 22 Laboratory automation
+
+- plate protocol model: deck, pipettes, tip racks, temperature module, reagents, well assignments and transfer blocks
+- interlocks that block a protocol: deck slots, pipette and tip-rack fit, temperature range, wells exist, pipette volume range, tip count and tip reuse, well capacity, source dead volume, positive / no-RT / no-template controls per assay, reference gene per sample, technical replicates, each well receiving exactly its mix and template
+- randomised 96- and 384-well layouts with optional edge avoidance, a seed and a per-group position report
+- qPCR plates from planned Domain 08 experiments, and previews from ranked candidates
+- Opentrons Python API v2 export, marked draft until released
+- simulated robot that executes the exported script step by step and compares the filled plate with the plan
+- release only through a reviewer's approval (separation of duties), bound to the protocol's SHA-256 fingerprint
+- pipetting worklist
+- optimisation campaigns: Latin hypercube start, Gaussian process with expected improvement, measurements recorded by people, model slices through the best point
+- optimiser benchmark against random search on Branin and Hartmann-3 (workflow lab.optimizer_benchmark)
+- optimiser sandbox on test functions
+
+Gaps: the /lab dashboard (next commit); multichannel pipettes, OT-2 GEN1 and Flex hardware definitions; plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation); instrument adapters (deliberately absent; the platform never drives hardware); importing qPCR instrument exports (Cq values) back into the Domain 08 closed loop; constraints and costs in campaign optimisation (batch suggestions after the start, infeasible regions).
+
 ### 24 Research orchestration and decision intelligence
 
 - holographic dashboard with a page per implemented domain and a Domains menu
@@ -175,7 +191,6 @@ Gaps: Research Portfolio Intelligence Engine; hypothesis registry and project ma
 | 15 | Synthetic biology and cellular engineering | GENCODE coding sequences (missing) |
 | 16 | Evolution, microbiome and exposome | Alliance orthology and CTD (missing) |
 | 17 | Resistance and systems-level treatment design | STRING (tier 2) (missing) |
-| 22 | Laboratory automation | laboratory instruments (unavailable) |
 | 23 | Product, manufacturing and therapeutic development | outputs of Domains 05, 06 and 07 (missing) |
 | 25 | Frontier research extensions | nothing external |
 

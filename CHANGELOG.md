@@ -1,5 +1,36 @@
 # Changelog
 
+## 1 Nov 2026: Domain 22 (V) backend, Human-Supervised Self-Driving Lab Controller
+
+Added (`modules/domain_22_lab_automation/`):
+
+- `protocol.py`: the plate-protocol model and `check_protocol`, with eleven blocking interlocks. They cover:
+  - deck;
+  - pipettes and tip racks;
+  - temperature;
+  - wells;
+  - volume ranges;
+  - tips and tip reuse;
+  - capacity and dead volume;
+  - controls;
+  - reference gene;
+  - replicates;
+  - plate map.
+- `layout.py`: seeded randomised 96- and 384-well layouts with optional edge avoidance and a per-group position report.
+- `qpcr.py`: qPCR plates from planned Domain 08 experiments (target and reference assays, technical replicates, positive, no-RT and no-template controls, volumes with overage and dead volume).
+- `export.py`: Opentrons Python API v2 export (draft or released header with the protocol fingerprint) and `SimulatedRobot`, which executes the exported script step by step.
+- `service.py`: protocols as `Experiment(kind="plate_protocol")`, dry runs, the worklist, release requests through governance approvals, and release bound to the approved fingerprint.
+- `optimizer.py` and `campaigns.py`: Latin hypercube, then a Gaussian process with expected improvement; campaigns as `Experiment(kind="optimization_campaign")`; Branin and Hartmann-3.
+- Workflow `lab.optimizer_benchmark` (`workflows.py`, `schemas.py`, `workflows/experimental_validation/lab.optimizer_benchmark.yaml`).
+- `/api/v1/lab`: status, instruments, plate preview, protocols (create, view, dry run, script, worklist, request release, release), campaigns (create, suggest, observations, close), benchmark, sandbox surface and run.
+- Tests (19), an example, README, `config.yaml`; `DECISIONS.md` D-012.
+
+Changed:
+
+- Domain 22 is `partially_implemented` in `modules/catalog.yaml`, and `/api/v1/lab` no longer answers 501.
+
+Tests: 208 passed (188 before).
+
 ## 1 Nov 2026: R-1 on the dashboard; backend and frontend built together again
 
 Added:

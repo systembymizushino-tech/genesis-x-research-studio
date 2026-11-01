@@ -59,3 +59,9 @@ So the engine plans every fold first, refuses an infeasible design with the full
 ## D-011: One builder for the backend and the dashboard
 
 On 1 Nov 2026 the owner ended the split in which a second assistant would build backend modules only and leave `apps/web` to this one. Each module is again built end to end in one session: backend, API, dashboard view, tests and documents. `HANDOFF_TO_WEB.md` existed only to pass work across that split and has been removed. Its single entry (R-1 on `/models`) was built, keeping its rules: no winner in the sweep, infeasibility shown instead of an empty metric, and the fixed-setting check never called a replication.
+
+## D-012: Lab protocols and campaigns are experiment records; release is bound to a fingerprint
+
+Domain 22 stores plate protocols as `Experiment(kind="plate_protocol")` and optimisation campaigns as `Experiment(kind="optimization_campaign")`, with measurements as `Observation` rows. The existing tables and their audit trail already fit, so no migration was needed. Release goes through the governance approvals: the approval's scope holds the protocol's SHA-256 fingerprint, release refuses if the fingerprint changed, and only a released protocol's script carries a release header. Drafts stay readable and dry-runnable, because a reviewer has to read the script to approve it.
+
+The dry run executes the exported script itself, not a parallel model of it, against a simulated robot in a namespace that allows only `import opentrons`. A script that drifts from the plan therefore fails the dry run. The official Opentrons simulator is used as an outside cross-check in a separate environment (`TEST_REPORT.md`), not as a platform dependency: it pins older pydantic versions than the platform uses.

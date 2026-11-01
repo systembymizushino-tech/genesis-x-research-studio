@@ -4,27 +4,15 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 
 ## Next task
 
-**Domain 22 (V): Human-Supervised Self-Driving Lab Controller.** R-1 (Domain 18) was placed above it on 1 Nov 2026 at the owner's request and is now done. It needs no external data, and it closes the loop that Domain 08 opened: a planned experiment becomes a validated plate protocol.
-
-All new code goes in `modules/domain_22_lab_automation/`, following the module standard (`docs/DEVELOPMENT_GUIDE.md`): `module.yaml`, `config.yaml`, `schemas.py`, `tests/`, `examples/example_workflow.py`, and a workflow spec under `workflows/experimental_validation/`.
-
-1. `modules/domain_22_lab_automation/protocol.py`: a protocol schema with interlocks for pipette volume ranges, well capacity, tip counts, temperature ranges and required controls (positive, negative, no-template, reference gene). A violation blocks the protocol.
-2. `layout.py`: a randomised 96-well (and 384-well) layout with controls and technical replicates, optional edge avoidance, and a seed.
-3. `export.py`: Opentrons Python API v2 protocol text, never executed by the platform; a simulated instrument adapter that dry-runs it step by step for development.
-4. `optimizer.py`: a Gaussian process with expected improvement and a Latin hypercube start, for optimisation campaigns.
-5. Campaigns stored as `Experiment(kind="optimization_campaign")`; a protocol is released only through `request_approval`, with separation of duties.
-6. Workflow `lab.optimizer_benchmark` on Branin and Hartmann-3 against random search, labelled as a software test, not lab data.
-7. A qPCR plate generated from a planned Domain 08 experiment.
-8. API `/api/v1/lab`; dashboard `/lab` with a plate-and-pipette hologram; tests; README, catalog and status updates.
+**Domain 22 (V): the `/lab` dashboard.** The backend is done and committed (protocols, interlocks, layouts, export and dry run, approval-gated release, campaigns, optimiser benchmark, `/api/v1/lab`). What remains is the dashboard: a plate-and-pipette hologram that replays the dry run, the interlock checklist, the release flow, campaigns and the benchmark curves.
 
 Resume (WSL, in the project folder, virtual environment active):
 
 ```bash
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate
-uv pip install -e . --no-deps        # once after the restructure: registers the new packages
-genesis-x db upgrade                 # migration 0002
-PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 188 passed
+PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 208 passed
+genesis-x run lab.optimizer_benchmark
 ```
 
 ## Queue after that
@@ -57,6 +45,7 @@ PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expec
 
 ## Done (most recent first)
 
+- 1 Nov 2026, Domain 22 (V) backend: plate protocols with eleven interlocks, randomised 96/384 layouts, qPCR plates from Domain 08 experiments, Opentrons export with a simulated dry run (cross-checked in the Opentrons simulator), release through a reviewer's approval bound to the protocol fingerprint, optimisation campaigns (Latin hypercube, then GP with expected improvement), the `lab.optimizer_benchmark` workflow and `/api/v1/lab`.
 - 1 Nov 2026, Domain 18 (R) slice R-1 (placed above Domain 22 by the owner): nested donor-level cross-validation engine with strict feasibility planning (`genesis_x_validation.nested`) and workflow `reliability.nested_cv`. On the TMS liver data nested tuning is infeasible (4, 3 and 2 donors per stage); the fixed 500-gene result matched both recorded pseudobulk runs exactly; the gene-count sweep is descriptive only. Its `/models` view and `GET /api/v1/benchmarks/nested-cv` followed the same day, when backend and dashboard work were rejoined (D-011).
 - 1 Nov 2026: restructure into the master prompt's layout. 25 `modules/domain_NN_*` folders, 15 shared packages, a manifest, configuration, schemas, tests and examples for every implemented module, a documented spec for every workflow, the 12 required documents, and the reproducibility audit (Domain 19). Every workflow was re-run on the real data (see `TEST_REPORT.md`).
 - 1 Nov 2026, Domain 08 (H): Experiment Value Calculator and closed-loop learning, with the `/experiments` decision tree.
