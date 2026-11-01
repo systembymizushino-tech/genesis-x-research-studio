@@ -40,8 +40,9 @@ export default async function QuantumPage({ searchParams }: { searchParams: Prom
   }
   const rep = report.data;
   const molecule = params.molecule ?? "H4";
-  const fromReport = rep.benchmarks?.find((b) => b.molecule === molecule && !params.r);
   const r = params.r ? Number(params.r) : undefined;
+  // The report already holds each molecule at its default geometry; reuse it when the slider asks for that bond length (to the slider's rounding).
+  const fromReport = rep.benchmarks?.find((b) => b.molecule === molecule && (r === undefined || Math.abs(b.bond_length - r) < 0.006));
   const computed = fromReport ? null : await api<QuantumBenchmark>(`/quantum/compute?molecule=${encodeURIComponent(molecule)}${r ? `&r=${r}` : ""}`);
   const bench = fromReport ?? (computed?.ok ? computed.data : null);
   if (!bench) {

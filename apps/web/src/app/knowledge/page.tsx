@@ -36,6 +36,9 @@ function lineageRows(n: LineageGraph["nodes"][number]): [string, string][] {
   return rows;
 }
 
+// Example connections (the snapshot script records these, so they also work on the read-only copy).
+const PATH_EXAMPLES: [string, string][] = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
+
 async function resolveNode(text: string): Promise<KgNode | null> {
   if (!text) return null;
   if (text.includes("::")) {
@@ -132,6 +135,15 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Pr
             <input name="to" defaultValue={toText} placeholder="To, e.g. breast cancer" aria-label="To" autoComplete="off" />
             <button type="submit" className="btn">Find paths</button>
           </div>
+          <p className="path-examples">
+            Try{" "}
+            {PATH_EXAMPLES.map(([from, to], i) => (
+              <span key={`${from}-${to}`}>
+                {i ? ", " : ""}
+                <Link href={`/knowledge?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}#paths`}>{from} to {to}</Link>
+              </span>
+            ))}
+          </p>
         </form>
       </Hero>
 

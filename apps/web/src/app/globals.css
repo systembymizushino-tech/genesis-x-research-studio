@@ -379,6 +379,7 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
   background: var(--glass-strong); backdrop-filter: blur(12px);
   border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); padding: 9px 12px;
 }
+.path-examples { margin: 0; color: var(--ink-dim); font-size: 0.84rem; line-height: 1.6; }
 .gene-search input:focus-visible { outline: 2px solid var(--beam); outline-offset: 1px; }
 .genome-key { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.84rem; color: var(--ink-dim); }
 .genome-key li { display: flex; align-items: center; gap: 10px; }

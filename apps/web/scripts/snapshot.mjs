@@ -16,7 +16,11 @@ const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
 const recording = path.join(root, "snapshot", "api.recording.json");
 const output = path.join(root, "snapshot", "api.json");
 
-const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/governance"];
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/governance"];
+// Example connections offered on the knowledge page (keep in step with PATH_EXAMPLES in src/app/knowledge/page.tsx).
+const PATH_EXAMPLES = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
+// Bond lengths the quantum slider can reach (0.40 to 3.00 Å in its 0.05 Å steps), so it works in the snapshot.
+const BOND_LENGTHS = Array.from({ length: 53 }, (_, i) => (0.4 + 0.05 * i).toFixed(2));
 // Well-known ageing genes, looked up in addition to every gene AGE-X selected in all folds.
 const EXTRA_GENES = ["Cdkn2a", "Cdkn1a", "Trp53", "Sirt1", "Sirt6", "Mtor", "Igf1r", "Foxo3", "Lmna", "Tert", "Apoe", "Kl", "Ghr", "Pappa"];
 
@@ -70,12 +74,24 @@ async function main() {
     if (!(await waitFor(`http://127.0.0.1:${PORT}/`, 60))) throw new Error("The dashboard did not start.");
     const agex = await fetch(`${API}/api/v1/genomics/agex-genes`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const genes = [...new Set([...(agex.genes ?? []).map((g) => g.symbol), ...EXTRA_GENES])];
-    const pages = [...PAGES, ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`)];
+    const kg = await fetch(`${API}/api/v1/knowledge-graph/agex`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const lineage = await fetch(`${API}/api/v1/knowledge-graph/lineage`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const molecules = await fetch(`${API}/api/v1/quantum/molecules`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const pages = [
+      ...PAGES,
+      ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`),
+      ...(kg.nodes ?? []).map((n) => `/knowledge?node=${encodeURIComponent(n.id)}`),
+      ...(lineage.nodes ?? []).map((n) => `/knowledge?trace=${encodeURIComponent(n.id)}`),
+      ...PATH_EXAMPLES.map(([from, to]) => `/knowledge?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+      ...(molecules.items ?? []).flatMap((m) => [`/quantum?molecule=${encodeURIComponent(m.id)}`, ...BOND_LENGTHS.map((r) => `/quantum?molecule=${encodeURIComponent(m.id)}&r=${r}`)]),
+    ];
+    let done = 0;
     for (const page of pages) {
       const r = await fetch(`http://127.0.0.1:${PORT}${page}`);
       const html = await r.text();
       const apiError = html.includes('class="api-error"');
-      console.log(`${r.status === 200 && !apiError ? "ok  " : "FAIL"} ${page}`);
+      done++;
+      if (apiError || r.status !== 200 || PAGES.includes(page) || done % 50 === 0) console.log(`${r.status === 200 && !apiError ? "ok  " : "FAIL"} ${page} (${done}/${pages.length})`);
       if (r.status !== 200) throw new Error(`${page} answered ${r.status}`);
       if (apiError) throw new Error(`${page} shows an API error, so the snapshot would publish it. Check that the API runs from the project folder with your data roots set.`);
     }
@@ -92,7 +108,7 @@ async function main() {
     throw new Error(`The new snapshot has ${after.size} API answers against ${before.length} in the current one; nothing was written. Missing, for example: ${lost.slice(0, 6).join(", ")}. If that is intended, run: npm run snapshot -- --force`);
   }
   const unavailable = Object.entries(raw.responses)
-    .filter(([k, v]) => ["/genomics/status", "/causal/falsification"].includes(k) && v.body && v.body.available === false)
+    .filter(([k, v]) => ["/genomics/status", "/causal/falsification", "/quantum/report", "/knowledge-graph/reference/status"].includes(k) && v.body && v.body.available === false)
     .map(([k]) => k);
   if (unavailable.length) console.warn(`Warning: ${unavailable.join(" and ")} reported nothing available; those pages will show their setup instructions.`);
   const counter = { paths: 0 };
