@@ -62,3 +62,25 @@ Data: **have** = registered now; **t2/t3** = in `datasets/manifest.yaml`, downlo
 ## Progress
 
 Each row moves to `partially_implemented` in `modules/catalog.yaml` only when it meets the definition of done for its slice. Progress is recorded here as it happens.
+
+### Checkpoint, 1 Nov 2026 (11:55 IST)
+
+Saved so work can resume in a new session from the repository alone. Full suite: 103 tests passing.
+
+| Domain | State at checkpoint |
+|---|---|
+| C Genomics | done for this slice: Genome-to-Mechanism Engine, `/genome` hologram (karyogram, LocusZoom), claims and verdicts from the hologram |
+| D Causal | done for this slice: Scientific Falsification Engine (`causal.falsification_battery`, six pre-registered tests), `/causal` hologram, verdicts recorded as evidence. Findings: accuracy survives an exact permutation test (p = 0.011); the every-fold gene list does not beat shuffled labels (p = 0.535); enrichment does not beat matched random sets (p = 0.164); the oldest group is all male; composition alone gives 44% against 78% from expression |
+| K Knowledge graph | done for this slice: Hetionet reference graph with CL, UBERON and GO; path queries; Discovery Lineage Graph; `/knowledge` hologram. 30 of 37 AGE-X genes map into Hetionet |
+| I Quantum | done for this slice: Quantum Advantage Verification Suite (`quantum.advantage_verification`, PySCF plus a simulated statevector VQE on H2, HeH+, LiH, H4, H2O); `/quantum` hologram. VQE within 0.1 mHa of exact everywhere; verdict "no advantage" because exact classical answers exist |
+| H Experiments | in progress. Built and tested: migration 0002 (experiment kind; observation conditions, replicate, recorded_by, notes), `value.py` (power, sample size, Bayesian information gain), `candidates.py` (qPCR per AGE-X gene, independent-cohort replication), `configs/experiments/costs.yaml`, workflow `experiments.value_ranking` (registered), `closed_loop.py` (plan from a candidate, record observations, conclude with the pre-registered test, posterior, evidence on the claim), `service.py`; re-ranking starts from concluded experiments' posteriors. Not yet done: API routes (`GET /experiments/value`, `POST /experiments/value/evaluate`, `POST /experiments/value/{result}/candidates/{id}/plan`, `GET/POST /experiments/{id}/observations`, `POST /experiments/{id}/conclude`), the `/experiments` decision-tree hologram, catalog and README updates, closed-loop service entry in the catalog |
+
+Next, in order:
+
+1. Finish H (above), then V: `modules/laboratory_automation/` with `protocol.py` (interlocks: pipette volume ranges, well capacity, tip counts, temperature ranges, required controls), `layout.py` (randomised 96-well layout with controls), `export.py` (Opentrons API v2 script text, never executed), `optimizer.py` (Gaussian process with expected improvement, Latin hypercube start), campaigns as `Experiment(kind="optimization_campaign")`, release only through `request_approval` with separation of duties; workflow `lab.optimizer_benchmark` on Branin and Hartmann-3, labelled as a software test; `/api/v1/lab`; `/lab` plate-and-pipette hologram.
+2. L (needs an LLM key: build to that boundary), W, X, Y, O (needs a GENCODE CDS manifest entry).
+3. Tier-2 domains E, N, Q, P and D genetics once the owner's downloads are registered (`genesis-x fetch hetionet,hetionet_nodes` on this machine as well).
+4. Tier-3 domains F, F2, G, J, M.
+5. Service gaps, a run-every-workflow script for WSL, the full test suite, a fresh snapshot (`npm run build`, `npm run snapshot`), then `cmd.exe /c 'scripts\deploy-vercel.cmd'` from `apps/web`.
+
+Before the next deploy, on this machine: `pip install -r requirements/lock.txt` (adds pyscf), `alembic upgrade head` (migration 0002), restart the API so it has `GENESIS_RESULTS_ROOT`, and run the new workflows so the snapshot has their results.

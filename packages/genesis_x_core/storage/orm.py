@@ -174,6 +174,7 @@ class Experiment(Base):
     controls: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     approval_id: Mapped[str | None] = mapped_column(ForeignKey("approvals.id"))
     status: Mapped[str] = mapped_column(String(40), default="draft")
+    kind: Mapped[str] = mapped_column(String(40), default="experiment", server_default="experiment")
     created_at: Mapped[datetime] = _ts()
 
 
@@ -185,6 +186,10 @@ class Observation(Base):
     value: Mapped[float | None] = mapped_column(Float)
     unit: Mapped[str | None] = mapped_column(String(40))
     quality_status: Mapped[str] = mapped_column(String(40), default="unchecked")
+    conditions: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, server_default="{}")
+    replicate: Mapped[int | None] = mapped_column(Integer)
+    recorded_by: Mapped[str | None] = mapped_column(String(120))
+    notes: Mapped[str | None] = mapped_column(Text)
     recorded_at: Mapped[datetime] = _ts()
 
 

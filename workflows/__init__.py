@@ -13,6 +13,7 @@ def load_all() -> None:
     from modules.causal_biology.workflows import register as register_causal
     from genesis_x_evidence.graph_workflows import register as register_knowledge
     from modules.quantum_research.workflows import register as register_quantum
+    from modules.experimental_science.workflows import register as register_experiments
     from modules.genomics.omni_genome_x.workflows import register as register_genomics
     from workflows.builtin import register as register_builtin
 
@@ -22,4 +23,5 @@ def load_all() -> None:
     register_causal()
     register_knowledge()
     register_quantum()
+    register_experiments()
     _LOADED = True

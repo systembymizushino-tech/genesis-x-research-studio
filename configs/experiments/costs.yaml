@@ -1,0 +1,19 @@
+# Planning weights for the Experiment Value Calculator (Domain H).
+# Costs are relative to one qPCR sample (= 1 unit), not prices: replace them with your lab's own.
+# Weeks are calendar time for a typical run once animals are available.
+unit: one qPCR sample, reagents and labour
+items:
+  qpcr_sample: 1
+  young_mouse: 4              # a ~3-month-old mouse
+  aged_mouse: 40              # a ~24-month-old mouse (ageing colony time dominates)
+  tissue_harvest: 2
+  scrnaseq_sample: 120        # one sample through single-cell RNA sequencing
+designs:
+  qpcr_age_comparison:
+    technical_replicates: 3
+    weeks: 4
+    max_animals_per_group: 20
+  independent_cohort_scrnaseq:
+    donors_per_group: 4
+    groups: 3
+    weeks: 10
