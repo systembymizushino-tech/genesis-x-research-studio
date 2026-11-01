@@ -108,3 +108,18 @@ def test_falsification_workflow_and_evidence_end_to_end(client, roots, h5ad_path
     blocked = client.post(f"/api/v1/causal/falsification/{report['result_id']}/tests/sex_confounding/evidence", json={}, headers=auth("alice"))
     assert blocked.status_code == 409
     assert len(client.get("/api/v1/causal/tests", headers=auth("alice")).json()["items"]) == 6
+
+
+def test_default_roots_do_not_depend_on_the_working_directory(tmp_path, monkeypatch):
+    from genesis_x_core.paths import PROJECT_ROOT, root, sqlite_url
+    from genesis_x_core.provenance import resolve_uri
+
+    for name in ("DATA", "ARTIFACTS", "RESULTS"):
+        monkeypatch.delenv(f"GENESIS_{name}_ROOT", raising=False)
+    monkeypatch.chdir(tmp_path)  # starting the API from another folder must not change anything
+    assert root("results") == PROJECT_ROOT / "var" / "results"
+    assert resolve_uri("results://run_x/report.json") == PROJECT_ROOT / "var" / "results" / "run_x" / "report.json"
+    assert sqlite_url("sqlite:///var/genesis_x.db") == f"sqlite:///{PROJECT_ROOT / 'var' / 'genesis_x.db'}"
+    assert sqlite_url("sqlite:////abs/x.db") == "sqlite:////abs/x.db" and sqlite_url("sqlite://") == "sqlite://"
+    monkeypatch.setenv("GENESIS_RESULTS_ROOT", str(tmp_path / "elsewhere"))
+    assert root("results") == tmp_path / "elsewhere"

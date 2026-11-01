@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from genesis_x_core.contracts import Role
+from genesis_x_core.paths import root, sqlite_url
 
 
 class ConfigurationError(RuntimeError):
@@ -59,14 +60,14 @@ class Settings:
         data_roots = tuple(Path(p).expanduser().resolve() for p in filter(None, os.getenv("GENESIS_DATA_ROOT", "").split(os.pathsep)))
         return cls(
             environment=environment,
-            database_url=os.getenv("GENESIS_DATABASE_URL", "sqlite:///var/genesis_x.db"),
+            database_url=sqlite_url(os.getenv("GENESIS_DATABASE_URL", "sqlite:///var/genesis_x.db")),
             auth_mode=auth_mode,
             api_keys=parse_api_keys(os.getenv("GENESIS_API_KEYS", "")),
             cors_origins=tuple(filter(None, os.getenv("GENESIS_CORS_ORIGINS", "http://localhost:3000").split(","))),
             inline_worker=_bool("GENESIS_INLINE_WORKER", False),
             auto_migrate=_bool("GENESIS_AUTO_MIGRATE", environment == "development"),
             data_roots=data_roots,
-            artifacts_root=Path(os.getenv("GENESIS_ARTIFACTS_ROOT", "var/artifacts")).expanduser().resolve(),
+            artifacts_root=root("artifacts"),
         )
 
     def path_allowed(self, path: Path, *, kind: str) -> bool:

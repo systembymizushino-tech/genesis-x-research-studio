@@ -32,7 +32,9 @@ class Base(DeclarativeBase):
 
 
 def database_url() -> str:
-    return os.getenv("GENESIS_DATABASE_URL", DEFAULT_DATABASE_URL)
+    from genesis_x_core.paths import sqlite_url
+
+    return sqlite_url(os.getenv("GENESIS_DATABASE_URL", DEFAULT_DATABASE_URL))
 
 
 def make_engine(url: str | None = None) -> Engine:

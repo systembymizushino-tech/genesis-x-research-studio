@@ -5,7 +5,6 @@ result traces back to a checksummed dataset with recorded permitted uses.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +22,9 @@ DATASET_INPUT = {"dataset_version_id": "Registered dataset version (H5AD with ra
 
 
 def artifacts_root() -> Path:
-    return Path(os.getenv("GENESIS_ARTIFACTS_ROOT", "var/artifacts")).expanduser().resolve()
+    from genesis_x_core.paths import root
+
+    return root("artifacts")
 
 
 def _requester(ctx: StepContext) -> Principal:

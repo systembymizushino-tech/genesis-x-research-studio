@@ -6,7 +6,6 @@ from the last completed step instead of starting over.
 """
 from __future__ import annotations
 
-import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -135,4 +134,6 @@ def list_workflows() -> list[WorkflowDef]:
 
 
 def results_root() -> Path:
-    return Path(os.getenv("GENESIS_RESULTS_ROOT", "var/results")).expanduser().resolve()
+    from genesis_x_core.paths import root
+
+    return root("results")

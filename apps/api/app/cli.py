@@ -122,7 +122,9 @@ def cmd_data(args: argparse.Namespace) -> int:
         for d in selected:
             print(f"{d.id:28} tier {d.tier}  {d.access:12} {d.method:8} {d.license[:28]:28} {d.title}")
         return 0
-    dest = Path(args.dest or os.getenv("GENESIS_DATA_ROOT") or "var/data").expanduser().resolve()
+    from genesis_x_core.paths import anchored, root
+
+    dest = anchored(args.dest) if args.dest else root("data")
     dest.mkdir(parents=True, exist_ok=True)
     print(f"Manifest {manifest.manifest_version}; destination {dest}; {len(selected)} sources" + (" (dry run)" if args.dry_run else ""))
     results = []

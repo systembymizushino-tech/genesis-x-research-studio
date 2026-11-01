@@ -4,7 +4,7 @@
 // `npm run build`. Starts the built dashboard in record mode on a spare port, opens every page
 // and the gene records worth keeping, then writes snapshot/api.json with local file paths removed.
 //
-//   npm run build && npm run snapshot
+//   npm run build && npm run snapshot          (add -- --force to accept a much smaller snapshot)
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -73,14 +73,28 @@ async function main() {
     const pages = [...PAGES, ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`)];
     for (const page of pages) {
       const r = await fetch(`http://127.0.0.1:${PORT}${page}`);
-      await r.text();
-      console.log(`${r.status === 200 ? "ok  " : "FAIL"} ${page}`);
+      const html = await r.text();
+      const apiError = html.includes('class="api-error"');
+      console.log(`${r.status === 200 && !apiError ? "ok  " : "FAIL"} ${page}`);
       if (r.status !== 200) throw new Error(`${page} answered ${r.status}`);
+      if (apiError) throw new Error(`${page} shows an API error, so the snapshot would publish it. Check that the API runs from the project folder with your data roots set.`);
     }
   } finally {
     next.kill();
   }
   const raw = JSON.parse(readFileSync(recording, "utf8"));
+  // Refuse a snapshot that lost most of what the published one shows (an API on the wrong database, missing results).
+  const before = existsSync(output) ? Object.keys(JSON.parse(readFileSync(output, "utf8")).responses ?? {}) : [];
+  const after = new Set(Object.keys(raw.responses));
+  const lost = before.filter((k) => !after.has(k));
+  if (before.length && after.size < before.length * 0.8 && !process.argv.includes("--force")) {
+    rmSync(recording, { force: true });
+    throw new Error(`The new snapshot has ${after.size} API answers against ${before.length} in the current one; nothing was written. Missing, for example: ${lost.slice(0, 6).join(", ")}. If that is intended, run: npm run snapshot -- --force`);
+  }
+  const unavailable = Object.entries(raw.responses)
+    .filter(([k, v]) => ["/genomics/status", "/causal/falsification"].includes(k) && v.body && v.body.available === false)
+    .map(([k]) => k);
+  if (unavailable.length) console.warn(`Warning: ${unavailable.join(" and ")} reported nothing available; those pages will show their setup instructions.`);
   const counter = { paths: 0 };
   const clean = { captured_at: new Date().toISOString(), note: raw.note, responses: scrub(raw.responses, counter) };
   writeFileSync(output, JSON.stringify(clean));

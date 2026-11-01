@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import platform
 import subprocess
 import sys
@@ -71,12 +70,9 @@ def data_roots() -> dict[str, Path]:
     Reports written with absolute paths only make sense on one machine; named
     roots keep provenance portable between WSL, Windows and servers.
     """
-    roots = {
-        "data": os.getenv("GENESIS_DATA_ROOT"),
-        "artifacts": os.getenv("GENESIS_ARTIFACTS_ROOT"),
-        "results": os.getenv("GENESIS_RESULTS_ROOT"),
-    }
-    return {name: Path(value).expanduser().resolve() for name, value in roots.items() if value}
+    from genesis_x_core.paths import root
+
+    return {name: root(name) for name in ("data", "artifacts", "results")}
 
 
 def portable_uri(path: str | Path, *, roots: dict[str, str | Path] | None = None) -> str:
