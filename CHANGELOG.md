@@ -1,5 +1,24 @@
 # Changelog
 
+## 1 Nov 2026: R-1 on the dashboard; backend and frontend built together again
+
+Added:
+
+- `GET /api/v1/benchmarks/nested-cv` (`modules/domain_18_model_reliability/service.py`): the newest nested cross-validation report, read-only, or one by `result_id`.
+- `/models`: the R-1 view (`apps/web/src/components/NestedCv.tsx`):
+  - the fold plan as a donor-by-fold grid, grouped by stage, with blocked folds marked and each fold's inner folds on demand;
+  - donors and cells per stage;
+  - the 500-gene check, labelled as an evaluation-loop check that shares Domain 02's model-fitting code, with every recorded run it was compared with;
+  - the gene-count sweep in its pre-set order, with no setting highlighted;
+  - the report's limitations.
+- `/models`: the benchmark registry.
+
+Removed:
+
+- `HANDOFF_TO_WEB.md`. The split between a backend-only track and the web app has ended (`DECISIONS.md`, D-011); its one entry is now built.
+
+Tests: the R-1 workflow test also checks the new route.
+
 ## 1 Nov 2026: Domain 18 (R) slice R-1, nested donor-level cross-validation
 
 Added:

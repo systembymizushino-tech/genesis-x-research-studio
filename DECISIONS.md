@@ -55,3 +55,7 @@ The TMS liver hepatocyte data has 4, 3 and 2 donors per stage. With leave-one-do
 - Dropping the 2 outer folds means no 20+ donor is scored, so three-class balanced accuracy is undefined.
 
 So the engine plans every fold first, refuses an infeasible design with the full plan, and never skips folds. On AGE-X the pre-specified 500-gene setting stays the primary analysis. The gene-count sweep is reported as `descriptive_only` with `selection_permitted: false`. The fixed-setting rerun is described as an independent evaluation-loop check that shares Domain 02's model-fitting code, not as an independent replication. Regularisation strength is not tuned. Merging stages into two classes would make nesting feasible but asks a different question; it is not done unless the owner asks.
+
+## D-011: One builder for the backend and the dashboard
+
+On 1 Nov 2026 the owner ended the split in which a second assistant would build backend modules only and leave `apps/web` to this one. Each module is again built end to end in one session: backend, API, dashboard view, tests and documents. `HANDOFF_TO_WEB.md` existed only to pass work across that split and has been removed. Its single entry (R-1 on `/models`) was built, keeping its rules: no winner in the sweep, infeasibility shown instead of an empty metric, and the fixed-setting check never called a replication.

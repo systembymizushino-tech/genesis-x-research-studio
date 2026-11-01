@@ -31,6 +31,8 @@ genesis-x run reliability.nested_cv --dataset tms_liver_smartseq2
 
 Outputs: `nested-cv-report.json` (schema `NestedCVReport`), `fold-plan.csv`, `fixed-setting-predictions.csv`, `descriptive-sweep.csv`, `donors.csv` and a reproducibility passport.
 
+The newest report is served read-only at `GET /api/v1/benchmarks/nested-cv` (add `?result_id=` for an older one). The `/models` page shows it: the fold plan with every donor's side in every outer fold (expand a fold for its inner folds), the donors and cells per stage, the fixed-setting check with each recorded run it was compared with, and the gene-count sweep in its pre-set grid order, with no setting highlighted.
+
 ## Configuration
 
 Defaults are in `config.yaml`; override any per run with `--param key=value` (CLI) or `parameters` (API). The run records the values it used.

@@ -1,4 +1,5 @@
 import { HighlightOnHover, Projection } from "@/components/holo/Projection";
+import { NestedCvPanels, type NestedCvReport } from "@/components/NestedCv";
 import type { GaugeMetric } from "@/components/holo/types";
 import { ApiError, Empty, Hero, Panel, Status, when } from "@/components/ui";
 import { api, type Model, type RunDetail, type RunReport } from "@/lib/api";
@@ -30,6 +31,17 @@ interface TrainingReport {
 
 type Num = number | undefined;
 
+interface Benchmark {
+  id: string;
+  title: string;
+  status: string;
+  unit_of_analysis: string;
+  protocols: { workflow: string; description: string }[];
+  baselines: string[];
+  metrics: string[];
+  limitations: string[];
+}
+
 async function latest(workflow: string) {
   const runs = await api<{ items: RunDetail[] }>(`/workflows/runs?workflow_id=${encodeURIComponent(workflow)}&state=succeeded&limit=1`);
   return runs.ok ? runs.data.items[0] ?? null : null;
@@ -43,13 +55,15 @@ async function summary(runId: string | undefined, resultType: string) {
 }
 
 export default async function ModelsPage() {
-  const [models, aging, trainRun, allRun, pbRun, gsRun] = await Promise.all([
+  const [models, aging, trainRun, allRun, pbRun, gsRun, nested, benchmarks] = await Promise.all([
     api<{ items: Model[] }>("/models"),
     api<AgingHealth>("/aging/health"),
     latest("aging.train_stage_classifier"),
     latest("aging.evaluate_all_donor_splits"),
     latest("aging.pseudobulk_evaluation"),
     latest("aging.gene_stability_audit"),
+    api<NestedCvReport>("/benchmarks/nested-cv"),
+    api<{ items: Benchmark[] }>("/benchmarks"),
   ]);
   if (!models.ok) {
     return (
@@ -150,6 +164,31 @@ export default async function ModelsPage() {
             </ul>
           </Panel>
         </div>
+        <NestedCvPanels report={nested.ok ? nested.data : null} />
+        <Panel title="Benchmarks" caption="Each benchmark declares its unit of analysis, protocols, baselines and metrics before any result claims performance">
+          {!benchmarks.ok || benchmarks.data.items.length === 0 ? (
+            <Empty>No benchmarks are defined.</Empty>
+          ) : (
+            <table>
+              <thead><tr><th>Benchmark</th><th>Unit</th><th>Protocols</th><th>Baselines</th><th>Metrics</th></tr></thead>
+              <tbody>
+                {benchmarks.data.items.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.title}<span className="id">{b.id}</span></td>
+                    <td className="muted">{b.unit_of_analysis}</td>
+                    <td>
+                      <ul className="notes">
+                        {b.protocols.map((p) => <li key={p.workflow}><code>{p.workflow}</code></li>)}
+                      </ul>
+                    </td>
+                    <td className="muted">{b.baselines.join(", ").replaceAll("_", " ")}</td>
+                    <td className="muted">{b.metrics.join(", ").replaceAll("_", " ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Panel>
         <Panel title="Registered models" caption="Being registered never authorises use: research inference needs an evaluated version, production needs one approved for a stated scope">
           {models.data.items.length === 0 ? (
             <Empty>No models yet. Run the aging.train_stage_classifier workflow on a registered dataset version.</Empty>

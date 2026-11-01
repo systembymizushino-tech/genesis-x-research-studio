@@ -482,3 +482,24 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 .quantum-controls select { font: inherit; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); padding: 8px 10px; }
 .quantum-controls input[type="range"] { accent-color: var(--amber); width: 100%; }
 .quantum-controls .btn { justify-self: start; }
+
+/* ------------------------------------------------- nested CV fold plan (Domain 18) */
+.nested-verdict { margin: 0 0 14px; font-size: 1rem; max-width: 70ch; }
+.ess { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 18px; }
+.ess dt { color: var(--ink-faint); font-size: 0.78rem; }
+.ess dd { margin: 2px 0 0; font-family: var(--display); font-weight: 400; font-size: 0.98rem; }
+.fold-plan { position: relative; } /* keeps the screen-reader labels inside the scrolling panel body */
+.fold-plan th.fold-stage { text-align: center; color: var(--ink-dim); border-bottom: 1px solid var(--hairline-strong); padding: 0 6px 6px; }
+.fold-plan th.fold-donor { font-family: var(--code); font-size: 0.72rem; text-align: center; padding: 6px 6px 8px; }
+.fold-plan td.fold-cell { text-align: center; padding: 10px 6px; vertical-align: middle; }
+.fold-plan td { vertical-align: middle; }
+.fold-mark { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.fold-out { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.fold-train { width: 7px; height: 7px; border-radius: 50%; background: var(--beam); opacity: 0.75; vertical-align: 1px; }
+.fold-plan tr.fold-blocked { background: rgba(255, 90, 120, 0.06); }
+.fold-plan tr.fold-blocked td:first-child { box-shadow: inset 2px 0 0 var(--fault); }
+.fold-inner { margin-top: 6px; font-size: 0.84rem; }
+.fold-inner summary { cursor: pointer; color: var(--ink-dim); }
+.fold-inner summary:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; border-radius: 4px; }
+.fold-inner ul { margin-top: 6px; font-family: var(--code); font-size: 0.74rem; }
+.fold-inner-blocked { color: var(--fault); }

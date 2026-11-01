@@ -57,7 +57,7 @@ PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expec
 
 ## Done (most recent first)
 
-- 1 Nov 2026, Domain 18 (R) slice R-1 (placed above Domain 22 by the owner): nested donor-level cross-validation engine with strict feasibility planning (`genesis_x_validation.nested`) and workflow `reliability.nested_cv`. On the TMS liver data nested tuning is infeasible (4, 3 and 2 donors per stage); the fixed 500-gene result matched both recorded pseudobulk runs exactly; the gene-count sweep is descriptive only. Branch `chatgpt/domain-18-nested-cv`.
+- 1 Nov 2026, Domain 18 (R) slice R-1 (placed above Domain 22 by the owner): nested donor-level cross-validation engine with strict feasibility planning (`genesis_x_validation.nested`) and workflow `reliability.nested_cv`. On the TMS liver data nested tuning is infeasible (4, 3 and 2 donors per stage); the fixed 500-gene result matched both recorded pseudobulk runs exactly; the gene-count sweep is descriptive only. Its `/models` view and `GET /api/v1/benchmarks/nested-cv` followed the same day, when backend and dashboard work were rejoined (D-011).
 - 1 Nov 2026: restructure into the master prompt's layout. 25 `modules/domain_NN_*` folders, 15 shared packages, a manifest, configuration, schemas, tests and examples for every implemented module, a documented spec for every workflow, the 12 required documents, and the reproducibility audit (Domain 19). Every workflow was re-run on the real data (see `TEST_REPORT.md`).
 - 1 Nov 2026, Domain 08 (H): Experiment Value Calculator and closed-loop learning, with the `/experiments` decision tree.
 - 1 Nov 2026: Vercel snapshot refreshed with Domains 04, 11 and 09 (750 recorded answers).

@@ -1,5 +1,17 @@
 # Test report
 
+## 1 Nov 2026, R-1 dashboard view and `GET /api/v1/benchmarks/nested-cv`
+
+**Result: 188 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (five batches there: 18, 27, 62, 12 and 69 tests, counted from JUnit reports). No test was added; the R-1 workflow test now also checks the new route: it answers `available: false` before any run and for an unknown result id, and afterwards serves the same fold plan and sweep as the recorded file.
+
+Dashboard checks (cloud copy, against the API on the copy of the owner's database with the real R-1 run `run_03h5n5jjd5s2w37wh2s4m3aoa`):
+
+- `npx tsc --noEmit` passed and `npm run build` succeeded.
+- In the production build, `/models` rendered with no console errors. The fold plan showed 9 outer folds, with folds 4 and 5 (24_58_M and 24_59_M held out) marked "Not possible".
+- The 500-gene check showed "2 of 2 recorded runs match".
+- The sweep lists the five settings in grid order with no highlighting.
+- At 390 px wide, the fold-plan table scrolls inside its panel. The page's horizontal overflow is 2 px, the same as on `/causal` and `/experiments` before this change.
+
 ## 1 Nov 2026, Domain 18 slice R-1: nested donor-level cross-validation
 
 **Result: 188 passed, 0 failed, 0 skipped** in the cloud copy (`PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -p no:cacheprovider -W ignore`, Python 3.13.18). That is the 173 baseline tests plus 15 new ones. The run on the owner's machine is recorded in the device section below.

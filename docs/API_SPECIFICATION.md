@@ -57,6 +57,7 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | POST | `/api/v1/aging/predict` | Age-stage classification. Not a clinical prediction; see `limitations` in the response |
 | GET | `/api/v1/aging/workflows` | Workflows |
 | GET | `/api/v1/benchmarks` | List Benchmarks |
+| GET | `/api/v1/benchmarks/nested-cv` | The newest nested cross-validation report (or one by result id): fold plan, feasibility, fixed-setting check and descriptive sweep |
 | GET | `/api/v1/causal/falsification` | The newest falsification report (or one by result id), with every verdict and null distribution |
 | GET | `/api/v1/causal/falsification/history` | History |
 | POST | `/api/v1/causal/falsification/{result_id}/tests/{test_id}/evidence` | Attach a verdict to a claim as evidence: a survived test supports it, a falsified one contradicts it |

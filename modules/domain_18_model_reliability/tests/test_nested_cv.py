@@ -260,6 +260,7 @@ def test_report_on_a_feasible_design_runs_nested_and_never_promotes_a_sweep_winn
 def test_workflow_reports_infeasibility_and_rechecks_the_recorded_run(client, h5ad_path):
     from genesis_x_provenance import resolve_uri, sha256_file
 
+    assert client.get("/api/v1/benchmarks/nested-cv", headers=auth("alice")).json()["available"] is False
     version = register_synthetic(client, h5ad_path)
     params = {"max_features": 10}
     recorded = run_workflow(client, "aging.pseudobulk_evaluation", {"dataset_version_id": version}, params)
@@ -280,3 +281,8 @@ def test_workflow_reports_infeasibility_and_rechecks_the_recorded_run(client, h5
     assert "not an independent scientific replication" in fixed["description"]
     assert report["descriptive_sweep"]["selection_permitted"] is False and len(report["descriptive_sweep"]["settings"]) == 3
     assert sha256_file(resolve_uri(rec_report["payload_uri"])) == before  # the recorded result is read, never rewritten
+
+    served = client.get("/api/v1/benchmarks/nested-cv", headers=auth("alice")).json()  # what the /models page reads
+    assert served["available"] and served["run_id"] == run["id"] and served["status"] == report["status"]
+    assert served["feasibility"] == report["feasibility"] and served["descriptive_sweep"] == report["descriptive_sweep"]
+    assert client.get("/api/v1/benchmarks/nested-cv", params={"result_id": "res_missing"}, headers=auth("alice")).json()["available"] is False

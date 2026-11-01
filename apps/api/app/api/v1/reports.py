@@ -39,3 +39,16 @@ def list_benchmarks(principal: PrincipalDep) -> dict:
     require(principal, "system.read")
     items = load_benchmarks()
     return {"items": items, "count": len(items)}
+
+
+@benchmarks.get("/nested-cv")
+def nested_cv(principal: PrincipalDep, uow: UowDep, result_id: str | None = None) -> dict:
+    """The newest nested cross-validation report (or one by result id): fold plan, feasibility, fixed-setting check and descriptive sweep."""
+    from modules.domain_18_model_reliability.service import latest_nested_cv
+
+    require(principal, "workflow.read")
+    with uow() as session:
+        loaded = latest_nested_cv(session, result_id)
+    if loaded is None:
+        return {"available": False, "message": "No nested cross-validation report yet. Run: genesis-x run reliability.nested_cv --dataset tms_liver_smartseq2"}
+    return {"available": True, **loaded}
