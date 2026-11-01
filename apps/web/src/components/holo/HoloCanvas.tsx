@@ -13,6 +13,7 @@ import { Capture, ExploreControls } from "./Controls";
 import { Emitter, EMITTER_Y, emitterPulse } from "./Emitter";
 import { motion } from "./interact";
 import { shared } from "./materials";
+import { CausalScene } from "./scenes/Causal";
 import { ChainScene } from "./scenes/Chain";
 import { CoreScene } from "./scenes/Core";
 import { DogmaScene } from "./scenes/Dogma";
@@ -45,6 +46,7 @@ const SHOTS: Record<SceneName, [number, number, number]> = {
   chain: [0.3, 10.2, 0.3],
   dogma: [0.35, 10.4, 0.25],
   genome: [0.15, 10.9, 0.1],
+  causal: [0.3, 11.0, -0.35],
   nosignal: [0.6, 11.4, 0.2],
 };
 
@@ -66,6 +68,8 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <DogmaScene chapter={spec.chapter} callouts={spec.callouts} />;
     case "genome":
       return <GenomeScene chromosomes={spec.chromosomes} genes={spec.genes} terms={spec.terms} aging={spec.aging} found={spec.found} enrichmentRun={spec.context.enrichmentRun} callouts={spec.callouts} />;
+    case "causal":
+      return <CausalScene tests={spec.tests} resultId={spec.resultId} finding={spec.finding} callouts={spec.callouts} />;
     case "nosignal":
       return <NoSignalScene callouts={spec.callouts} />;
   }

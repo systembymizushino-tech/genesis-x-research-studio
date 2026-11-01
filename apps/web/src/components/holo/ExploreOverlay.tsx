@@ -27,6 +27,7 @@ const SCENE_TITLES: Record<string, string> = {
   chain: "Audit chain",
   dogma: "From gene to protein",
   genome: "Genome map",
+  causal: "Falsification chamber",
   nosignal: "No signal",
 };
 

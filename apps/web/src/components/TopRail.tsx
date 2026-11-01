@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { DOMAIN_GROUPS, DOMAIN_HREFS } from "@/lib/domains";
 
 import { QualitySwitch } from "./holo/QualitySwitch";
 import { SoundToggle } from "./holo/SoundToggle";
@@ -14,8 +16,6 @@ const NAV = [
   { href: "/evidence", label: "Evidence" },
   { href: "/models", label: "Models" },
   { href: "/datasets", label: "Datasets" },
-  { href: "/biology", label: "Biology" },
-  { href: "/genome", label: "Genome" },
   { href: "/governance", label: "Governance" },
 ];
 
@@ -54,10 +54,61 @@ export function TopRail() {
           );
         })}
       </nav>
+      <DomainsMenu pathname={pathname} />
       <div className="rail-tools">
         <SoundToggle />
         <QualitySwitch />
       </div>
     </header>
+  );
+}
+
+/** Every domain page, grouped along the discovery chain, in one panel under the bar. */
+function DomainsMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const active = DOMAIN_HREFS.some((href) => pathname.startsWith(href));
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".domains")) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("click", onClick);
+    };
+  }, [open]);
+  return (
+    <div className="domains">
+      <button type="button" className={`domains-toggle${active ? " on" : ""}`} aria-expanded={open} aria-controls="domains-panel" onClick={() => setOpen(!open)}>
+        Domains
+      </button>
+      {open ? (
+        <div id="domains-panel" ref={panel} className="domains-panel">
+          {DOMAIN_GROUPS.map((group) => (
+            <section key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.pages.map((page) => (
+                  <li key={page.href}>
+                    <Link href={page.href} className={pathname.startsWith(page.href) ? "on" : undefined}>
+                      <span className="domains-id">{page.domain}</span>
+                      <span>
+                        <strong>{page.label}</strong>
+                        <small>{page.blurb}</small>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }

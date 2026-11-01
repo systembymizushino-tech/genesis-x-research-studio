@@ -370,7 +370,7 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 /* ---------------------------------------------------------------- genome map */
 .mono { font-family: var(--code); font-size: 0.86em; }
 .note { margin: 12px 0 0; font-size: 0.88rem; }
-.btn-small { padding: 4px 12px; font-size: 0.8rem; }
+.btn-small { padding: 4px 12px; font-size: 0.8rem; white-space: nowrap; }
 .gene-search { width: 100%; display: grid; gap: 8px; }
 .gene-search label { color: var(--ink-dim); font-size: 0.86rem; }
 .gene-search div { display: flex; gap: 8px; }
@@ -423,3 +423,28 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 }
 @media (max-width: 760px) { .snapshot-note { bottom: 10px; font-size: 0.72rem; } }
 .gene-links { margin: 0; line-height: 1.9; max-width: 110ch; }
+
+/* ---------------------------------------------------------------- domains menu */
+.domains { position: static; }
+.domains-toggle { font: inherit; font-size: 0.92rem; color: var(--ink-dim); background: none; border: 1px solid var(--hairline-strong); border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+.domains-toggle:hover, .domains-toggle[aria-expanded="true"] { color: var(--ink); border-color: rgba(99, 245, 255, 0.55); }
+.domains-toggle.on { color: var(--void); background: var(--beam); border-color: var(--beam); box-shadow: 0 0 18px rgba(99, 245, 255, 0.55); }
+.domains-panel {
+  position: absolute; left: var(--gutter); right: var(--gutter); top: calc(100% + 8px); z-index: 20;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 28px; padding: 20px 22px;
+  background: var(--glass-strong); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--hairline-strong); border-radius: var(--radius-panel);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.domains-panel h2 { margin: 0 0 8px; font-size: 0.82rem; color: var(--ink-faint); font-variation-settings: "wght" 480; }
+.domains-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.domains-panel a { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; color: var(--ink); }
+.domains-panel a:hover, .domains-panel a.on { background: rgba(99, 245, 255, 0.08); text-decoration: none; }
+.domains-panel strong { display: block; font-variation-settings: "wght" 520; font-weight: normal; font-size: 0.92rem; }
+.domains-panel small { display: block; color: var(--ink-dim); font-size: 0.78rem; margin-top: 1px; }
+.domains-id { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; font-family: var(--display); font-size: 0.72rem; color: var(--beam); border: 1px solid rgba(99, 245, 255, 0.4); }
+@media (max-width: 760px) { .domains { order: 2; } .domains-panel { top: auto; margin-top: 8px; } }
+
+/* ---------------------------------------------------------------- falsification */
+.prereg { margin: 0; color: var(--ink-dim); font-size: 0.86rem; }
+.verdict-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.verdict-list strong { font-variation-settings: "wght" 540; font-weight: normal; color: var(--ink); }

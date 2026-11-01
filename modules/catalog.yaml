@@ -74,7 +74,7 @@ domains:
   - {id: A, name: "Biological data and multi-omics intelligence", status: partially_implemented, location: packages/genesis_x_data, api_namespace: datasets, additional_module: Biological Data Compiler, layer: L6}
   - {id: B, name: "AGE-X: aging and cellular resilience", status: partially_implemented, location: modules/aging/age_x, api_namespace: aging, additional_module: Aging Mechanism Atlas, layer: L4}
   - {id: C, name: "OMNI-GENOME-X: genomics and systems biology", status: partially_implemented, location: modules/genomics/omni_genome_x, api_namespace: genomics, additional_module: Genome-to-Mechanism Engine, layer: L4}
-  - {id: D, name: "Causal biology and mechanism discovery", status: planned, location: modules/causal_biology, api_namespace: causal, additional_module: Scientific Falsification Engine, layer: L4}
+  - {id: D, name: "Causal biology and mechanism discovery", status: partially_implemented, location: modules/causal_biology, api_namespace: causal, additional_module: Scientific Falsification Engine, layer: L4}
   - {id: E, name: "Target intelligence and validation", status: planned, location: modules/target_intelligence, api_namespace: targets, additional_module: Target Readiness Scorecard, layer: L4}
   - {id: F, name: "Molecular AI and therapeutic design", status: planned, location: modules/molecular_ai, api_namespace: molecules, additional_module: Design-to-Assay Loop, layer: L4}
   - {id: F2, name: "Protein structures and molecular interactions", status: planned, location: modules/molecular_ai, api_namespace: structures, additional_module: null, layer: L4}

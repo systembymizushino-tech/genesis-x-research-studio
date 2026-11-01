@@ -361,3 +361,39 @@ export interface AgexGenes {
     run_id: string;
   } | null;
 }
+
+// ------------------------------------------------------------------ Domain D: falsification
+
+export interface FalsificationTestRecord {
+  id: string;
+  title: string;
+  claim: string;
+  null_hypothesis: string;
+  prediction: string;
+  statistic: string;
+  criterion: string;
+  verdict: "survived" | "falsified" | "not_run";
+  result: string;
+  observed: number | null;
+  p_value: number | null;
+  method?: string;
+  null?: { n: number; mean: number; sd: number; quantiles: Record<string, number>; histogram: { values?: number[]; edges?: number[]; counts: number[] }; scale?: string };
+  details?: Record<string, unknown>;
+}
+
+export interface FalsificationReport {
+  available: boolean;
+  message?: string;
+  result_id?: string;
+  run_id?: string;
+  created_at?: string;
+  preregistration_sha256?: string;
+  cell_type?: string;
+  dataset_ref?: { dataset_version_id: string; dataset_id: string; version: string; uri: string; sha256: string | null };
+  n_donors?: number;
+  observed_accuracy?: number;
+  every_fold_genes?: string[];
+  counts?: { survived: number; falsified: number; not_run: number };
+  tests?: FalsificationTestRecord[];
+  limitations?: string[];
+}

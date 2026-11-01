@@ -1,0 +1,30 @@
+// Pages for the scientific domains, grouped along the discovery chain (blueprint section 21).
+// Shared by the top bar's Domains menu and the overview; add a page here when its domain ships.
+
+export interface DomainPage {
+  domain: string;
+  label: string;
+  href: string;
+  blurb: string;
+}
+
+export interface DomainGroup {
+  title: string;
+  pages: DomainPage[];
+}
+
+export const DOMAIN_GROUPS: DomainGroup[] = [
+  {
+    title: "Biology and data",
+    pages: [
+      { domain: "B", label: "Biology tour", href: "/biology", blurb: "From gene to protein, with AGE-X's numbers" },
+      { domain: "C", label: "Genome", href: "/genome", blurb: "Chromosomes, AGE-X genes, enrichment" },
+    ],
+  },
+  {
+    title: "Mechanism and evidence",
+    pages: [{ domain: "D", label: "Falsification", href: "/causal", blurb: "Pre-registered tests that try to break AGE-X" }],
+  },
+];
+
+export const DOMAIN_HREFS = DOMAIN_GROUPS.flatMap((g) => g.pages.map((p) => p.href));

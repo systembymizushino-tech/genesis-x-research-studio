@@ -75,7 +75,7 @@ function collect(root: THREE.Object3D, frame: THREE.Object3D): Entry[] {
   const entries: Entry[] = [];
   const instance = new THREE.Matrix4();
   root.traverse((obj) => {
-    if (!obj.visible) return;
+    if (!obj.visible || obj.userData.noSample) return; // invisible hit areas are not part of the picture
     // Skip hidden ancestors (traverse visits children of invisible groups too).
     for (let p = obj.parent; p && p !== root; p = p.parent) if (!p.visible) return;
     const mesh = obj as THREE.Mesh;

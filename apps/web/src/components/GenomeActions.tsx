@@ -26,8 +26,8 @@ export function ShowOnGenome({ id, children = "Show on the genome" }: { id: stri
   );
 }
 
-/** Records an enrichment row as an E0 claim (the same action as in the hologram's panel). */
-export function RecordClaim({ reference }: { reference: string }) {
+/** Records a result as evidence on a claim (the same action as in the hologram's panel). */
+export function RecordClaim({ reference, kind = "claim", label = "Record claim" }: { reference: string; kind?: "claim" | "verdict"; label?: string }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionResult | null>(null);
   const router = useRouter();
@@ -48,13 +48,13 @@ export function RecordClaim({ reference }: { reference: string }) {
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await runHoloAction({ kind: "claim", id: reference });
+            const r = await runHoloAction({ kind, id: reference });
             setResult(r);
             if (r.ok) router.refresh();
           })
         }
       >
-        {pending ? "Recording…" : "Record claim"}
+        {pending ? "Recording…" : label}
       </button>
       {result && !result.ok ? <span className="claim-error" role="alert">{result.message}</span> : null}
     </span>

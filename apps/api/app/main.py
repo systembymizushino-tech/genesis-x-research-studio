@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import API_VERSION
-from app.api.v1 import aging, datasets, evidence, experiments, genomics, governance, models, reports, system, workflows
+from app.api.v1 import aging, causal, datasets, evidence, experiments, genomics, governance, models, reports, system, workflows
 from app.api.v1.planned import build_planned_router
 from app.core.config import Settings
 from app.core.errors import install_error_handlers
@@ -68,7 +68,7 @@ def create_app(settings: Settings | None = None, *, create_schema: bool = False)
 
     install_error_handlers(app)
     for router in (system.router, datasets.router, models.router, evidence.router, evidence.graph, workflows.router, governance.router,
-                   aging.router, genomics.router, experiments.router, reports.router, reports.benchmarks):
+                   aging.router, genomics.router, causal.router, experiments.router, reports.router, reports.benchmarks):
         app.include_router(router, prefix="/api/v1")
     app.include_router(build_planned_router(), prefix="/api/v1")
 

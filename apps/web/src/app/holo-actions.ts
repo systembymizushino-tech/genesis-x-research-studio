@@ -163,5 +163,21 @@ export async function runHoloAction(action: Pick<TargetAction, "kind" | "id">): 
     }
     case "claim":
       return recordEnrichmentClaim(action.id);
+    case "verdict": {
+      const [resultId, testId] = action.id.split("|");
+      const r = await api<{ claim: Claim; relation: string; linked: boolean }>(
+        `/causal/falsification/${encodeURIComponent(resultId)}/tests/${encodeURIComponent(testId)}/evidence`,
+        { method: "POST", body: {} },
+      );
+      if (!r.ok) return { ok: false, message: r.message };
+      revalidatePath("/evidence");
+      return {
+        ok: true,
+        message: r.data.linked
+          ? `Linked to claim ${r.data.claim.id} as ${r.data.relation} evidence. The claim is at ${r.data.claim.maturity}; a reviewer decides whether it moves.`
+          : `Already linked to claim ${r.data.claim.id}; nothing was duplicated.`,
+        rows: [["Claim", r.data.claim.statement], ["Relation", r.data.relation], ["Maturity", r.data.claim.maturity]],
+      };
+    }
   }
 }

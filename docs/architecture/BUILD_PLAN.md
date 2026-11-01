@@ -1,0 +1,64 @@
+# GENESIS-X build plan: every domain and service
+
+Started 1 Nov 2026 at the owner's request to implement every phase and domain of the master architecture, give each a working hologram, and publish the result to Vercel.
+
+The rule that governs all of it is blueprint section 19 (`DEFINITION_OF_DONE.md`): a capability is marked built only when it runs on real inputs, has tests, a workflow with a reproducibility passport, an API and a dashboard view, and says what its results do and do not establish. Parts that need equipment, hardware or data this project cannot obtain (a robotic lab, quantum hardware, GPUs, controlled patient data, a wet lab) are built up to that boundary and listed as gaps. They are never simulated and presented as real.
+
+Blueprint section 17 names phases 04–07 but their text is not in the repository; this plan sequences them along the chain in section 21 (data, patterns, hypotheses, causal evidence, targets, candidates, pharmacology, experiments, validation, translation).
+
+## Phases
+
+| Phase | Scope | State |
+|---|---|---|
+| 01 Foundation and preservation | registry, schemas, workflows, migrations | done |
+| 02 Scientific validation foundation | donor-aware validation, model registry, passports; AGE-X reproduced | done |
+| 03 Biological data and mechanism intelligence | A, B, C, K import, ontologies | in progress |
+| 04 Causal evidence and target prioritisation | D, E, M | planned |
+| 05 Therapeutic design and pharmacology | F, F2, G, Q | planned |
+| 06 Experimentation, simulation and advanced computation | H, V, O, J, I, closed-loop learning | planned |
+| 07 Translation, intelligence and frontier | N, P, W, L, Y, X; service hardening | planned |
+
+## Domains
+
+Data: **have** = registered now; **t2/t3** = in `datasets/manifest.yaml`, downloaded by the owner in WSL; **new** = to add to the manifest; **api** = queried at run time.
+
+| Domain | What gets built | Data | Hologram |
+|---|---|---|---|
+| D Causal biology, Scientific Falsification Engine | Pre-registered falsification tests for claims and models (label permutation, matched random gene sets, donor-holdout replication, negative controls), results recorded as supporting or contradicting evidence; network propagation from AGE-X genes; human genetic support from GWAS | have, t2 (STRING, GWAS Catalog) | Hypothesis under test: predictions as beams, null distributions as particle clouds |
+| E Target intelligence, Target Readiness Scorecard | Per-gene scorecard: ageing evidence, genetic association, tissue specificity, tractability, safety, known chemistry, each with its source | t2 (Open Targets, HPA, GTEx) | Radar scorecards in orbit |
+| F Molecular AI, Design-to-Assay Loop | Ligands per target, fingerprints and descriptors, scaffold-split QSAR with a baseline, generative analogues scored for activity, ADMET and synthesizability, assay recommendations | t3 (ChEMBL) | Molecules assembling atom by atom |
+| F2 Protein structures | AlphaFold models for target proteins, confidence profiles, contacts, pockets | t3 (AlphaFold) | The real Cα trace as a ribbon, coloured by confidence |
+| G Pharmacology, ADMET, Therapeutic Liability Engine | Rule filters (Lipinski, Veber, PAINS, Brenk), trained ADMET models with baselines, adverse-event disproportionality | t3 (TDC, openFDA), ChEMBL | Liability rings around a compound |
+| H Experimental science, Experiment Value Calculator | Protocol registry, expected value of information per proposed experiment, results ingestion | have | Decision tree of experiments |
+| I Quantum, Quantum Advantage Verification Suite | Electronic structure for small molecules, VQE on a simulated statevector against exact and classical baselines, advantage claims tested and recorded | none needed (QM9 optional) | Qubit register and molecular orbitals |
+| J Digital twins, Digital-Twin Credibility Index | Mechanistic ODE models (SBML), simulation, sensitivity analysis, calibration to data, credibility assessment | api (BioModels) | Model species and fluxes over time |
+| K Knowledge graph, Discovery Lineage Graph | Hetionet and ontology import, path queries, lineage from data to decision | have (CL, UBERON, GO), t2 (Hetionet, PrimeKG) | Force-directed graph |
+| L Research agents, Multi-Agent Scientific Debate | Proposer, critic and judge agents over platform evidence with read-only tools; outputs recorded as E0 for human review | needs an LLM API key | Debate arena |
+| M Literature, Living Evidence Review | Europe PMC search (papers and patents), screening, change tracking, links to claims; ClinicalTrials.gov | api | Citation constellation |
+| N Biomarkers and translation, Clinical Evidence Bridge | Age-associated genes across tissues, human relevance in GTEx, secreted proteins detectable in blood, evidence level per candidate | t2 (TMS all tissues, GTEx, HPA) | Body map with tissues lighting up |
+| O Synthetic biology, DBTL Registry | Construct design and checks (GC, restriction sites, repeats), codon optimisation, design-build-test-learn records | new (GENCODE CDS) | Plasmid map |
+| P Evolution, microbiome, exposome | Ortholog conservation across model organisms, chemical exposures linked to ageing genes, microbiome where data allow | new (Alliance orthology, CTD) | Tree of life |
+| Q Resistance and systems treatment, Robust Intervention Planner | Bypass paths when a target is inhibited, combinations that cover a mechanism under knockouts | t2 (STRING), K | Network with knockouts and rerouting |
+| V Laboratory automation, Human-Supervised Self-Driving Lab Controller | Protocols, plate layouts, interlocks, human approval gates, Bayesian optimisation loop, export to robot formats; no instrument is driven | none | Plate and pipette rig |
+| W Manufacturing and development, Candidate-to-Development Readiness Model | Readiness levels across target, chemistry, safety, synthesis, IP and regulatory evidence | from E, F, G, M | Readiness ladder |
+| X Research orchestration, Research Portfolio Intelligence Engine | Portfolio of hypotheses and programmes, evidence maturity, value and cost of next steps | all | Portfolio galaxy |
+| Y Frontier research extensions | Horizon scanning with kill criteria and evidence tracking | from M | Frontier constellation |
+
+## Foundational service gaps
+
+| Service | Gap to close |
+|---|---|
+| Evidence engine | contradiction detection across claims; living review (with M) |
+| Workflow engine | per-step resource limits (time, memory) |
+| Dataset registry | public dataset discovery, compatibility scoring |
+| Model registry | drift monitoring |
+| Identifiers | Ensembl, UniProt and ontology mapping services |
+| Validation and falsification | the falsification engine (D) |
+| Compute orchestrator | compute broker with cost accounting; local CPU only, GPU and quantum backends listed as unavailable |
+| Governance | consent tracking, encryption-at-rest configuration, single sign-on configuration |
+| Knowledge graph | ontology import (with K) |
+| Closed-loop learning | observations into model updates, active-learning recommendations |
+
+## Progress
+
+Each row moves to `partially_implemented` in `modules/catalog.yaml` only when it meets the definition of done for its slice. Progress is recorded here as it happens.

@@ -168,3 +168,34 @@ def set_status(session: Session, principal: Principal, claim_id: str, status: st
     session.flush()
     record_event(session, principal, "evidence.claim.status", "claim", claim.id, details={"from": str(previous), "to": str(new_status)})
     return claim
+
+
+def attach_analysis(
+    session: Session,
+    principal: Principal,
+    *,
+    claim_id: str | None,
+    claim: dict[str, Any],
+    source: dict[str, Any],
+    relation: str,
+    strength: str = "moderate",
+    limitations: str | None = None,
+) -> tuple[Claim, bool]:
+    """Link one analysis result to a claim as evidence, creating the claim (E0, proposed) if needed.
+
+    Repeating the call does not duplicate anything: an existing claim with the same statement is
+    reused, and a source with the same citation already linked to the claim is left as it is.
+    Returns the claim and whether a new link was made.
+    """
+    if claim_id:
+        target = get_claim(session, claim_id)
+    else:
+        target = session.execute(select(Claim).where(Claim.statement == claim["statement"]).order_by(Claim.created_at)).scalars().first()
+        if target is None:
+            target = create_claim(session, principal, claim)
+    for link in target.links:
+        if link.source.citation == source["citation"]:
+            return target, False
+    created = add_source(session, principal, source)
+    link_evidence(session, principal, target.id, {"source_id": created.id, "relation": relation, "strength": strength, "limitations": limitations})
+    return target, True

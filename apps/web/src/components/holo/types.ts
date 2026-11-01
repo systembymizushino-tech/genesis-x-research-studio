@@ -14,7 +14,7 @@ export interface Callout {
 
 /** Something a viewer can act on from the information panel. */
 export interface TargetAction {
-  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations" | "claim";
+  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations" | "claim" | "verdict";
   id: string;
   label: string;
 }
@@ -160,6 +160,27 @@ export interface GenomeTerm {
 /** Ageing-annotated gene as a compact tuple: [chromosome, start (bp), symbol, 1 GenAge | 2 CellAge | 3 both]. */
 export type AgingTick = [string, number, string, number];
 
+/** One pre-registered falsification test and its verdict (Domain D). */
+export interface FalsificationTest {
+  id: string;
+  title: string;
+  claim: string;
+  nullHypothesis: string;
+  prediction: string;
+  criterion: string;
+  statistic: string;
+  verdict: "survived" | "falsified" | "not_run";
+  result: string;
+  pValue: number | null;
+  method: string | null;
+  /** Null distribution: bar positions on the statistic's scale and how many assignments or random sets fell there. */
+  histogram: { x: number[]; counts: number[]; observed: number; scale: string } | null;
+  /** Sex check: donors per age group and sex. */
+  groups: { label: string; sexes: Record<string, number> }[] | null;
+  /** Composition check: the two accuracies compared. */
+  bars: { label: string; value: number }[] | null;
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -178,6 +199,7 @@ export type SceneSpec =
       found: GenomeGene | null;
       context: { runId: string | null; enrichmentRun: string | null; cellType: string | null; universe: number; nFolds: number };
     }
+  | { scene: "causal"; callouts: Callout[]; tests: FalsificationTest[]; resultId: string | null; finding: string }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];
