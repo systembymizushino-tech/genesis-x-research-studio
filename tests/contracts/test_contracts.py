@@ -50,11 +50,21 @@ def test_every_blueprint_namespace_exists_and_planned_ones_fail_closed(client):
     paths = client.get("/openapi.json").json()["paths"]
     for ns in namespaces:
         assert any(p.startswith(f"/api/v1/{ns}") for p in paths), ns
-    response = client.get("/api/v1/quantum", headers=auth("alice"))
-    assert response.status_code == 501
-    body = response.json()
-    assert body["error"]["code"] == "module_not_implemented" and body["error"]["details"]["status"] == "planned"
-    assert client.post("/api/v1/molecules/screen", headers=auth("alice")).status_code == 501
+    # Every namespace whose domain is still planned answers 501 with its registry entry; built ones do not.
+    from app.api.v1.planned import IMPLEMENTED
+    from modules.registry import load_catalog
+
+    planned = [d for d in load_catalog().domains if d.api_namespace and d.api_namespace not in IMPLEMENTED and d.status.value == "planned"]
+    for domain in planned:
+        response = client.get(f"/api/v1/{domain.api_namespace}", headers=auth("alice"))
+        assert response.status_code == 501, domain.api_namespace
+        body = response.json()
+        assert body["error"]["code"] == "module_not_implemented" and body["error"]["details"]["status"] == "planned"
+        assert client.post(f"/api/v1/{domain.api_namespace}/anything", headers=auth("alice")).status_code == 501
+    for namespace in IMPLEMENTED:
+        assert client.get(f"/api/v1/{namespace}", headers=auth("alice")).status_code != 501, namespace
+    built = {d.api_namespace for d in load_catalog().domains if d.status.value != "planned"}
+    assert {"causal", "quantum", "genomics"} <= built  # the catalog follows the code
 
 
 def test_error_contract_is_structured(client):

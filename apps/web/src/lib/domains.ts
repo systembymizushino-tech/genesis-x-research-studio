@@ -22,6 +22,10 @@ export const DOMAIN_GROUPS: DomainGroup[] = [
     ],
   },
   {
+    title: "Experiments and computation",
+    pages: [{ domain: "I", label: "Quantum bench", href: "/quantum", blurb: "Simulated VQE against classical chemistry" }],
+  },
+  {
     title: "Mechanism and evidence",
     pages: [
       { domain: "D", label: "Falsification", href: "/causal", blurb: "Pre-registered tests that try to break AGE-X" },

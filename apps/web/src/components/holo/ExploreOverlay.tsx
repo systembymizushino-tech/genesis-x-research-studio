@@ -29,6 +29,7 @@ const SCENE_TITLES: Record<string, string> = {
   genome: "Genome map",
   causal: "Falsification chamber",
   graph: "Knowledge graph and lineage",
+  quantum: "Quantum bench",
   nosignal: "No signal",
 };
 

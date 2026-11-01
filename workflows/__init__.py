@@ -12,6 +12,7 @@ def load_all() -> None:
     from modules.aging.age_x.workflows import register as register_aging
     from modules.causal_biology.workflows import register as register_causal
     from genesis_x_evidence.graph_workflows import register as register_knowledge
+    from modules.quantum_research.workflows import register as register_quantum
     from modules.genomics.omni_genome_x.workflows import register as register_genomics
     from workflows.builtin import register as register_builtin
 
@@ -20,4 +21,5 @@ def load_all() -> None:
     register_genomics()
     register_causal()
     register_knowledge()
+    register_quantum()
     _LOADED = True

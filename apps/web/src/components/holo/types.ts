@@ -212,6 +212,27 @@ export interface LineageEdge {
   relation: string;
 }
 
+/** Domain I: one molecule's benchmark, classical against the simulated VQE. */
+export interface QuantumView {
+  molecule: string;
+  title: string;
+  bondLength: number;
+  atoms: { element: string; xyz: [number, number, number] }[];
+  qubits: number;
+  sectorDim: number;
+  electrons: number;
+  energies: { method: string; label: string; energy: number; error: number; seconds: number }[];
+  state: { determinant: string; probability: number }[];
+  vqe: { parameters: number; evaluations: number; cnot: number; accurate: boolean; error: number };
+  shots: number;
+  verdict: { summary: string; reasons: string };
+}
+
+export interface QuantumCurve {
+  molecule: string;
+  points: { r: number; hartree_fock: number; ccsd_t: number; fci: number; vqe: number }[];
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -232,6 +253,7 @@ export type SceneSpec =
     }
   | { scene: "causal"; callouts: Callout[]; tests: FalsificationTest[]; resultId: string | null; finding: string }
   | { scene: "graph"; callouts: Callout[]; nodes: GraphNode[]; edges: GraphEdge[]; lineage: { nodes: LineageNode[]; edges: LineageEdge[] }; bridge: { from: string; to: string[] } | null }
+  | { scene: "quantum"; callouts: Callout[]; view: QuantumView; curve: QuantumCurve | null; benchmarks: { molecule: string; title: string; qubits: number; accurate: boolean }[] }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

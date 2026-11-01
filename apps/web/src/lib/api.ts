@@ -451,3 +451,40 @@ export interface LineageGraph {
   edges: { source: string; target: string; relation: string }[];
   counts: Record<string, number>;
 }
+
+// ------------------------------------------------------------------ Domain I: quantum
+
+export interface QuantumBenchmark {
+  molecule: string;
+  title: string;
+  bond_length: number;
+  atoms: { element: string; xyz: [number, number, number] }[];
+  electrons: number;
+  spatial_orbitals: number;
+  qubits: number;
+  full_qubit_dimension: number;
+  sector_dimension: number;
+  classical: Record<string, { energy: number; seconds: number }>;
+  sector_check: { diagonalised_energy: number | null; matches_fci: boolean };
+  errors_vs_fci: Record<string, number>;
+  one_norm: number;
+  shots_for_chemical_accuracy: number;
+  shot_noise?: { shots: number; standard_error: number }[];
+  vqe: {
+    energy: number; parameters: number; evaluations: number; seconds: number; history: number[]; state: { determinant: string; probability: number }[];
+    largest_amplitudes: { excitation: string; theta: number }[]; error_vs_fci: number; chemically_accurate: boolean; cnot_estimate: number;
+  };
+  verdict: { status: string; summary: string; reasons: string };
+}
+
+export interface QuantumReport {
+  available: boolean;
+  message?: string;
+  result_id?: string;
+  run_id?: string;
+  created_at?: string;
+  benchmarks?: QuantumBenchmark[];
+  curves?: { molecule: string; points: { r: number; hartree_fock: number; mp2: number; ccsd: number; ccsd_t: number; fci: number; vqe: number; vqe_error: number }[]; summary: string }[];
+  summary?: { benchmarks: number; vqe_chemically_accurate: number; advantage_found: number; verdict: string };
+  limitations?: string[];
+}

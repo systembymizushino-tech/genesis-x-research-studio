@@ -80,7 +80,7 @@ domains:
   - {id: F2, name: "Protein structures and molecular interactions", status: planned, location: modules/molecular_ai, api_namespace: structures, additional_module: null, layer: L4}
   - {id: G, name: "Pharmacology, ADMET and safety", status: planned, location: modules/pharmacology_admet, api_namespace: pharmacology, additional_module: Therapeutic Liability Engine, layer: L4}
   - {id: H, name: "Experimental science and validation", status: partially_implemented, location: modules/experimental_science, api_namespace: experiments, additional_module: Experiment Value Calculator, layer: L4}
-  - {id: I, name: "Quantum computing and advanced computation", status: planned, location: modules/quantum_research, api_namespace: quantum, additional_module: Quantum Advantage Verification Suite, layer: L5}
+  - {id: I, name: "Quantum computing and advanced computation", status: partially_implemented, location: modules/quantum_research, api_namespace: quantum, additional_module: Quantum Advantage Verification Suite, layer: L5}
   - {id: J, name: "Biological digital twins and simulation", status: planned, location: modules/digital_twins, api_namespace: digital-twins, additional_module: Digital-Twin Credibility Index, layer: L5}
   - {id: K, name: "Knowledge graphs and scientific intelligence", status: partially_implemented, location: packages/genesis_x_evidence, api_namespace: knowledge-graph, additional_module: Discovery Lineage Graph, layer: L6}
   - {id: L, name: "AI scientist and research agents", status: planned, location: modules/research_agents, api_namespace: agents, additional_module: Multi-Agent Scientific Debate, layer: L3}

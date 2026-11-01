@@ -23,6 +23,7 @@ import { LadderScene } from "./scenes/Ladder";
 import { LifecycleScene } from "./scenes/Lifecycle";
 import { NoSignalScene } from "./scenes/NoSignal";
 import { PipelineScene } from "./scenes/Pipeline";
+import { QuantumScene } from "./scenes/Quantum";
 import { VaultScene } from "./scenes/Vault";
 import { type Quality, useHolo } from "./store";
 import { Swarm } from "./Swarm";
@@ -49,6 +50,7 @@ const SHOTS: Record<SceneName, [number, number, number]> = {
   genome: [0.15, 10.9, 0.1],
   causal: [0.3, 11.0, -0.35],
   graph: [0.4, 11.2, 0.2],
+  quantum: [0.4, 11.0, 0.1],
   nosignal: [0.6, 11.4, 0.2],
 };
 
@@ -74,6 +76,8 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <CausalScene tests={spec.tests} resultId={spec.resultId} finding={spec.finding} callouts={spec.callouts} />;
     case "graph":
       return <GraphScene nodes={spec.nodes} edges={spec.edges} lineage={spec.lineage} bridge={spec.bridge} callouts={spec.callouts} />;
+    case "quantum":
+      return <QuantumScene view={spec.view} curve={spec.curve} benchmarks={spec.benchmarks} callouts={spec.callouts} />;
     case "nosignal":
       return <NoSignalScene callouts={spec.callouts} />;
   }
