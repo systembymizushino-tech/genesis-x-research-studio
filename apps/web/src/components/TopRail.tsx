@@ -15,6 +15,7 @@ const NAV = [
   { href: "/models", label: "Models" },
   { href: "/datasets", label: "Datasets" },
   { href: "/biology", label: "Biology" },
+  { href: "/genome", label: "Genome" },
   { href: "/governance", label: "Governance" },
 ];
 

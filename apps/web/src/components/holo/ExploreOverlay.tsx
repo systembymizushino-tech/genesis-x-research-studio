@@ -26,6 +26,7 @@ const SCENE_TITLES: Record<string, string> = {
   vault: "Dataset vault",
   chain: "Audit chain",
   dogma: "From gene to protein",
+  genome: "Genome map",
   nosignal: "No signal",
 };
 
@@ -63,7 +64,7 @@ function ActionButton({ action }: { action: TargetAction }) {
           start(async () => {
             const r = await runHoloAction({ kind: action.kind, id: action.id });
             setResult(r);
-            if (r.ok && (action.kind === "rerun" || action.kind === "cancel" || action.kind === "qc")) router.refresh();
+            if (r.ok && (action.kind === "rerun" || action.kind === "cancel" || action.kind === "qc" || action.kind === "claim")) router.refresh();
           })
         }
       >
@@ -118,7 +119,7 @@ function InfoPanel({ target, onClose, onList }: { target: Target; onClose: () =>
         </button>
         {target.href ? (
           <button type="button" className="btn" onClick={() => onList(target.href!)}>
-            Show in the list
+            {target.hrefLabel ?? "Show in the list"}
           </button>
         ) : null}
       </div>

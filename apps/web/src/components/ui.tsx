@@ -75,7 +75,7 @@ export interface Reading {
 }
 
 /** Page title over the projection. Readings are also drawn as callouts on the specimen on wide screens. */
-export function Hero({ title, lede, readings, children }: { title: string; lede: ReactNode; readings?: Reading[]; children?: ReactNode }) {
+export function Hero({ title, lede, readings, children, showReadings = false }: { title: string; lede: ReactNode; readings?: Reading[]; children?: ReactNode; showReadings?: boolean }) {
   return (
     <section className="hero">
       <div className="hero-copy">
@@ -86,7 +86,7 @@ export function Hero({ title, lede, readings, children }: { title: string; lede:
           <span className="muted">or click anything in the hologram</span>
         </div>
         {readings?.length ? (
-          <dl className="readings">
+          <dl className={`readings${showReadings ? " always" : ""}`}>
             {readings.map((r) => (
               <div key={r.label}>
                 <dt>{r.label}</dt>

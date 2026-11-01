@@ -13,6 +13,7 @@ const SCENE_NAMES: Record<string, string> = {
   vault: "Dataset vault",
   chain: "Audit chain",
   dogma: "From gene to protein",
+  genome: "Genome map",
   nosignal: "No signal",
 };
 

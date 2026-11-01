@@ -6,19 +6,20 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; 
 
 const BASE = process.env.GENESIS_API_URL ?? "http://127.0.0.1:8000";
 
-function headers(): HeadersInit {
+function headers(extra?: Record<string, string>): HeadersInit {
   const key = process.env.GENESIS_API_KEY;
   return {
     "Content-Type": "application/json",
     ...(key ? { Authorization: `Bearer ${key}` } : {}),
+    ...extra,
   };
 }
 
-export async function api<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown }): Promise<ApiResult<T>> {
+export async function api<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown; headers?: Record<string, string> }): Promise<ApiResult<T>> {
   try {
     const response = await fetch(`${BASE}/api/v1${path}`, {
       method: init?.method ?? "GET",
-      headers: headers(),
+      headers: headers(init?.headers),
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
       cache: "no-store",
     });
@@ -172,4 +173,118 @@ export interface RunReport {
   results: ResultRecord[];
   passport: Record<string, unknown> | null;
   output_verification: { verified: boolean } | Record<string, unknown> | null;
+}
+
+// ------------------------------------------------------------------ OMNI-GENOME-X
+
+export interface GeneRow {
+  species: string;
+  gene_id: string;
+  symbol: string;
+  chrom: string;
+  start: number;
+  end: number;
+  strand: string;
+  biotype: string;
+  xref: string | null;
+}
+
+export interface Ortholog {
+  species: string;
+  symbol: string;
+  entrez: string | null;
+  xref: string | null;
+}
+
+export interface AgingAnnotation {
+  source: string;
+  detail: string;
+  via: string | null;
+}
+
+export interface GeneDetail extends GeneRow {
+  orthologs: Ortholog[];
+  go: Record<string, { id: string; name: string }[]>;
+  pathways: { id: string; name: string }[];
+  aging: AgingAnnotation[];
+}
+
+export interface GenomicsStatus {
+  available: boolean;
+  message?: string;
+  index_result_id?: string;
+  run_id?: string;
+  uri?: string;
+  sha256?: string;
+  built_at?: string;
+  counts?: Record<string, number>;
+  skipped?: string[];
+  sources?: Record<string, { dataset: string; dataset_version_id: string; version: string; uri: string; sha256: string | null }>;
+  limitations?: string[];
+}
+
+export interface ChromosomeRow {
+  chrom: string;
+  span: number;
+  genes: number;
+  protein_coding: number;
+  bin_size: number;
+  density: number[];
+}
+
+export interface EnrichmentRow {
+  collection: string;
+  id: string;
+  name: string;
+  set_size: number;
+  overlap: number;
+  genes: string[];
+  expected: number;
+  fold_enrichment: number | null;
+  p_value: number;
+  q_value: number;
+}
+
+export interface EnrichmentCollection {
+  collection: string;
+  universe_annotated: number;
+  hits_annotated: number;
+  hits_not_annotated: string[];
+  sets_tested: number;
+  results: EnrichmentRow[];
+}
+
+export interface StableGene {
+  symbol: string;
+  selected_folds: number;
+  mean_selection_rank: number;
+  locus: GeneRow | null;
+  orthologs?: Ortholog[];
+  aging?: AgingAnnotation[];
+  pathways?: { id: string; name: string }[];
+  processes?: { id: string; name: string }[];
+}
+
+export interface AgexGenes {
+  available: boolean;
+  message?: string;
+  run_id?: string;
+  n_folds?: number;
+  min_folds?: number;
+  cell_type?: string | null;
+  dataset_ref?: { dataset_version_id: string; dataset_id: string; version: string; uri: string };
+  genes?: StableGene[];
+  enrichment?: {
+    source_run_id: string;
+    hits: string[];
+    universe_size: number;
+    cell_type: string | null;
+    min_folds: number;
+    n_folds: number;
+    collections: EnrichmentCollection[];
+    index_result_id: string;
+    limitations: string[];
+    result_id: string;
+    run_id: string;
+  } | null;
 }

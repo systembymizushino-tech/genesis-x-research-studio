@@ -122,6 +122,7 @@ code, .id { font-family: var(--code); font-size: 0.82em; color: var(--ink-dim); 
 .readings div { border-left: 1px solid var(--hairline-strong); padding-left: 12px; }
 .readings dt { color: var(--ink-dim); font-size: 0.82rem; order: 2; }
 .readings dd { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.35rem; }
+.readings.always { display: grid; }
 .hero-actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* Callouts drawn on the specimen; shown only where there is room beside it. */
@@ -365,3 +366,50 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
   .xp-search input::placeholder { font-size: 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .xp-flash { animation: none; } }
+
+/* ---------------------------------------------------------------- genome map */
+.mono { font-family: var(--code); font-size: 0.86em; }
+.note { margin: 12px 0 0; font-size: 0.88rem; }
+.btn-small { padding: 4px 12px; font-size: 0.8rem; }
+.gene-search { width: 100%; display: grid; gap: 8px; }
+.gene-search label { color: var(--ink-dim); font-size: 0.86rem; }
+.gene-search div { display: flex; gap: 8px; }
+.gene-search input {
+  flex: 1; min-width: 0; font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: var(--glass-strong); backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline-strong); border-radius: var(--radius-control); padding: 9px 12px;
+}
+.gene-search input:focus-visible { outline: 2px solid var(--beam); outline-offset: 1px; }
+.genome-key { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.84rem; color: var(--ink-dim); }
+.genome-key li { display: flex; align-items: center; gap: 10px; }
+.gk { flex: none; width: 18px; height: 10px; border-radius: 3px; }
+.gk-band { background: linear-gradient(90deg, #2c2a7a, var(--beam), var(--beam-hot)); }
+.gk-agex { height: 10px; width: 10px; border-radius: 50%; border: 2px solid var(--amber); box-shadow: 0 0 8px var(--amber); margin: 0 4px; }
+.gk-genage { height: 3px; background: var(--rose); box-shadow: 0 0 6px var(--rose); }
+.gk-cellage { height: 3px; background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+.gk-term { width: 12px; height: 12px; margin: 0 3px; border: 1px dashed var(--violet); border-radius: 2px; transform: rotate(45deg); }
+.steps pre { margin: 8px 0 0; padding: 12px 14px; font-family: var(--code); font-size: 0.86rem; line-height: 1.7; color: var(--beam-hot); background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: var(--radius-control); white-space: pre-wrap; }
+.steps p { margin: 0; color: var(--ink-dim); }
+.gene-record { display: grid; gap: 18px; }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; }
+.facts div { border-left: 1px solid var(--hairline-strong); padding-left: 12px; }
+.facts dt { color: var(--ink-faint); font-size: 0.8rem; }
+.facts dd { margin: 2px 0 0; }
+.gene-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 28px; }
+.gene-lists h3, .enrich-block h3 { margin: 0 0 6px; font-size: 0.92rem; font-variation-settings: "wght" 540; }
+.gene-lists ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 0.9rem; }
+.gene-lists .id { margin-left: 4px; }
+.verdict { margin: 0 0 18px; padding: 10px 14px; border-radius: var(--radius-control); max-width: 80ch; }
+.verdict-no { color: var(--ink); background: rgba(160, 140, 255, 0.1); border: 1px dashed rgba(160, 140, 255, 0.55); }
+.verdict-yes { color: var(--ink); background: rgba(217, 253, 255, 0.08); border: 1px solid rgba(217, 253, 255, 0.45); }
+.enrich-block + .enrich-block { margin-top: 22px; }
+.enrich-meta { margin: 0 0 10px; font-size: 0.84rem; }
+.q-yes { color: var(--beam-hot); }
+.q-no { color: var(--violet); }
+.limits { margin: 20px 0 0; padding-left: 18px; color: var(--ink-dim); font-size: 0.86rem; display: grid; gap: 4px; max-width: 90ch; }
+.claim-cell { display: inline-grid; gap: 4px; justify-items: start; }
+.claim-done { color: var(--beam); font-size: 0.82rem; white-space: nowrap; }
+.claim-error { color: var(--fault); font-size: 0.8rem; max-width: 26ch; }
+@media (max-width: 760px) {
+  .gene-search div { flex-direction: column; }
+}

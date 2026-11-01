@@ -54,6 +54,25 @@ export function selectTarget(id: string) {
   sound.tick();
 }
 
+/**
+ * Select something that has no object of its own, such as one instance of an instanced mesh:
+ * `object` stands in for it (for focus and "Fly to it"). The previous stand-in with the same
+ * `group` is forgotten so search lists stay short.
+ */
+const standIns = new Map<string, string>();
+export function selectStandIn(target: Target, object: THREE.Object3D, group: string) {
+  const previous = standIns.get(group);
+  if (previous && previous !== target.id) {
+    const old = registry.get(previous);
+    old?.object.removeFromParent();
+    registry.delete(previous);
+  }
+  standIns.set(group, target.id);
+  registry.set(target.id, { target, object });
+  bump();
+  selectTarget(target.id);
+}
+
 /** Pointer handlers plus a ref that registers the object for search, keyboard stepping and focus. */
 export function useInteract() {
   const setHover = useHolo((s) => s.setHover);

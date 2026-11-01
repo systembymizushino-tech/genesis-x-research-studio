@@ -16,6 +16,7 @@ import { shared } from "./materials";
 import { ChainScene } from "./scenes/Chain";
 import { CoreScene } from "./scenes/Core";
 import { DogmaScene } from "./scenes/Dogma";
+import { GenomeScene } from "./scenes/Genome";
 import { LadderScene } from "./scenes/Ladder";
 import { LifecycleScene } from "./scenes/Lifecycle";
 import { NoSignalScene } from "./scenes/NoSignal";
@@ -43,6 +44,7 @@ const SHOTS: Record<SceneName, [number, number, number]> = {
   vault: [1.9, 10.6, -0.9],
   chain: [0.3, 10.2, 0.3],
   dogma: [0.35, 10.4, 0.25],
+  genome: [0.15, 10.9, 0.1],
   nosignal: [0.6, 11.4, 0.2],
 };
 
@@ -62,6 +64,8 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <ChainScene events={spec.events} firstInvalid={spec.firstInvalid} pending={spec.pending} callouts={spec.callouts} recent={spec.recent} />;
     case "dogma":
       return <DogmaScene chapter={spec.chapter} callouts={spec.callouts} />;
+    case "genome":
+      return <GenomeScene chromosomes={spec.chromosomes} genes={spec.genes} terms={spec.terms} aging={spec.aging} found={spec.found} enrichmentRun={spec.context.enrichmentRun} callouts={spec.callouts} />;
     case "nosignal":
       return <NoSignalScene callouts={spec.callouts} />;
   }

@@ -14,7 +14,7 @@ export interface Callout {
 
 /** Something a viewer can act on from the information panel. */
 export interface TargetAction {
-  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations";
+  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations" | "claim";
   id: string;
   label: string;
 }
@@ -28,6 +28,7 @@ export interface Target {
   rows?: [string, string][];
   body?: string;
   href?: string;
+  hrefLabel?: string;
   actions?: TargetAction[];
 }
 
@@ -109,6 +110,56 @@ export interface AuditEntry {
   created: string;
 }
 
+/** One chromosome of the reference genome: annotated span and protein-coding genes per bin. */
+export interface GenomeChrom {
+  chrom: string;
+  span: number;
+  genes: number;
+  coding: number;
+  binSize: number;
+  density: number[];
+  agex: number; // AGE-X stable genes on it
+  aging: number; // ageing-annotated genes on it
+}
+
+/** A gene placed on the genome, with what the reference index knows about it. */
+export interface GenomeGene {
+  id: string;
+  symbol: string;
+  chrom: string;
+  start: number;
+  end: number;
+  strand: string;
+  biotype: string;
+  geneId: string;
+  xref: string | null;
+  folds?: number;
+  nFolds?: number;
+  rank?: number;
+  orthologs: string[];
+  aging: string[];
+  pathways: string[];
+  processes: string[];
+}
+
+/** An annotation tested for over-representation among AGE-X's stable genes. */
+export interface GenomeTerm {
+  id: string;
+  collection: "go_bp" | "reactome" | "genage" | "cellage";
+  setId: string;
+  name: string;
+  overlap: number;
+  setSize: number;
+  expected: number;
+  fold: number | null;
+  p: number;
+  q: number;
+  genes: string[]; // AGE-X gene symbols, as they appear in the gene list
+}
+
+/** Ageing-annotated gene as a compact tuple: [chromosome, start (bp), symbol, 1 GenAge | 2 CellAge | 3 both]. */
+export type AgingTick = [string, number, string, number];
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -117,6 +168,16 @@ export type SceneSpec =
   | { scene: "vault"; callouts: Callout[]; datasets: VaultDataset[] }
   | { scene: "chain"; callouts: Callout[]; events: number; firstInvalid: number | null; pending: number; recent?: AuditEntry[] }
   | { scene: "dogma"; callouts: Callout[]; chapter: number }
+  | {
+      scene: "genome";
+      callouts: Callout[];
+      chromosomes: GenomeChrom[];
+      genes: GenomeGene[];
+      terms: GenomeTerm[];
+      aging: AgingTick[];
+      found: GenomeGene | null;
+      context: { runId: string | null; enrichmentRun: string | null; cellType: string | null; universe: number; nFolds: number };
+    }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];
