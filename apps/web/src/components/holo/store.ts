@@ -34,6 +34,7 @@ interface HoloState {
   autoRotate: boolean;
   speed: number;
   targetsVersion: number;
+  readOnly: boolean; // a hosted snapshot: no actions
   setExplore: (on: boolean) => void;
   setSelected: (target: Target | null) => void;
   requestFocus: (position: [number, number, number], radius: number) => void;
@@ -65,6 +66,7 @@ export const useHolo = create<HoloState>((set) => ({
   autoRotate: false,
   speed: 1,
   targetsVersion: 0,
+  readOnly: false,
   setExplore: (explore) => set(explore ? { explore } : { explore, selected: null, focus: null }),
   setSelected: (selected) => set({ selected }),
   requestFocus: (position, radius) => set({ focus: { position, radius, nonce: Math.random() } }),

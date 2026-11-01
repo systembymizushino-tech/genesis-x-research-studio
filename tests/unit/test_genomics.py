@@ -88,6 +88,22 @@ def test_index_parses_sources_and_answers_queries(tmp_path):
     assert aging["Gene8"] == ["GenAge model organisms"] and "GenAge human (via human ortholog)" in aging["Gene1"]
 
 
+def test_index_answers_concurrent_queries_from_many_threads(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    build_index(write_reference(tmp_path), tmp_path / "index.sqlite", log=lambda _m: None)
+    index = ReferenceIndex(tmp_path / "index.sqlite")
+    expected = {f"Gene{i}": index.gene_detail(f"Gene{i}") for i in range(10)}
+
+    def work(n: int) -> bool:
+        symbol = f"Gene{n % 10}"
+        return index.gene_detail(symbol) == expected[symbol] and len(index.chromosomes("mouse")) == 3
+
+    with ThreadPoolExecutor(max_workers=12) as pool:  # the API's thread pool, in miniature
+        assert all(pool.map(work, range(600)))
+    index.close()
+
+
 def test_enrichment_matches_the_hypergeometric_and_bh():
     universe = [f"G{i}" for i in range(100)]
     sets = {"S1": ("hit-rich", {f"G{i}" for i in range(10)}), "S2": ("unrelated", {f"G{i}" for i in range(50, 70)})}

@@ -33,3 +33,7 @@ apps/web/.env.local
 Thumbs.db
 .vscode/
 .idea/
+
+# Dashboard snapshot recording in progress (the finished snapshot/api.json is committed)
+apps/web/snapshot/api.recording.json
+apps/web/.vercel

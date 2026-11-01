@@ -17,7 +17,7 @@ This is version 0.2, a from-scratch rebuild (30 Oct 2026) that implements the **
 | AGE-X: age-stage training and evaluation, all-donor splits, pseudobulk, gene-stability audit, inference | partially implemented | `modules/aging/age_x` |
 | OMNI-GENOME-X: genome reference index (GENCODE, MGI orthologs, GO, Reactome, GenAge, CellAge), gene lookup, ageing genes on the genome, pathway enrichment of AGE-X's stable genes | partially implemented | `modules/genomics/omni_genome_x` |
 | Experiment readiness gate (fail-closed simulation) | partially implemented | `modules/experimental_science` |
-| Research dashboard: cinematic 3D holograms (particle assembly, reflective floor, light rays) of the live registry, runs, evidence, models, datasets and audit chain; a guided gene-to-protein tour (cell, chromosome, DNA, mRNA, ribosome with rRNA and tRNA, protein); a to-scale genome map with AGE-X's genes, ageing genes and enriched annotations; explore mode with zoom, orbit, fly-to, an information panel and actions (rerun, cancel, verify checksum, QC, evaluations, record an enrichment result as a claim) | partially implemented | `apps/web` |
+| Research dashboard: cinematic 3D holograms (particle assembly, reflective floor, light rays) of the live registry, runs, evidence, models, datasets and audit chain; a guided gene-to-protein tour (cell, chromosome, DNA, mRNA, ribosome with rRNA and tRNA, protein); a to-scale genome map with AGE-X's genes, ageing genes and enriched annotations; explore mode with zoom, orbit, fly-to, an information panel and actions (rerun, cancel, verify checksum, QC, evaluations, record an enrichment result as a claim); a read-only snapshot mode for hosting on Vercel | partially implemented | `apps/web` |
 | Dataset acquisition: 48-source manifest across the domains, checksummed resumable downloads, CELLxGENE Census queries, registration | partially implemented | `datasets/manifest.yaml`, `genesis-x data fetch` |
 | 16 other domains (causal, targets, molecules, structures, quantum, digital twins, agents, ...) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
 
@@ -40,7 +40,7 @@ genesis-x worker                                          # second terminal: run
 cd apps/web && npm install && npm run dev                 # dashboard on http://localhost:3000
 ```
 
-Run the tests with `pytest` (82 tests: unit, contract, leakage, scientific, security, end-to-end).
+Run the tests with `pytest` (83 tests: unit, contract, leakage, scientific, security, end-to-end).
 
 ## Layout
 

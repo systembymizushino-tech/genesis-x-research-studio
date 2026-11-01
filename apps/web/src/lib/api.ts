@@ -2,9 +2,87 @@
 // so GENESIS_API_KEY never reaches the browser.
 import "server-only";
 
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; code: string; message: string };
 
 const BASE = process.env.GENESIS_API_URL ?? "http://127.0.0.1:8000";
+
+// ------------------------------------------------------------------ read-only snapshot
+//
+// A hosted copy of the dashboard (Vercel) has no platform API to call, so it serves answers
+// recorded from a real API instead: snapshot/api.json, made with `npm run snapshot`. Snapshot
+// mode is on when GENESIS_SNAPSHOT=1, or on Vercel unless GENESIS_LIVE=1 points it at a live API.
+
+export const SNAPSHOT = process.env.GENESIS_SNAPSHOT === "1" || (process.env.VERCEL === "1" && process.env.GENESIS_LIVE !== "1");
+const SNAPSHOT_FILE = path.join(process.cwd(), "snapshot", "api.json");
+const RECORD_FILE = process.env.GENESIS_SNAPSHOT_RECORD;
+
+interface Recorded {
+  status: number;
+  body: unknown;
+}
+
+interface SnapshotFile {
+  captured_at: string;
+  note: string;
+  responses: Record<string, Recorded>;
+}
+
+let loaded: { file: SnapshotFile; lower: Map<string, string> } | null = null;
+
+function snapshot() {
+  if (!loaded) {
+    const file = JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8")) as SnapshotFile;
+    loaded = { file, lower: new Map(Object.keys(file.responses).map((k) => [k.toLowerCase(), k])) };
+  }
+  return loaded;
+}
+
+/** When the snapshot was taken, or null when the dashboard talks to a live API. */
+export function snapshotInfo(): { capturedAt: string } | null {
+  return SNAPSHOT ? { capturedAt: snapshot().file.captured_at } : null;
+}
+
+/** Recorded GET paths that start with `prefix` (for listing what a snapshot can show). */
+export function snapshotPaths(prefix: string): string[] {
+  return SNAPSHOT ? Object.keys(snapshot().file.responses).filter((k) => k.startsWith(prefix)) : [];
+}
+
+function replay<T>(apiPath: string, method: string): ApiResult<T> {
+  if (method !== "GET") {
+    return { ok: false, status: 405, code: "read_only", message: "This is a read-only snapshot, so actions are switched off. They work when the dashboard runs against your own GENESIS-X API." };
+  }
+  const { file, lower } = snapshot();
+  const hit = file.responses[apiPath] ?? file.responses[lower.get(apiPath.toLowerCase()) ?? ""];
+  if (!hit) return { ok: false, status: 404, code: "not_in_snapshot", message: "This read-only snapshot doesn't include that view." };
+  return answer<T>(hit.status, hit.body, "");
+}
+
+let recorded: Record<string, Recorded> | null = null;
+
+function record(apiPath: string, status: number, body: unknown) {
+  if (!RECORD_FILE) return;
+  if (!recorded) {
+    try {
+      recorded = (JSON.parse(readFileSync(RECORD_FILE, "utf8")) as SnapshotFile).responses;
+    } catch {
+      recorded = {};
+    }
+  }
+  recorded[apiPath] = { status, body };
+  const out: SnapshotFile = { captured_at: new Date().toISOString(), note: "Recorded GENESIS-X API answers for the read-only dashboard.", responses: recorded };
+  writeFileSync(RECORD_FILE, JSON.stringify(out));
+}
+
+function answer<T>(status: number, payload: unknown, statusText: string): ApiResult<T> {
+  if (status < 200 || status >= 300) {
+    const error = (payload as { error?: { code?: string; message?: string } } | null)?.error;
+    return { ok: false, status, code: error?.code ?? "http_error", message: error?.message ?? statusText };
+  }
+  return { ok: true, data: payload as T };
+}
 
 function headers(extra?: Record<string, string>): HeadersInit {
   const key = process.env.GENESIS_API_KEY;
@@ -15,24 +93,19 @@ function headers(extra?: Record<string, string>): HeadersInit {
   };
 }
 
-export async function api<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown; headers?: Record<string, string> }): Promise<ApiResult<T>> {
+export async function api<T>(apiPath: string, init?: { method?: "GET" | "POST"; body?: unknown; headers?: Record<string, string> }): Promise<ApiResult<T>> {
+  const method = init?.method ?? "GET";
+  if (SNAPSHOT) return replay<T>(apiPath, method);
   try {
-    const response = await fetch(`${BASE}/api/v1${path}`, {
-      method: init?.method ?? "GET",
+    const response = await fetch(`${BASE}/api/v1${apiPath}`, {
+      method,
       headers: headers(init?.headers),
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
       cache: "no-store",
     });
     const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        code: payload?.error?.code ?? "http_error",
-        message: payload?.error?.message ?? response.statusText,
-      };
-    }
-    return { ok: true, data: payload as T };
+    if (method === "GET") record(apiPath, response.status, payload);
+    return answer<T>(response.status, payload, response.statusText);
   } catch {
     return { ok: false, status: 0, code: "api_unreachable", message: `The GENESIS-X API is not reachable at ${BASE}. Start it with "genesis-x serve".` };
   }

@@ -90,6 +90,7 @@ function ActionButton({ action }: { action: TargetAction }) {
 }
 
 function InfoPanel({ target, onClose, onList }: { target: Target; onClose: () => void; onList: (href: string) => void }) {
+  const readOnly = useHolo((s) => s.readOnly);
   return (
     <aside className="xp-panel" aria-label={`About ${target.title}`}>
       <div className="xp-panel-head">
@@ -123,7 +124,7 @@ function InfoPanel({ target, onClose, onList }: { target: Target; onClose: () =>
           </button>
         ) : null}
       </div>
-      {target.actions?.map((a) => <ActionButton key={`${a.kind}-${a.id}`} action={a} />)}
+      {readOnly ? null : target.actions?.map((a) => <ActionButton key={`${a.kind}-${a.id}`} action={a} />)}
     </aside>
   );
 }

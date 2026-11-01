@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import threading
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -17,15 +18,35 @@ def chrom_order(species: str) -> list[str]:
 
 
 class ReferenceIndex:
-    """Thin, read-only wrapper; every method returns plain JSON-ready data."""
+    """Thin, read-only wrapper; every method returns plain JSON-ready data.
+
+    The API serves requests from a thread pool, and one SQLite connection must not be used by two
+    threads at once, so each thread gets its own read-only connection.
+    """
 
     def __init__(self, path: Path):
         self.path = Path(path)
-        self.con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
-        self.con.row_factory = sqlite3.Row
+        self._local = threading.local()
+        self._connections: list[sqlite3.Connection] = []
+        self._lock = threading.Lock()
+
+    @property
+    def con(self) -> sqlite3.Connection:
+        con = getattr(self._local, "con", None)
+        if con is None:
+            con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+            self._local.con = con
+            with self._lock:
+                self._connections.append(con)
+        return con
 
     def close(self) -> None:
-        self.con.close()
+        with self._lock:
+            for con in self._connections:
+                con.close()
+            self._connections.clear()
+        self._local = threading.local()
 
     # -------------------------------------------------------------- overview
 

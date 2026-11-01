@@ -13,6 +13,7 @@ import {
   type GeneDetail,
   type GeneRow,
   type GenomicsStatus,
+  snapshotPaths,
   type StableGene,
 } from "@/lib/api";
 import { when } from "@/lib/format";
@@ -141,7 +142,12 @@ export default async function GenomePage({ searchParams }: { searchParams: Promi
     api<{ items: (GeneRow & { sources: string[] })[] }>("/genomics/aging-genes?species=mouse"),
     query ? api<GeneDetail>(`/genomics/genes/${encodeURIComponent(query)}`) : Promise.resolve(null),
   ]);
-  const suggestions = query && lookup && !lookup.ok ? await api<{ items: GeneRow[] }>(`/genomics/genes?q=${encodeURIComponent(query)}&limit=8`) : null;
+  // A hosted read-only snapshot holds gene records only for the genes it was captured with.
+  const outsideSnapshot = Boolean(lookup && !lookup.ok && lookup.code === "not_in_snapshot");
+  const snapshotGenes = outsideSnapshot
+    ? snapshotPaths("/genomics/genes/").map((k) => decodeURIComponent(k.slice("/genomics/genes/".length))).sort((a, b) => a.localeCompare(b))
+    : [];
+  const suggestions = query && lookup && !lookup.ok && !outsideSnapshot ? await api<{ items: GeneRow[] }>(`/genomics/genes?q=${encodeURIComponent(query)}&limit=8`) : null;
   const selection = lookup?.ok
     ? await api<{ available: boolean; selected_folds?: number; n_folds?: number; mean_selection_rank?: number | null }>(`/genomics/agex-genes/${encodeURIComponent(lookup.data.symbol)}`)
     : null;
@@ -232,8 +238,14 @@ export default async function GenomePage({ searchParams }: { searchParams: Promi
         {query ? (
           <Panel
             id="gene"
-            title={detail ? `${detail.symbol}` : `No gene called "${query}"`}
-            caption={detail ? `${detail.biotype.replaceAll("_", " ")} on chromosome ${detail.chrom}, ${mb(detail.start)}` : "Nothing in the mouse reference matches that symbol or ID exactly"}
+            title={detail ? `${detail.symbol}` : outsideSnapshot ? `"${query}" isn't in this snapshot` : `No gene called "${query}"`}
+            caption={
+              detail
+                ? `${detail.biotype.replaceAll("_", " ")} on chromosome ${detail.chrom}, ${mb(detail.start)}`
+                : outsideSnapshot
+                  ? "This read-only copy can look up only the genes it was captured with. The dashboard on your own computer looks up any mouse gene."
+                  : "Nothing in the mouse reference matches that symbol or ID exactly"
+            }
             action={detail && foundId && detail.chrom !== "M" ? <ShowOnGenome id={foundId} /> : null}
           >
             {detail ? (
@@ -260,6 +272,15 @@ export default async function GenomePage({ searchParams }: { searchParams: Promi
                   </section>
                 </div>
               </div>
+            ) : outsideSnapshot ? (
+              <p className="gene-links">
+                {snapshotGenes.map((g, i) => (
+                  <span key={g}>
+                    {i ? ", " : ""}
+                    <Link href={`/genome?gene=${encodeURIComponent(g)}#gene`}>{g}</Link>
+                  </span>
+                ))}
+              </p>
             ) : suggestions?.ok && suggestions.data.items.length ? (
               <p>
                 Did you mean{" "}

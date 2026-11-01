@@ -19,7 +19,7 @@ The authoritative blueprint is the document "GENESIS-X Research Studio — Compl
 | 13 Validation gates and AGE-X checks | `genesis_x_validation`, `modules/aging/age_x` | implemented (see `docs/validation/VALIDATION_GATES.md`) |
 | 14 Security and governance | `genesis_x_governance`, `apps/api/app/core` | RBAC, API keys, approvals, policies, audit; SSO, consent tracking and encryption at rest planned |
 | 15 Deployment | `docs/operations/RUNNING.md`, `infra/` | development stage; research deployment documented |
-| 16 Testing | `tests/` | 82 tests across all ten levels except a separate integration-with-Postgres job |
+| 16 Testing | `tests/` | 83 tests across all ten levels except a separate integration-with-Postgres job |
 | 17 Roadmap | below | phases 01–02 complete, 03 in progress |
 | 18 Module status registry | `modules/catalog.yaml`, `GET /api/v1/system/modules` | implemented |
 | 19 Definition of done | `docs/architecture/DEFINITION_OF_DONE.md` | in force |

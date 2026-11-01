@@ -19,7 +19,8 @@ export function pct(value: number | null | undefined, digits = 0) {
 
 export function when(value: string | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  // A fixed zone, so a hosted copy (whose server runs in UTC) shows the same times as the local dashboard.
+  return new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 }
 
 export function plural(n: number, one: string, many = `${one}s`) {

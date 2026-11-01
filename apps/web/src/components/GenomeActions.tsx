@@ -31,6 +31,8 @@ export function RecordClaim({ reference }: { reference: string }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionResult | null>(null);
   const router = useRouter();
+  const readOnly = useHolo((s) => s.readOnly);
+  if (readOnly) return null;
   if (result?.ok) {
     return (
       <span className="claim-done" role="status">

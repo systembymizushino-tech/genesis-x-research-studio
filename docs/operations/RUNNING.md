@@ -100,6 +100,26 @@ If you prefer the copy already in WSL (`/home/geronet/AGE-X/data/processed/tms_l
 2. **Research deployment:** PostgreSQL (`GENESIS_DATABASE_URL=postgresql+psycopg://...`, add `psycopg[binary]`), a separate worker process, object storage mounted as `GENESIS_ARTIFACTS_ROOT` and `GENESIS_RESULTS_ROOT`, restricted network access, and backups of the database and artifact roots.
 3. **Scaled** and **production-grade** stages only once there is a measured need. Do not add Kubernetes, a graph database or distributed orchestration before then.
 
+## Hosted read-only copy (Vercel)
+
+The dashboard can be published on Vercel as a **read-only snapshot**: the platform API, database and data stay on this computer, and the hosted copy serves answers recorded from them (`apps/web/snapshot/api.json`). On Vercel it switches to the snapshot by itself (it sees `VERCEL=1`); locally, `GENESIS_SNAPSHOT=1` does the same. In a snapshot every hologram, panel and table works, action buttons are hidden, a badge shows the capture date, and gene lookup covers the genes recorded: AGE-X's every-fold genes and a set of well-known ageing genes.
+
+Refresh the snapshot whenever the data changes (the API must be running):
+
+```powershell
+cd apps\web
+npm run build
+npm run snapshot        # opens every page in record mode and writes snapshot\api.json
+```
+
+The recorder replaces local file paths with `[local path]`. Look over the file before publishing: it holds run IDs, dataset names and checksums, model metrics, evidence claims and the audit log's user names. Commit it, then deploy from `apps\web`:
+
+```powershell
+npx vercel --prod       # first time: sign in in the browser and accept the suggested settings
+```
+
+`.vercelignore` keeps `.env*` files and build output out of the upload. Without Deployment Protection the production URL is public; Vercel Authentication can restrict it to your Vercel account on every plan. To point a hosted copy at a live API instead, the API must be reachable from the internet with `GENESIS_AUTH_MODE=api_key`; set `GENESIS_LIVE=1`, `GENESIS_API_URL` and `GENESIS_API_KEY` in the Vercel project and protect the deployment, because its buttons act with that key.
+
 ## Maintenance commands
 
 | Task | Command |

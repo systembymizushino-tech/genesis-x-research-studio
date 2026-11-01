@@ -1,0 +1,7 @@
+# Never upload local settings or keys; Vercel serves the read-only snapshot instead.
+.env*
+!.env.example
+.next
+node_modules
+snapshot/api.recording.json
+tsconfig.tsbuildinfo

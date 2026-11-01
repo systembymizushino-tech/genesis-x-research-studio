@@ -413,3 +413,13 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 @media (max-width: 760px) {
   .gene-search div { flex-direction: column; }
 }
+
+/* ---------------------------------------------------------------- hosted read-only snapshot */
+.snapshot-note {
+  position: fixed; left: var(--gutter); bottom: 16px; z-index: 9; margin: 0;
+  padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; color: var(--amber);
+  background: var(--glass-strong); backdrop-filter: blur(12px); border: 1px solid rgba(255, 199, 110, 0.45);
+  pointer-events: auto; cursor: help;
+}
+@media (max-width: 760px) { .snapshot-note { bottom: 10px; font-size: 0.72rem; } }
+.gene-links { margin: 0; line-height: 1.9; max-width: 110ch; }

@@ -1,0 +1,95 @@
+// Records a read-only snapshot of the GENESIS-X API for a hosted copy of the dashboard (Vercel).
+//
+// Needs the API running (GENESIS_API_URL, default http://127.0.0.1:8000) and a finished
+// `npm run build`. Starts the built dashboard in record mode on a spare port, opens every page
+// and the gene records worth keeping, then writes snapshot/api.json with local file paths removed.
+//
+//   npm run build && npm run snapshot
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const API = process.env.GENESIS_API_URL ?? "http://127.0.0.1:8000";
+const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
+const recording = path.join(root, "snapshot", "api.recording.json");
+const output = path.join(root, "snapshot", "api.json");
+
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/governance"];
+// Well-known ageing genes, looked up in addition to every gene AGE-X selected in all folds.
+const EXTRA_GENES = ["Cdkn2a", "Cdkn1a", "Trp53", "Sirt1", "Sirt6", "Mtor", "Igf1r", "Foxo3", "Lmna", "Tert", "Apoe", "Kl", "Ghr", "Pappa"];
+
+const LOCAL_PATH = /([A-Za-z]:\\[^\s"'<>]+|\/(?:mnt|home|Users|sessions|tmp|root|private)\/[^\s"'<>]+)/g;
+
+function apiHeaders() {
+  return process.env.GENESIS_API_KEY ? { Authorization: `Bearer ${process.env.GENESIS_API_KEY}` } : {};
+}
+
+async function waitFor(url, seconds) {
+  for (let i = 0; i < seconds * 2; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.status < 500) return true;
+    } catch {
+      // not up yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return false;
+}
+
+/** Replace absolute paths on this machine anywhere in the recorded answers. */
+function scrub(value, counter) {
+  if (typeof value === "string") {
+    return value.replace(LOCAL_PATH, () => {
+      counter.paths++;
+      return "[local path]";
+    });
+  }
+  if (Array.isArray(value)) return value.map((v) => scrub(v, counter));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrub(v, counter)]));
+  return value;
+}
+
+async function main() {
+  const probe = await fetch(`${API}/api/v1/system/modules`, { headers: apiHeaders() }).catch(() => null);
+  if (!probe?.ok) {
+    console.error(`The GENESIS-X API isn't answering at ${API}. Start it with "genesis-x serve" first.`);
+    process.exit(1);
+  }
+  if (!existsSync(path.join(root, ".next", "BUILD_ID"))) {
+    console.error('No production build yet. Run "npm run build" first.');
+    process.exit(1);
+  }
+  rmSync(recording, { force: true });
+  const env = { ...process.env, GENESIS_SNAPSHOT_RECORD: recording, GENESIS_SNAPSHOT: "0", GENESIS_API_URL: API };
+  delete env.VERCEL;
+  const next = spawn(process.execPath, [path.join(root, "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(PORT)], { cwd: root, env, stdio: "ignore" });
+  try {
+    if (!(await waitFor(`http://127.0.0.1:${PORT}/`, 60))) throw new Error("The dashboard did not start.");
+    const agex = await fetch(`${API}/api/v1/genomics/agex-genes`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const genes = [...new Set([...(agex.genes ?? []).map((g) => g.symbol), ...EXTRA_GENES])];
+    const pages = [...PAGES, ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`)];
+    for (const page of pages) {
+      const r = await fetch(`http://127.0.0.1:${PORT}${page}`);
+      await r.text();
+      console.log(`${r.status === 200 ? "ok  " : "FAIL"} ${page}`);
+      if (r.status !== 200) throw new Error(`${page} answered ${r.status}`);
+    }
+  } finally {
+    next.kill();
+  }
+  const raw = JSON.parse(readFileSync(recording, "utf8"));
+  const counter = { paths: 0 };
+  const clean = { captured_at: new Date().toISOString(), note: raw.note, responses: scrub(raw.responses, counter) };
+  writeFileSync(output, JSON.stringify(clean));
+  rmSync(recording, { force: true });
+  const kb = Math.round(readFileSync(output).length / 1024);
+  console.log(`\nWrote snapshot/api.json: ${Object.keys(clean.responses).length} API answers, ${kb} KB, ${counter.paths} local paths removed.`);
+}
+
+main().catch((error) => {
+  console.error(error.message ?? error);
+  process.exit(1);
+});
