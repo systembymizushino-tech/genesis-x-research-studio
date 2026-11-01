@@ -115,7 +115,7 @@ npm run snapshot        # opens every page in record mode and writes snapshot\ap
 The recorder replaces local file paths with `[local path]`. Look over the file before publishing: it holds run IDs, dataset names and checksums, model metrics, evidence claims and the audit log's user names. Commit it, then deploy from `apps\web`:
 
 ```powershell
-npx vercel --prod       # first time: sign in in the browser and accept the suggested settings
+scripts\deploy-vercel.cmd   # or double-click it; the first run signs you in and creates the Vercel project
 ```
 
 `.vercelignore` keeps `.env*` files and build output out of the upload. Without Deployment Protection the production URL is public; Vercel Authentication can restrict it to your Vercel account on every plan. To point a hosted copy at a live API instead, the API must be reachable from the internet with `GENESIS_AUTH_MODE=api_key`; set `GENESIS_LIVE=1`, `GENESIS_API_URL` and `GENESIS_API_KEY` in the Vercel project and protect the deployment, because its buttons act with that key.
