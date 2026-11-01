@@ -1,5 +1,31 @@
 # Changelog
 
+## 1 Nov 2026: Domain 18 (R) slice R-1, nested donor-level cross-validation
+
+Added:
+
+- `packages/genesis_x_validation/nested.py`:
+  - `plan_group_cv` and `plan_nested_group_cv`: every outer and inner fold with its donors, donors per class and a feasibility verdict with reason codes;
+  - `group_cv_fixed` (one pre-specified setting);
+  - `group_cv_sweep` (descriptive only, selects nothing);
+  - `nested_group_cv` (balanced accuracy selects, accuracy secondary, grid-order tie-break, majority baseline, descriptive naive comparison).
+  Infeasible designs are refused before anything is fitted; no fold is skipped.
+- `modules/domain_18_model_reliability/nested_cv.py`, `workflows.py`, `schemas.py` (`NestedCVReport`): workflow `reliability.nested_cv` on AGE-X pseudobulk profiles, with a fixed 500-gene check against recorded `aging.pseudobulk_evaluation` runs (read-only, checksums re-verified) and a descriptive sweep over 50, 100, 250, 500 and 1000 genes.
+- `workflows/reproducibility/reliability.nested_cv.yaml`; a protocol line in `benchmarks/biological/age_x_tms_liver_stage.yaml`.
+- Tests: `modules/domain_18_model_reliability/tests/test_nested_cv.py` (15).
+- `HANDOFF_TO_WEB.md`: what the `/models` page could show.
+- `DECISIONS.md` D-010.
+
+Changed:
+
+- Domain 18 manifest, config, README and example; `modules/registry.py` lists the Domain 18 schemas; `workflows/__init__.py` registers the workflow.
+- `docs/SCIENTIFIC_VALIDATION.md` (AGE-X checks); generated docs.
+- `TASK_BACKLOG.md`: R-1 placed above Domain 22 and done; Domain 22 is next again.
+
+No change to `apps/web`, Domain 02 code, datasets or recorded results.
+
+Tests: 188 passed (173 before).
+
 ## 1 Nov 2026: restructure into the master prompt's layout
 
 Moved, not rewritten (see `DECISIONS.md`, D-008):

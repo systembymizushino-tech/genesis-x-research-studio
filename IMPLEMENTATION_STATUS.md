@@ -25,7 +25,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | 15 | Synthetic biology and cellular engineering | ✓ | — | — | — | — (501) | — | — | not started | stub |
 | 16 | Evolution, microbiome and exposome | ✓ | — | — | — | — (501) | — | — | not started | stub |
 | 17 | Resistance and systems-level treatment design | ✓ | — | — | — | — (501) | — | — | not started | stub |
-| 18 | Statistics and model reliability | ✓ | partial | partial | partial | ✓ | ✓ `/models` | ✓ | software tested | ✓ |
+| 18 | Statistics and model reliability | ✓ | ✓ | partial | partial | ✓ | ✓ `/models` | ✓ | software tested | ✓ |
 | 19 | Negative results and scientific integrity | ✓ | ✓ | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 20 | Privacy, security, ethics and governance | ✓ | partial | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 21 | Compute infrastructure and MLOps | ✓ | partial | partial | partial | ✓ | ✓ `/workflows` | ✓ | software tested | ✓ |

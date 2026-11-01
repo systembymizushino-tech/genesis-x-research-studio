@@ -1,2 +1,14 @@
-# Domain 18 (R) configuration.
+# Domain 18 (R) configuration. Override any workflow default per run: --param key=value (CLI) or "parameters" (API).
 benchmarks_dir: benchmarks              # every benchmark YAML under this folder is validated and served at /api/v1/benchmarks
+workflows:
+  reliability.nested_cv:
+    label_column: development_stage     # chronological age-stage labels (not biological age)
+    group_column: donor_id              # the independent unit: no donor is ever on both sides of a split
+    gene_column: feature_name
+    cell_type_column: cell_type
+    cell_type: hepatocyte               # one pseudobulk profile per donor for this cell type
+    seed: 42
+    fixed_max_features: 500             # the pre-specified AGE-X setting, rechecked against recorded runs
+    sweep_max_features: [50, 100, 250, 500, 1000]  # descriptive sweep and nested grid; order is the tie-break order (smallest first)
+    selection_metric: balanced_accuracy # nested model selection; accuracy is reported as the secondary metric
+    reference_run_ids: null             # null: every recorded aging.pseudobulk_evaluation run on the same dataset version and settings

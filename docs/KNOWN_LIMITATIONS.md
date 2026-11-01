@@ -91,6 +91,8 @@ Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after 
 ## 18 Statistics and model reliability (partially implemented)
 
 - Statistical tools are exercised mainly on AGE-X's nine-donor design.
+- Nested leave-one-donor-out needs at least 3 donors per class; on the AGE-X liver data (4, 3 and 2 donors) nested tuning is infeasible and no nested estimate exists.
+- The fixed-setting check shares Domain 02's model-fitting code and data; it checks reproducibility of the computation, not the science.
 
 ## 19 Negative results and scientific integrity (partially implemented)
 

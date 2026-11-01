@@ -16,6 +16,7 @@ def load_all() -> None:
     from modules.domain_09_quantum_research.workflows import register as register_quantum
     from modules.domain_08_experimental_science.workflows import register as register_experiments
     from modules.domain_03_omni_genome_x.workflows import register as register_genomics
+    from modules.domain_18_model_reliability.workflows import register as register_reliability
     from modules.domain_19_scientific_integrity.audit import register as register_integrity
     from workflows.builtin import register as register_builtin
 
@@ -27,5 +28,6 @@ def load_all() -> None:
     register_knowledge()
     register_quantum()
     register_experiments()
+    register_reliability()
     register_integrity()
     _LOADED = True

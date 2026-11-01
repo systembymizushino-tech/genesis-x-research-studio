@@ -1,5 +1,63 @@
 # Test report
 
+## 1 Nov 2026, Domain 18 slice R-1: nested donor-level cross-validation
+
+**Result: 188 passed, 0 failed, 0 skipped** in the cloud copy (`PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -p no:cacheprovider -W ignore`, Python 3.13.18). That is the 173 baseline tests plus 15 new ones. The run on the owner's machine is recorded in the device section below.
+
+**Baseline before any change:** 173 passed on the owner's machine at `dad22f5`, with a clean working tree, run in six batches because each command there is limited to 3 minutes. The same 173 passed in the cloud copy, which was identical to that commit.
+
+### New tests (`modules/domain_18_model_reliability/tests/test_nested_cv.py`, 15)
+
+| Test | What it checks |
+|---|---|
+| AGE-X layout plan | With 4/3/2 groups: 9 outer and 72 inner folds; exactly the 2 outer folds that hold out a 2-group-class donor are infeasible, each through exactly one inner fold; single-level plan feasible |
+| Boundary (4 cases) | 3/3/3 nested feasible; 3/3/2 and 2/2 nested infeasible; a 1-group class makes even single-level infeasible |
+| Refusal | Infeasible nested, fixed and sweep runs raise `ReadinessError` with the plan, and the model is never called |
+| Leakage | Recording model, 3 rows per group: no group on both sides of any call; every inner call misses exactly the outer held-out group; whole groups only; call counts match the design |
+| Determinism and ties | Identical JSON for the same seed; when settings tie, the first in grid order wins every fold |
+| Selection metric | The chosen setting has the best pooled inner balanced accuracy; accuracy and recall per class are reported |
+| Invalid configurations | Empty, non-list, duplicated, mismatched or empty-setting grids; unknown metric or scheme; non-integer seed; wrong prediction count; row/label mismatch; missing labels; a donor with two labels; one class |
+| No signal | 60 noise data sets (6 donors per class): nested balanced accuracy mean 0.304 (SE 0.022), below the 1/3 + 3 SE bound of 0.399. Naive best-of-grid mean 0.419; it exceeded nested in 51 of 60 data sets (reported, not asserted) |
+| Planted signal | Nested balanced accuracy 0.944 on 18 donors; the same setting was chosen in all 18 outer folds |
+| Fixed-setting equivalence | On the synthetic 4/3/2 pseudobulk, `group_cv_fixed` matches `pseudobulk_leave_one_donor_out` prediction for prediction and metric for metric; a tampered record is caught |
+| Feasible report | On a synthetic 3/3/3 design the report runs nested tuning; the sweep is `descriptive_only`, `selection_permitted: false`, with no winner field |
+| Workflow | Through the API on the synthetic dataset: `nested_tuning_infeasible`, the two 24-month folds listed, the fixed check matched the recorded run (checksum verified), the recorded result file unchanged |
+
+### Real data: `reliability.nested_cv` on the registered TMS liver Smart-seq2 dataset
+
+This ran on the cloud copy of the owner's database and data (`dsv_03h58g5kztsz73hrlq2mgx83z`, SHA-256 `9e38dbb1…`, verified by the workflow). The run was `run_03h5n5jjd5s2w37wh2s4m3aoa`. An earlier development run, `run_03h5n4vztog9b81ziooiu6wqn`, gave identical fold plans, predictions and sweep. Its report lacks only the baseline note added afterwards.
+
+| Item | Result |
+|---|---|
+| Effective sample size | 9 donors, 1,162 hepatocytes: 3 months 4 donors (401 cells), 18 months 3 (383), 20 months and over 2 (378) |
+| Nested plan | Infeasible. 2 of 9 outer folds (held out 24_58_M or 24_59_M) leave one 20+ donor, and the inner fold that validates on it has no 20+ donor in training (2 of 72 inner folds). No nested estimate reported; no fold skipped |
+| Fixed 500-gene check | Matches both recorded `aging.pseudobulk_evaluation` runs (`run_03h58g909udgrb2acx6ob2lif`, 30 Oct; `run_03h5mp5bakygns8uxj605lr7t`, 1 Nov): all 9 predictions and all metrics identical, stored checksums verified. Accuracy 0.778, balanced accuracy 0.722; 18_46_F predicted 20+, 24_58_M predicted 3 months. This is an independent evaluation-loop check that shares Domain 02's model-fitting code; it is not an independent scientific replication |
+| Majority baseline | 0 of 9 under leave-one-donor-out, by construction (holding a donor out lowers its own class count); reported with that note |
+| Descriptive sweep (no selection) | 50 genes: balanced 0.667, accuracy 0.667; 100: 0.667, 0.667; 250: 0.778, 0.778; 500: 0.722, 0.778; 1000: 0.722, 0.778. Scored on the same folds, so no setting is selected or promoted |
+
+**Mismatches:** none.
+
+**Safety checks:**
+- All 91 historical result files in the cloud results store had the same SHA-256 before and after both runs.
+- The dataset file is unchanged.
+- The database gained only the new runs' rows.
+
+**One caveat:** the passport's code version is the cloud copy's own git state, not the owner's commit. The owner's copy has no access to the dataset from the device shell, so a rerun there is listed under the resume commands.
+
+### Device run
+
+On the owner's machine (WSL), on branch `chatgpt/domain-18-nested-cv` with the patch applied over `dad22f5`: **188 passed, 0 failed, 0 errors, 0 skipped**, counted from pytest's JUnit reports in five batches (each command there is limited to 3 minutes):
+
+| Batch | Tests | Result |
+|---|---|---|
+| `modules/domain_18_model_reliability` | 18 (3 existing, 15 new) | passed |
+| Modules 01, 02, 03, 04, 08 | 27 | passed |
+| Modules 09, 11, 19 and contract tests except examples | 62 | passed |
+| `tests/contracts/test_examples.py` | 12 | passed |
+| Unit, security, leakage, integration, end to end | 69 | passed |
+
+The 25 changed or added files are byte-identical to the cloud copy (one combined SHA-256 over all of them). `apps/web`, `.env*` files, `var/` (results and database) and registered datasets have no changes. The real-data workflow was not rerun on this machine: the dataset is not reachable from the device shell. The resume commands in `TASK_BACKLOG.md` include that rerun.
+
 ## 1 Nov 2026, after the restructure into the master prompt's layout
 
 **Result: 173 passed, 0 failed, 0 skipped** (`PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -p no:cacheprovider -W ignore`, 39 s in the cloud copy; Python 3.13.18). It was repeated on the owner's machine (WSL) after the patch was applied; see the device section below.
