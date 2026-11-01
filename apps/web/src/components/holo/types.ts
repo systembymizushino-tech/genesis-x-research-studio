@@ -14,7 +14,7 @@ export interface Callout {
 
 /** Something a viewer can act on from the information panel. */
 export interface TargetAction {
-  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations" | "claim" | "verdict";
+  kind: "rerun" | "cancel" | "verify" | "qc" | "evaluations" | "claim" | "verdict" | "plan" | "conclude";
   id: string;
   label: string;
 }
@@ -233,6 +233,24 @@ export interface QuantumCurve {
   points: { r: number; hartree_fock: number; ccsd_t: number; fci: number; vqe: number }[];
 }
 
+/** Domain H: one candidate experiment in the decision tree. */
+export interface ExperimentNode {
+  id: string;
+  rank: number;
+  label: string;
+  replication: boolean;
+  bits: number;
+  value: number; // bits per 100 cost units
+  cost: number;
+  prior: number;
+  pPositive: number;
+  postPositive: number;
+  postNegative: number;
+  rows: [string, string][];
+  /** Experiment planned from this candidate, if any, and what it found. */
+  experiment: { id: string; status: string; outcome: "positive" | "negative" | null } | null;
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -254,6 +272,7 @@ export type SceneSpec =
   | { scene: "causal"; callouts: Callout[]; tests: FalsificationTest[]; resultId: string | null; finding: string }
   | { scene: "graph"; callouts: Callout[]; nodes: GraphNode[]; edges: GraphEdge[]; lineage: { nodes: LineageNode[]; edges: LineageEdge[] }; bridge: { from: string; to: string[] } | null }
   | { scene: "quantum"; callouts: Callout[]; view: QuantumView; curve: QuantumCurve | null; benchmarks: { molecule: string; title: string; qubits: number; accurate: boolean }[] }
+  | { scene: "experiments"; callouts: Callout[]; candidates: ExperimentNode[]; resultId: string | null; summary: string }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

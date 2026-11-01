@@ -6,7 +6,7 @@
 #                    | planned | experimental | validated_for_scope | retired
 # Update a status only with evidence: tests, an evaluation record or a review.
 schema_version: "1.0"
-updated: "2026-10-30"
+updated: "2026-11-01"
 
 services:
   - id: svc.evidence_engine
@@ -65,10 +65,10 @@ services:
     gaps: [PrimeKG and STRING import, graph database (only if query patterns justify it)]
   - id: svc.closed_loop_learning
     name: Closed-loop learning system
-    status: planned
-    location: null
-    implemented: []
-    gaps: [observation ingestion into model updates, active-learning recommendations]
+    status: partially_implemented
+    location: modules/experimental_science/closed_loop.py
+    implemented: [experiments planned from ranked candidates with a pre-registered test, observation ingestion with quality flags, conclusion by the pre-registered test, Bayesian belief update, outcome linked to the claim as experimental evidence, re-ranking from updated beliefs (active-learning selection by expected information per cost)]
+    gaps: [observations feeding model retraining, sequential and adaptive designs, plate and batch effects in the analysis]
 
 domains:
   - {id: A, name: "Biological data and multi-omics intelligence", status: partially_implemented, location: packages/genesis_x_data, api_namespace: datasets, additional_module: Biological Data Compiler, layer: L6}

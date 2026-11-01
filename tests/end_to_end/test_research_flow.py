@@ -107,7 +107,14 @@ def test_experiment_simulation_fails_closed(client):
 
 def test_registry_and_templates_are_served(client):
     modules = _ok(client.get("/api/v1/system/modules", headers=auth("dave")))
-    assert modules["counts"]["planned"] >= 15 and any(b["status"] == "retired" for b in modules["baseline"])
+    from collections import Counter
+
+    from modules.registry import load_catalog
+
+    catalog = load_catalog()
+    expected = Counter(e.status.value for e in [*catalog.services, *catalog.domains])
+    assert modules["counts"]["planned"] == expected["planned"] and any(b["status"] == "retired" for b in modules["baseline"])
+    assert sum(modules["counts"].values()) >= 36  # every service and domain is listed, whatever its status
     templates = _ok(client.get("/api/v1/workflows/templates", headers=auth("alice")))["items"]
     assert len(templates) == 6 and templates[3]["loop"] is True
     assert _ok(client.get("/api/v1/benchmarks", headers=auth("alice")))["count"] >= 1

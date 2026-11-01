@@ -488,3 +488,106 @@ export interface QuantumReport {
   summary?: { benchmarks: number; vqe_chemically_accurate: number; advantage_found: number; verdict: string };
   limitations?: string[];
 }
+
+// ------------------------------------------------------------------ Domain H: Experiment Value Calculator
+
+export interface ValueCandidate {
+  id: string;
+  kind: "qpcr_age_comparison" | "independent_cohort_scrnaseq";
+  gene: string | null;
+  title: string;
+  claim: string;
+  design: string;
+  effect_size_d: number | null;
+  planning_effect_d: number | null;
+  effect_lower_bound_d: number | null;
+  direction: string | null;
+  effect_source: string;
+  animals_per_group: number;
+  reaches_80_percent_power: boolean;
+  prior: number;
+  prior_reason: string;
+  probability_positive: number;
+  posterior_if_positive: number;
+  posterior_if_negative: number;
+  expected_bits: number;
+  power: number;
+  alpha: number;
+  cost: number;
+  weeks: number;
+  bits_per_100_cost: number;
+  rank: number;
+  tested_in?: string;
+}
+
+export interface ExperimentRecord {
+  id: string;
+  title: string;
+  status: string;
+  kind: string;
+  created_at: string;
+  approval_id: string | null;
+  design: {
+    candidate_id?: string;
+    claim?: string;
+    design?: string;
+    test?: string;
+    prior?: number;
+    planned_power?: number;
+    alpha?: number;
+    animals_per_group?: number;
+    conclusion?: ExperimentConclusion;
+    [key: string]: unknown;
+  };
+  controls: Record<string, unknown>;
+  observations?: ObservationRecord[];
+}
+
+export interface ObservationRecord {
+  id: string;
+  measurement: string;
+  value: number | null;
+  unit: string | null;
+  quality_status: string;
+  conditions: Record<string, string | number>;
+  replicate: number | null;
+  recorded_by: string | null;
+  notes: string | null;
+  recorded_at: string;
+}
+
+export interface ExperimentConclusion {
+  analysis: {
+    groups: Record<string, { n: number; mean: number }>;
+    comparison?: string;
+    statistic: number;
+    p_value: number;
+    effect_size_d: number;
+    alpha: number;
+    direction_observed?: string;
+    direction_expected?: string | null;
+    direction_matches?: boolean | null;
+    outcome: "positive" | "negative";
+  };
+  prior: number;
+  posterior: number;
+  relation: "supports" | "contradicts";
+  claim_id: string;
+  next_step: string;
+}
+
+export interface ExperimentValueReport {
+  available: boolean;
+  message?: string;
+  result_id?: string;
+  run_id?: string;
+  created_at?: string;
+  cell_type?: string;
+  young?: string;
+  old?: string;
+  dataset_ref?: { uri: string };
+  costs?: { unit: string; items: Record<string, number>; designs: Record<string, Record<string, number>>; planning?: Record<string, number> };
+  candidates?: ValueCandidate[];
+  planned: ExperimentRecord[];
+  limitations: string[];
+}

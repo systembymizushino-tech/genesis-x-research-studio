@@ -15,6 +15,7 @@ const SCENE_NAMES: Record<string, string> = {
   dogma: "From gene to protein",
   genome: "Genome map",
   causal: "Falsification chamber",
+  experiments: "Experiment decision tree",
   graph: "Knowledge graph and lineage",
   quantum: "Quantum bench",
   nosignal: "No signal",

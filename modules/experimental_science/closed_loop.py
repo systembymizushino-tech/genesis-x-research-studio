@@ -27,6 +27,7 @@ def experiment_from_candidate(session: Session, principal: Principal, candidate:
     require(principal, "experiment.create")
     design = {
         "candidate_id": candidate["id"], "kind": candidate["kind"], "claim": candidate["claim"], "gene": candidate.get("gene"), "design": candidate["design"],
+        "direction": candidate.get("direction"),
         "alpha": candidate["alpha"], "planned_power": candidate["power"], "prior": candidate["prior"], "prior_reason": candidate["prior_reason"],
         "animals_per_group": candidate["animals_per_group"], "expected_bits": candidate["expected_bits"], "ranking_result_id": ranking_result_id,
         "test": "two-sided Welch t-test between conditions.group values" if candidate["kind"] == "qpcr_age_comparison" else "exact binomial test of accuracy against the majority baseline",
@@ -75,15 +76,24 @@ def analyse(experiment: Experiment, observations: list[Observation]) -> dict[str
     names = sorted(g for g in groups if g)
     if len(names) != 2:
         raise ValidationFailedError("Observations need exactly two groups in conditions.group (for example young and old).", details={"groups": names})
-    a = np.asarray([np.mean(v) for v in groups[names[0]].values()])
-    b = np.asarray([np.mean(v) for v in groups[names[1]].values()])
+    # Compare in the registered order (reference first, e.g. young then old), so a positive effect means higher in the second group.
+    registered = [str(g) for g in (experiment.controls or {}).get("groups", [])]
+    if sorted(registered) == names:
+        names = registered
+    ref, other = names
+    a = np.asarray([np.mean(v) for v in groups[ref].values()])
+    b = np.asarray([np.mean(v) for v in groups[other].values()])
     if len(a) < 2 or len(b) < 2:
         raise ValidationFailedError("Each group needs at least two animals.")
     t = stats.ttest_ind(b, a, equal_var=False)
     pooled = math.sqrt(((len(a) - 1) * a.var(ddof=1) + (len(b) - 1) * b.var(ddof=1)) / (len(a) + len(b) - 2)) or float("nan")
     alpha = float(experiment.design.get("alpha", 0.05))
-    return {"groups": {names[0]: {"n": len(a), "mean": float(a.mean())}, names[1]: {"n": len(b), "mean": float(b.mean())}},
-            "statistic": float(t.statistic), "p_value": float(t.pvalue), "effect_size_d": float((b.mean() - a.mean()) / pooled), "alpha": alpha,
+    d = float((b.mean() - a.mean()) / pooled)
+    observed = f"higher in {other}" if d > 0 else f"lower in {other}"
+    expected = experiment.design.get("direction")
+    return {"groups": {ref: {"n": len(a), "mean": float(a.mean())}, other: {"n": len(b), "mean": float(b.mean())}}, "comparison": f"{other} against {ref}",
+            "statistic": float(t.statistic), "p_value": float(t.pvalue), "effect_size_d": d, "alpha": alpha,
+            "direction_observed": observed, "direction_expected": expected, "direction_matches": None if not expected else expected == observed,
             "outcome": "positive" if t.pvalue < alpha else "negative"}
 
 

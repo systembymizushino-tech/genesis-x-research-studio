@@ -17,7 +17,13 @@ def test_api_queues_and_worker_executes(app_settings):
         assert run_worker(settings, once=True) == 0
         done = client.get(f"/api/v1/workflows/runs/{queued.json()['id']}", headers=auth("alice")).json()
         assert done["state"] == "succeeded"
-        assert done["outputs"]["final"]["module_status_counts"]["planned"] >= 15
+        from collections import Counter
+
+        from modules.registry import load_catalog
+
+        catalog = load_catalog()
+        expected = Counter(e.status.value for e in [*catalog.services, *catalog.domains])
+        assert done["outputs"]["final"]["module_status_counts"]["planned"] == expected["planned"]  # the worker reads the live registry
         ready = client.get("/api/v1/system/readiness", headers=auth("alice")).json()
         assert ready["ready"] is True and ready["checks"]["science_extra"] == "installed"
 

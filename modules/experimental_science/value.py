@@ -78,6 +78,29 @@ def evaluate(*, prior: float, power: float, alpha: float, cost: float, weeks: fl
     return info | {"power": power, "alpha": alpha, "cost": cost, "weeks": weeks, "bits_per_100_cost": 100 * info["expected_bits"] / cost if cost > 0 else 0.0}
 
 
+def effect_lower_bound(d: float, n1: int, n2: int, confidence: float = 0.90) -> float:
+    """Lower end of the two-sided ``confidence`` interval for |d|, by inverting the non-central t distribution.
+
+    Zero when the observed difference is not distinguishable from none at that confidence.
+    """
+    from scipy import optimize, stats
+
+    if n1 < 2 or n2 < 2 or not math.isfinite(d):
+        return 0.0
+    scale = math.sqrt(n1 * n2 / (n1 + n2))
+    t_obs, df, tail = abs(d) * scale, n1 + n2 - 2, (1 - confidence) / 2
+    if stats.nct.sf(t_obs, df, 0.0) >= tail:
+        return 0.0
+    nc = optimize.brentq(lambda x: stats.nct.sf(t_obs, df, x) - tail, 0.0, t_obs)
+    return float(nc / scale)
+
+
+def planning_effect(d: float, n1: int, n2: int, planning: dict[str, Any]) -> float:
+    """The effect a plan should assume: the confidence lower bound of |d|, capped (see costs.yaml, planning)."""
+    lower = effect_lower_bound(d, n1, n2, float(planning.get("confidence", 0.90)))
+    return min(lower, float(planning.get("max_effect_size_d", 2.0)))
+
+
 def standardised_effect(young: np.ndarray, old: np.ndarray) -> float:
     """Cohen's d between two groups of donor-level values (pooled SD)."""
     young, old = np.asarray(young, float), np.asarray(old, float)

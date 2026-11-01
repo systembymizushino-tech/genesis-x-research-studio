@@ -84,3 +84,7 @@ Next, in order:
 5. Service gaps, a run-every-workflow script for WSL, the full test suite, a fresh snapshot (`npm run build`, `npm run snapshot`), then `cmd.exe /c 'scripts\deploy-vercel.cmd'` from `apps/web`.
 
 Before the next deploy, on this machine: `pip install -r requirements/lock.txt` (adds pyscf), `alembic upgrade head` (migration 0002), restart the API so it has `GENESIS_RESULTS_ROOT`, and run the new workflows so the snapshot has their results.
+
+### 1 Nov 2026 (15:30 IST): Domain H finished for this slice
+
+H now has its API, the `/experiments` decision-tree hologram, closed-loop learning (plan, measure, conclude, re-rank), cautious planning effects and tests. The closed-loop service is `partially_implemented`. From here on, progress is tracked against the master prompt's 25-domain numbering in `IMPLEMENTATION_STATUS.md`, with the queue in `TASK_BACKLOG.md`. The next task is Domain V (22).

@@ -17,6 +17,7 @@ import { CausalScene } from "./scenes/Causal";
 import { ChainScene } from "./scenes/Chain";
 import { CoreScene } from "./scenes/Core";
 import { DogmaScene } from "./scenes/Dogma";
+import { ExperimentsScene } from "./scenes/Experiments";
 import { GenomeScene } from "./scenes/Genome";
 import { GraphScene } from "./scenes/Graph";
 import { LadderScene } from "./scenes/Ladder";
@@ -51,6 +52,7 @@ const SHOTS: Record<SceneName, [number, number, number]> = {
   causal: [0.3, 11.0, -0.35],
   graph: [0.4, 11.2, 0.2],
   quantum: [0.4, 11.0, 0.1],
+  experiments: [2.3, 10.9, -0.25],
   nosignal: [0.6, 11.4, 0.2],
 };
 
@@ -78,6 +80,8 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <GraphScene nodes={spec.nodes} edges={spec.edges} lineage={spec.lineage} bridge={spec.bridge} callouts={spec.callouts} />;
     case "quantum":
       return <QuantumScene view={spec.view} curve={spec.curve} benchmarks={spec.benchmarks} callouts={spec.callouts} />;
+    case "experiments":
+      return <ExperimentsScene candidates={spec.candidates} resultId={spec.resultId} summary={spec.summary} callouts={spec.callouts} />;
     case "nosignal":
       return <NoSignalScene callouts={spec.callouts} />;
   }

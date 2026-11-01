@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import type { TargetAction } from "@/components/holo/types";
-import { type AgexGenes, api, type Claim, type RunDetail } from "@/lib/api";
+import { type AgexGenes, api, type Claim, type ExperimentConclusion, type ExperimentRecord, type RunDetail } from "@/lib/api";
 
 export interface ActionResult {
   ok: boolean;
@@ -179,5 +179,62 @@ export async function runHoloAction(action: Pick<TargetAction, "kind" | "id">): 
         rows: [["Claim", r.data.claim.statement], ["Relation", r.data.relation], ["Maturity", r.data.claim.maturity]],
       };
     }
+    case "plan": {
+      const [resultId, candidateId] = action.id.split("|");
+      const r = await api<ExperimentRecord>(`/experiments/value/candidates/${encodeURIComponent(candidateId)}/plan`, { method: "POST", body: { result_id: resultId } });
+      if (!r.ok) return { ok: false, message: r.message };
+      revalidatePath("/experiments");
+      return {
+        ok: true,
+        message: `Planned experiment ${r.data.id}. Record its measurements on the Experiments page, then conclude it.`,
+        rows: [["Design", String(r.data.design.design ?? "")], ["Test", String(r.data.design.test ?? "")]],
+      };
+    }
+    case "conclude": {
+      const r = await api<ExperimentConclusion & { claim: Claim }>(`/experiments/${id}/conclude`, { method: "POST", body: {} });
+      if (!r.ok) return { ok: false, message: r.message };
+      revalidatePath("/experiments");
+      revalidatePath("/evidence");
+      const a = r.data.analysis;
+      return {
+        ok: true,
+        message: `${a.outcome === "positive" ? "Positive" : "Negative"} result (p = ${num(a.p_value)}). Belief in the claim moved from ${pct(r.data.prior)} to ${pct(r.data.posterior)}, and the outcome is linked to claim ${r.data.claim_id} as ${r.data.relation} evidence.`,
+        rows: [["Claim", r.data.claim.statement], ["Maturity", `${r.data.claim.maturity}; a reviewer decides whether it moves`], ["Next", r.data.next_step]],
+      };
+    }
   }
+}
+
+/**
+ * Records measurements pasted as CSV with a header row. Required columns: group, animal, value;
+ * optional: replicate, measurement, unit, notes. Each row becomes one observation.
+ */
+export async function recordObservations(experimentId: string, csv: string): Promise<ActionResult> {
+  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return { ok: false, message: "Paste a header row and at least one measurement." };
+  const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  const col = (name: string) => header.indexOf(name);
+  for (const need of ["group", "animal", "value"]) {
+    if (col(need) < 0) return { ok: false, message: `The header needs a "${need}" column. Found: ${header.join(", ")}.` };
+  }
+  const items = [];
+  for (const [n, line] of lines.slice(1).entries()) {
+    const cells = line.split(",").map((c) => c.trim());
+    const raw = cells[col("value")];
+    const value = raw === "" || raw === undefined ? null : Number(raw);
+    if (value !== null && Number.isNaN(value)) return { ok: false, message: `Row ${n + 2}: "${raw}" is not a number.` };
+    const rep = col("replicate") >= 0 && cells[col("replicate")] !== "" ? Number(cells[col("replicate")]) : null;
+    items.push({
+      measurement: (col("measurement") >= 0 && cells[col("measurement")]) || "relative expression",
+      value,
+      unit: col("unit") >= 0 ? cells[col("unit")] || null : null,
+      conditions: { group: cells[col("group")], animal: cells[col("animal")] },
+      replicate: rep !== null && Number.isFinite(rep) ? rep : null,
+      notes: col("notes") >= 0 ? cells[col("notes")] || null : null,
+    });
+  }
+  const r = await api<{ recorded: number; failed_quality: number }>(`/experiments/${encodeURIComponent(experimentId)}/observations`, { method: "POST", body: { items } });
+  if (!r.ok) return { ok: false, message: r.message };
+  revalidatePath("/experiments");
+  return { ok: true, message: `Recorded ${r.data.recorded} measurement${r.data.recorded === 1 ? "" : "s"}${r.data.failed_quality ? `; ${r.data.failed_quality === 1 ? "1 row without a usable value was" : `${r.data.failed_quality} rows without a usable value were`} kept but left out of the analysis` : ""}.` };
 }

@@ -16,12 +16,15 @@ This is version 0.2, a from-scratch rebuild (30 Oct 2026) that implements the **
 | Governance: API keys and roles, approvals, execution policies, tamper-evident audit chain | partially implemented | `packages/genesis_x_governance` |
 | AGE-X: age-stage training and evaluation, all-donor splits, pseudobulk, gene-stability audit, inference | partially implemented | `modules/aging/age_x` |
 | OMNI-GENOME-X: genome reference index (GENCODE, MGI orthologs, GO, Reactome, GenAge, CellAge), gene lookup, ageing genes on the genome, pathway enrichment of AGE-X's stable genes | partially implemented | `modules/genomics/omni_genome_x` |
-| Experiment readiness gate (fail-closed simulation) | partially implemented | `modules/experimental_science` |
+| Causal biology (D): Scientific Falsification Engine, six pre-registered tests (exact label permutation, matched random gene sets, sex confounding, composition baseline, replication), verdicts recorded as evidence | partially implemented | `modules/causal_biology` |
+| Knowledge graph (K): Hetionet reference graph with Cell Ontology, UBERON and GO; path queries; AGE-X genes mapped in; Discovery Lineage Graph | partially implemented | `packages/genesis_x_evidence` |
+| Quantum (I): Quantum Advantage Verification Suite, VQE on an exact statevector simulator against Hartree-Fock, MP2, CCSD, CCSD(T) and full CI (PySCF), advantage verdicts | partially implemented | `modules/quantum_research` |
+| Experiments (H): Experiment Value Calculator (power, cautious effect sizes, Bayesian information gain per cost), closed-loop learning (plan, record observations, conclude by the pre-registered test, update belief, link evidence, re-rank), fail-closed readiness gate | partially implemented | `modules/experimental_science` |
 | Research dashboard: cinematic 3D holograms (particle assembly, reflective floor, light rays) of the live registry, runs, evidence, models, datasets and audit chain; a guided gene-to-protein tour (cell, chromosome, DNA, mRNA, ribosome with rRNA and tRNA, protein); a to-scale genome map with AGE-X's genes, ageing genes and enriched annotations; explore mode with zoom, orbit, fly-to, an information panel and actions (rerun, cancel, verify checksum, QC, evaluations, record an enrichment result as a claim); a read-only snapshot mode for hosting on Vercel | partially implemented | `apps/web` |
 | Dataset acquisition: 48-source manifest across the domains, checksummed resumable downloads, CELLxGENE Census queries, registration | partially implemented | `datasets/manifest.yaml`, `genesis-x data fetch` |
-| 16 other domains (causal, targets, molecules, structures, quantum, digital twins, agents, ...) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
+| 14 other domains (targets, molecules, structures, pharmacology, digital twins, agents, literature, biomarkers, synthetic biology, evolution, resistance, lab automation, manufacturing, frontier) | **planned**: their API namespaces answer `501 module_not_implemented` | `modules/*` |
 
-The live status of every service and domain is in `modules/catalog.yaml` and at `GET /api/v1/system/modules`.
+The live status of every service and domain is in `modules/catalog.yaml` and at `GET /api/v1/system/modules`. Progress against the master prompt's 25 domains, the backlog and test results are in `IMPLEMENTATION_STATUS.md`, `TASK_BACKLOG.md` and `TEST_REPORT.md`.
 
 **No trained model is included.** The pre-rebuild AGE-X v1/v2 artifacts and results were deleted on 30 Oct 2026 at the owner's request. Their metrics are kept as text in `docs/validation/AGE_X_HISTORY.md`. Regenerate them by registering the TMS liver H5AD and running the aging workflows (see `docs/operations/RUNNING.md`).
 

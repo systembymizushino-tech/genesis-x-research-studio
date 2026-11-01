@@ -448,6 +448,23 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 /* ---------------------------------------------------------------- falsification */
 .prereg { margin: 0; color: var(--ink-dim); font-size: 0.86rem; }
 .verdict-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+/* Experiment value (Domain H) */
+.value-form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.value-form label { display: grid; gap: 4px; color: var(--ink-dim); font-size: 0.84rem; }
+.value-form input { width: 9ch; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
+.value-form input:focus-visible, .obs-form textarea:focus-visible { outline: 2px solid var(--beam); outline-offset: 1px; }
+.value-result { margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 20px; }
+.value-result div { display: grid; gap: 2px; }
+.value-result dt { color: var(--ink-dim); font-size: 0.8rem; }
+.value-result dd { margin: 0; color: var(--ink); }
+.obs-form { display: grid; gap: 8px; margin: 18px 0; }
+.obs-form label { color: var(--ink-dim); font-size: 0.86rem; max-width: 80ch; }
+.obs-form textarea { font-family: var(--code); font-size: 0.84rem; padding: 10px 12px; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: var(--radius-control); resize: vertical; }
+.obs-form div { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.conclusion { margin: 18px 0; display: grid; gap: 6px; max-width: 90ch; }
+.conclusion p { margin: 0; }
+.method-list { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; max-width: 90ch; color: var(--ink-dim); }
+.method-list strong { color: var(--ink); font-weight: normal; font-variation-settings: "wght" 540; }
 .verdict-list strong { font-variation-settings: "wght" 540; font-weight: normal; color: var(--ink); }
 
 /* ---------------------------------------------------------------- knowledge graph */

@@ -12,7 +12,7 @@ from genesis_x_workflows.results import record_result, write_csv, write_json
 
 RESULT_TYPE = "experiment_value_ranking"
 LIMITATIONS = [
-    "Effect sizes come from a few donors and are themselves uncertain; the power of a real experiment may be lower.",
+    "Effect sizes come from a few pseudobulked donors and are biased upward (the genes were chosen because they differed); plans assume the lower confidence bound, capped, so real power may still differ.",
     "Priors are set from the falsification verdicts by a stated rule, not elicited from experts.",
     "Costs are planning weights relative to one qPCR sample, not prices.",
     "Expected information is about the stated claim only; an experiment can be valuable for reasons this ranking does not capture.",
@@ -78,7 +78,7 @@ def step_rank(ctx: StepContext) -> dict[str, Any]:
     if accuracy is not None:
         candidates.append(replication_candidate(accuracy, majority, costs, prior=priors["replication"][0], prior_reason=priors["replication"][1]))
     candidates = _apply_learning(ctx, candidates)
-    ranked = sorted(candidates, key=lambda c: -c["bits_per_100_cost"])
+    ranked = sorted(candidates, key=lambda c: (-round(c["bits_per_100_cost"], 9), -(c["effect_lower_bound_d"] or 0)))  # ties: the stronger evidence first
     for i, c in enumerate(ranked, start=1):
         c["rank"] = i
     report = {"status": "completed_experiment_value_ranking", "dataset_ref": ref, "cell_type": ctx.param("cell_type"), "young": young, "old": old,

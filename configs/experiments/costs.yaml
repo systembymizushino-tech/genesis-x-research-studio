@@ -17,3 +17,11 @@ designs:
     donors_per_group: 4
     groups: 3
     weeks: 10
+planning:
+  # Effects measured on a few pseudobulked donors overstate what a new experiment will see: averaging
+  # hundreds of cells per donor hides animal-to-animal variation, and the genes were chosen because they
+  # differed in these donors (winner's curse). Plans therefore use the lower end of the confidence
+  # interval for the effect, capped, and never fewer animals than the floor below.
+  confidence: 0.90             # two-sided interval whose lower end is the planning effect
+  max_effect_size_d: 2.0       # cap on the planning effect (Cohen's d)
+  min_animals_per_group: 3
