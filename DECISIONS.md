@@ -44,3 +44,14 @@ On 1 Nov 2026 the owner asked for the completed domains to be rebuilt the way th
 ## D-009: Generate the documentation that describes code
 
 The domain catalog, known limitations, API route table, permission matrix, validation table and workflow list are generated from the code by `scripts/generate_docs.py`, and a test fails when they are stale. Narrative documents are written by hand.
+
+## D-010: Report nested tuning as infeasible rather than relax the design (Domain 18, R-1)
+
+The TMS liver hepatocyte data has 4, 3 and 2 donors per stage. With leave-one-donor-out at both levels, every inner training set keeps every class only if every class has at least 3 donors. Here, 2 of the 9 outer folds (holding out a 20+ month donor) leave a single 20+ donor, and the inner fold that validates on it trains without that class. The alternatives were rejected:
+
+- Skipping that inner fold would tune on a two-class problem and never validate on the 20+ class.
+- Holding out one donor per class in the inner loop fails in the same folds.
+- Cell-level inner splits put a donor on both sides.
+- Dropping the 2 outer folds means no 20+ donor is scored, so three-class balanced accuracy is undefined.
+
+So the engine plans every fold first, refuses an infeasible design with the full plan, and never skips folds. On AGE-X the pre-specified 500-gene setting stays the primary analysis. The gene-count sweep is reported as `descriptive_only` with `selection_permitted: false`. The fixed-setting rerun is described as an independent evaluation-loop check that shares Domain 02's model-fitting code, not as an independent replication. Regularisation strength is not tuned. Merging stages into two classes would make nesting feasible but asks a different question; it is not done unless the owner asks.

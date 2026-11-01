@@ -13,15 +13,20 @@ source:
 - modules/domain_18_model_reliability
 - packages/genesis_x_validation
 - packages/genesis_x_evidence/maturity.py
-workflows: []
-schemas: []
+workflows:
+- reliability.nested_cv
+schemas:
+- 'schemas.py: NestedCVReport'
 config: config.yaml
 tests:
 - modules/domain_18_model_reliability/tests
 - tests/unit/test_validation_services.py
 - tests/leakage/test_no_leakage.py
 example: examples/example_workflow.py
-datasets: []
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: 'hepatocyte pseudobulk: 9 donors, 4 / 3 / 2 per stage'
 dependencies: []
 implemented:
 - group-aware and donor-aware splits with leakage guards
@@ -31,14 +36,20 @@ implemented:
 - effective sample size
 - Scientific Evidence Maturity Score (E0-E5)
 - benchmark registry with declared protocols, baselines and metrics
+- fold-plan feasibility for single-level and nested leave-one-group-out, refusing infeasible designs with every fold listed
+- nested leave-one-group-out tuning (balanced accuracy for selection, accuracy secondary, grid-order tie-break)
+- descriptive grid sweep that never selects a setting
+- fixed-setting evaluation-loop check of recorded AGE-X pseudobulk runs
 gaps:
 - hierarchical and mixed-effects models
-- nested cross-validation
+- nested cross-validation for designs other than leave-one-group-out at both levels
 - conformal and prediction intervals
 - out-of-distribution detection
 - drift monitoring
 known_limitations:
 - Statistical tools are exercised mainly on AGE-X's nine-donor design.
+- Nested leave-one-donor-out needs at least 3 donors per class; on the AGE-X liver data (4, 3 and 2 donors) nested tuning is infeasible and no nested estimate exists.
+- The fixed-setting check shares Domain 02's model-fitting code and data; it checks reproducibility of the computation, not the science.
 acceptance:
 - criterion: Splits never put a donor on both sides
   result: passed
@@ -46,3 +57,18 @@ acceptance:
 - criterion: Every benchmark declares baselines and names registered workflows
   result: passed
   evidence: modules/domain_18_model_reliability/tests/test_benchmarks.py
+- criterion: No donor is on both sides of any outer or inner split; inner folds never see the outer held-out donor
+  result: passed
+  evidence: modules/domain_18_model_reliability/tests/test_nested_cv.py
+- criterion: Infeasible nested designs are refused before fitting, with every fold and reason listed; no fold is skipped
+  result: passed
+  evidence: modules/domain_18_model_reliability/tests/test_nested_cv.py
+- criterion: On pure-noise data the nested balanced accuracy is not above chance by more than 3 standard errors
+  result: passed
+  evidence: modules/domain_18_model_reliability/tests/test_nested_cv.py
+- criterion: The fixed-setting loop reproduces Domain 02's pseudobulk evaluation prediction for prediction
+  result: passed
+  evidence: modules/domain_18_model_reliability/tests/test_nested_cv.py
+- criterion: On the registered TMS liver data, the fixed 500-gene check matches every recorded pseudobulk run, and nested tuning is reported infeasible
+  result: passed
+  evidence: TEST_REPORT.md

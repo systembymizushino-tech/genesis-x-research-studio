@@ -1,0 +1,52 @@
+id: reliability.nested_cv
+version: '1.0'
+title: Donor-level nested cross-validation with feasibility planning (AGE-X pseudobulk)
+module: modules/domain_18_model_reliability
+master_prompt_workflow: R
+inputs:
+  dataset_version_id: Registered dataset version (H5AD with raw counts) to analyse.
+parameters:
+  defaults_in: modules/domain_18_model_reliability/config.yaml
+  names:
+  - cell_type
+  - cell_type_column
+  - fixed_max_features
+  - gene_column
+  - group_column
+  - label_column
+  - reference_run_ids
+  - seed
+  - selection_metric
+  - sweep_max_features
+steps:
+- quality_control
+- evaluate
+outputs:
+- file: nested-cv-report.json
+  result_type: reliability_nested_cv_report
+  schema: modules/domain_18_model_reliability/schemas.py:NestedCVReport
+- file: fold-plan.csv (every outer and inner fold, held-out and training donors, donors per class, feasibility and reasons)
+- file: fixed-setting-predictions.csv, descriptive-sweep.csv, donors.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.dataset_qc step
+- recorded aging.pseudobulk_evaluation runs on the same dataset version (optional; read-only, for the fixed-setting check)
+validation_requirements:
+- One pseudobulk profile per donor; the donor is the unit of analysis and is never on both sides of any outer or inner split.
+- Nested leave-one-donor-out runs only if every outer and inner training set keeps every class (at least 3 donors per class); otherwise the run reports nested_tuning_infeasible with every fold, and produces no nested estimate. Folds are never skipped.
+- Model selection uses pooled inner-validation balanced accuracy; accuracy is secondary; ties go to the first setting in grid order.
+- Every fitted transform (variance filter, gene selection, scaling, model) runs inside the training fold.
+- The gene-count sweep is descriptive_only with selection_permitted false; no setting is selected or promoted.
+- The fixed-setting check is an independent evaluation-loop check that shares Domain 02's model-fitting implementation; it is not an independent scientific replication.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- A dataset whose permitted uses exclude research is refused by the Policy-Aware Execution Gateway before scheduling.
+- Missing obs columns (labels, donors, cell types) stop the run with the available columns listed.
+- 'Invalid configurations (empty or duplicated grid, unknown selection metric, non-integer seed) stop the run with the reason.'
+- A requested reference run that does not exist stops the run; a recorded report that is missing, unreachable or fails its stored checksum is reported as such and not compared.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- Recorded results are read only after their stored SHA-256 is re-verified, and are never modified.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

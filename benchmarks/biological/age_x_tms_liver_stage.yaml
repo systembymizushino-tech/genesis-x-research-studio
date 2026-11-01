@@ -14,6 +14,8 @@ protocols:
     description: hepatocyte pseudobulk, leave-one-donor-out
   - workflow: aging.gene_stability_audit
     description: feature-selection stability across leave-one-donor-out folds
+  - workflow: reliability.nested_cv
+    description: nested leave-one-donor-out feasibility plan (infeasible with 2 donors in one stage), fixed 500-gene reproducibility check against recorded pseudobulk runs, descriptive gene-count sweep (no selection)
 baselines: [majority_class]
 metrics: [donor_balanced_accuracy, donor_accuracy, cell_balanced_accuracy, expected_calibration_error]
 historical_reference: docs/validation/AGE_X_HISTORY.md (pre-rebuild results, not regenerated)

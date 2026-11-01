@@ -113,8 +113,12 @@ Gaps: PrimeKG and STRING imports; publication and clinical-trial graphs; contrad
 - effective sample size
 - Scientific Evidence Maturity Score (E0-E5)
 - benchmark registry with declared protocols, baselines and metrics
+- fold-plan feasibility for single-level and nested leave-one-group-out, refusing infeasible designs with every fold listed
+- nested leave-one-group-out tuning (balanced accuracy for selection, accuracy secondary, grid-order tie-break)
+- descriptive grid sweep that never selects a setting
+- fixed-setting evaluation-loop check of recorded AGE-X pseudobulk runs
 
-Gaps: hierarchical and mixed-effects models; nested cross-validation; conformal and prediction intervals; out-of-distribution detection; drift monitoring.
+Gaps: hierarchical and mixed-effects models; nested cross-validation for designs other than leave-one-group-out at both levels; conformal and prediction intervals; out-of-distribution detection; drift monitoring.
 
 ### 19 Negative results and scientific integrity
 

@@ -147,6 +147,7 @@ SCHEMA_MODULES = (
     "modules.domain_08_experimental_science.schemas",
     "modules.domain_09_quantum_research.schemas",
     "modules.domain_11_knowledge_graph.schemas",
+    "modules.domain_18_model_reliability.schemas",
     "modules.domain_19_scientific_integrity.schemas",
 )
 

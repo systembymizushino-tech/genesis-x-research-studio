@@ -36,6 +36,9 @@ Claims can also be contradicted, inconclusive, retired or restricted to a contex
 - Undefined or infinite F-scores are counted per fold and ranked by a documented rule.
 - Feature-selection frequency is reported with the caveat that it is not biological importance.
 - Chronological age-stage prediction is labelled as such, separately from biological age, senescence and rejuvenation.
+- Hyperparameter tuning must be nested and donor-level (`reliability.nested_cv`). Nested leave-one-donor-out keeps every class in every training set only if every class has at least 3 donors. The TMS liver data has 4, 3 and 2 donors, so nested tuning is reported as infeasible there: 2 of 9 outer folds cannot keep the 20+ month stage in an inner training set. No folds are skipped and no nested estimate is reported. The pre-specified 500-gene setting stays the primary analysis.
+- Gene-count sweeps are descriptive only (`selection_permitted: false`); a setting picked from them would be optimistically biased.
+- The fixed 500-gene result is rechecked by a separate evaluation loop that shares Domain 02's model-fitting code. That checks the computation, not the science; it is not an independent replication.
 
 ## Validation status by domain
 
@@ -49,7 +52,7 @@ Claims can also be contradicted, inconclusive, retired or restricted to a contex
 | 08 | Experimental science and validation | software tested | 3 of 4 | A real experiment planned, measured and concluded |
 | 09 | Quantum computing and advanced computation | validated for its stated scope | 3 of 3 | — |
 | 11 | Knowledge graphs and scientific intelligence | evaluated on real data, exploratory | 3 of 3 | — |
-| 18 | Statistics and model reliability | software tested | 2 of 2 | — |
+| 18 | Statistics and model reliability | software tested | 7 of 7 | — |
 | 19 | Negative results and scientific integrity | software tested | 1 of 1 | — |
 | 20 | Privacy, security, ethics and governance | software tested | 2 of 2 | — |
 | 21 | Compute infrastructure and MLOps | software tested | 2 of 2 | — |
