@@ -395,17 +395,29 @@ datasets:
     permitted_uses: [research, commercial]
     verified: HPA download and licence pages
   - id: hetionet
-    title: Hetionet v1.0 knowledge graph (JSON)
+    title: Hetionet v1.0 knowledge graph, edges (SIF, 2.25 million edges)
     domains: [K]
     tier: 2
     access: open
     method: http
-    url: https://media.githubusercontent.com/media/hetio/hetionet/main/hetnet/json/hetionet-v1.0.json.bz2
-    dest: external/kg/hetionet-v1.0.json.bz2
+    url: https://media.githubusercontent.com/media/hetio/hetionet/main/hetnet/tsv/hetionet-v1.0-edges.sif.gz
+    dest: external/kg/hetionet-v1.0-edges.sif.gz
     license: CC0 1.0 (repository); integrated sources keep their own licenses per edge
     attribution: Himmelstein et al. (2017) eLife
     permitted_uses: [research]
-    verified: hetionet repository README; URL answered 200 on 2026-10-30
+    verified: downloaded 2026-11-01 (12.4 MB, header source/metaedge/target); replaces the 2026-10-30 JSON entry, which needs ~3 GB of memory to parse
+  - id: hetionet_nodes
+    title: Hetionet v1.0 knowledge graph, nodes (TSV, 47,031 nodes)
+    domains: [K]
+    tier: 2
+    access: open
+    method: http
+    url: https://raw.githubusercontent.com/hetio/hetionet/main/hetnet/tsv/hetionet-v1.0-nodes.tsv
+    dest: external/kg/hetionet-v1.0-nodes.tsv
+    license: CC0 1.0 (repository); integrated sources keep their own licenses per node
+    attribution: Himmelstein et al. (2017) eLife
+    permitted_uses: [research]
+    verified: downloaded 2026-11-01 (2.5 MB, header id/name/kind)
   - id: primekg
     title: PrimeKG precision-medicine knowledge graph (kg.csv)
     domains: [K, N]

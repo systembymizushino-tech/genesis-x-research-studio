@@ -181,6 +181,37 @@ export interface FalsificationTest {
   bars: { label: string; value: number }[] | null;
 }
 
+/** Domain K: a node or edge of the reference graph (Hetionet, ontologies). */
+export interface GraphNode {
+  id: string;
+  kind: string;
+  name: string;
+  seed: boolean;
+  mouse: string | null;
+  onPath: boolean;
+}
+
+export interface GraphEdge {
+  source: string;
+  target: string;
+  metaedge: string;
+  onPath: boolean;
+}
+
+/** Domain K: an object of the Discovery Lineage Graph and how it came from another. */
+export interface LineageNode {
+  id: string;
+  kind: string;
+  label: string;
+  rows: [string, string][];
+}
+
+export interface LineageEdge {
+  source: string;
+  target: string;
+  relation: string;
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -200,6 +231,7 @@ export type SceneSpec =
       context: { runId: string | null; enrichmentRun: string | null; cellType: string | null; universe: number; nFolds: number };
     }
   | { scene: "causal"; callouts: Callout[]; tests: FalsificationTest[]; resultId: string | null; finding: string }
+  | { scene: "graph"; callouts: Callout[]; nodes: GraphNode[]; edges: GraphEdge[]; lineage: { nodes: LineageNode[]; edges: LineageEdge[] }; bridge: { from: string; to: string[] } | null }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

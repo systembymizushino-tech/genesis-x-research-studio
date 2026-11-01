@@ -397,3 +397,57 @@ export interface FalsificationReport {
   tests?: FalsificationTestRecord[];
   limitations?: string[];
 }
+
+// ------------------------------------------------------------------ Domain K: knowledge graph and lineage
+
+export interface KgNode {
+  id: string;
+  kind: string;
+  name: string;
+  source?: string;
+  seed?: boolean;
+}
+
+export interface KgNeighbor {
+  metaedge: string;
+  verb: string;
+  direction: "in" | "out";
+  node: KgNode;
+}
+
+export interface KgStatus {
+  available: boolean;
+  message?: string;
+  result_id?: string;
+  run_id?: string;
+  built_at?: string;
+  counts?: Record<string, number>;
+  skipped?: string[];
+  sources?: Record<string, { dataset: string; version: string; sha256: string | null; uri: string }>;
+  kinds?: { kind: string; nodes: number }[];
+  metaedges?: Record<string, { source: string; verb: string; target: string; bulk: boolean }>;
+  limitations?: string[];
+}
+
+export interface KgAgex {
+  available: boolean;
+  message?: string;
+  stability_run_id?: string;
+  mapping?: { mouse: string; human: string[]; nodes: string[] }[];
+  nodes?: KgNode[];
+  edges?: { source: string; target: string; metaedge: string }[];
+}
+
+export interface KgPathStep {
+  from: KgNode;
+  metaedge: string;
+  verb: string;
+  direction: "in" | "out";
+  to: KgNode;
+}
+
+export interface LineageGraph {
+  nodes: { id: string; kind: string; label: string; [key: string]: unknown }[];
+  edges: { source: string; target: string; relation: string }[];
+  counts: Record<string, number>;
+}

@@ -28,6 +28,7 @@ const SCENE_TITLES: Record<string, string> = {
   dogma: "From gene to protein",
   genome: "Genome map",
   causal: "Falsification chamber",
+  graph: "Knowledge graph and lineage",
   nosignal: "No signal",
 };
 

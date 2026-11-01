@@ -448,3 +448,12 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 .prereg { margin: 0; color: var(--ink-dim); font-size: 0.86rem; }
 .verdict-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
 .verdict-list strong { font-variation-settings: "wght" 540; font-weight: normal; color: var(--ink); }
+
+/* ---------------------------------------------------------------- knowledge graph */
+.path-search div { flex-wrap: wrap; }
+.path-search input { min-width: 140px; }
+.paths { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.6; }
+.trace { display: grid; gap: 16px; }
+.trace h3 { margin: 0 0 6px; font-size: 0.92rem; font-variation-settings: "wght" 540; }
+.trace ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; }
+.trace .id { margin-left: 4px; }

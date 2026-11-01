@@ -43,8 +43,8 @@ services:
     name: Scientific validation and falsification
     status: partially_implemented
     location: packages/genesis_x_validation
-    implemented: [group-aware splits, leakage checks, metrics, calibration, composition audit, reproducibility passports]
-    gaps: [scientific falsification engine (Domain D)]
+    implemented: [group-aware splits, leakage checks, metrics, calibration, composition audit, reproducibility passports, Scientific Falsification Engine (Domain D)]
+    gaps: [independent-cohort replication data]
   - id: svc.compute_orchestrator
     name: Research and compute orchestrator
     status: partially_implemented
@@ -61,8 +61,8 @@ services:
     name: Cross-domain knowledge graph
     status: partially_implemented
     location: packages/genesis_x_evidence/knowledge_graph.py
-    implemented: [relational edges, claim-backed mechanistic edges, maturity-filtered neighbour queries]
-    gaps: [ontology import, graph database (only if query patterns justify it)]
+    implemented: [relational edges, claim-backed mechanistic edges, maturity-filtered neighbour queries, Hetionet reference graph with Cell Ontology, UBERON and GO hierarchies, shortest-path queries, AGE-X genes mapped into the graph, Discovery Lineage Graph]
+    gaps: [PrimeKG and STRING import, graph database (only if query patterns justify it)]
   - id: svc.closed_loop_learning
     name: Closed-loop learning system
     status: planned
