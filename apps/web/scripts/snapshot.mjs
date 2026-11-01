@@ -16,7 +16,7 @@ const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
 const recording = path.join(root, "snapshot", "api.recording.json");
 const output = path.join(root, "snapshot", "api.json");
 
-const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/governance"];
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/governance"];
 // Example connections offered on the knowledge page (keep in step with PATH_EXAMPLES in src/app/knowledge/page.tsx).
 const PATH_EXAMPLES = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
 // Bond lengths the quantum slider can reach (0.40 to 3.00 Å in its 0.05 Å steps), so it works in the snapshot.
@@ -108,7 +108,7 @@ async function main() {
     throw new Error(`The new snapshot has ${after.size} API answers against ${before.length} in the current one; nothing was written. Missing, for example: ${lost.slice(0, 6).join(", ")}. If that is intended, run: npm run snapshot -- --force`);
   }
   const unavailable = Object.entries(raw.responses)
-    .filter(([k, v]) => ["/genomics/status", "/causal/falsification", "/quantum/report", "/knowledge-graph/reference/status"].includes(k) && v.body && v.body.available === false)
+    .filter(([k, v]) => ["/genomics/status", "/causal/falsification", "/quantum/report", "/knowledge-graph/reference/status", "/experiments/value"].includes(k) && v.body && v.body.available === false)
     .map(([k]) => k);
   if (unavailable.length) console.warn(`Warning: ${unavailable.join(" and ")} reported nothing available; those pages will show their setup instructions.`);
   const counter = { paths: 0 };
