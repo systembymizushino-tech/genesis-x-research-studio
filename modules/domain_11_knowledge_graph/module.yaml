@@ -1,0 +1,59 @@
+# Domain 11 (K) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 11
+id: K
+name: Knowledge graphs and scientific intelligence
+additional_module: Discovery Lineage Graph
+status: partially_implemented
+validation_status: evaluated_exploratory
+version: '1.0'
+api_namespace: /api/v1/knowledge-graph
+dashboard: /knowledge
+source:
+- modules/domain_11_knowledge_graph
+- packages/genesis_x_knowledge_graph
+workflows:
+- knowledge.build_reference_graph
+schemas:
+- 'schemas.py: ReferenceGraphSummary'
+config: config.yaml
+tests:
+- modules/domain_11_knowledge_graph/tests
+- tests/unit/test_evidence.py
+example: examples/example_workflow.py
+datasets:
+- name: hetionet, hetionet_nodes
+  status: registered
+  note: in the cloud copy; run genesis-x data fetch hetionet,hetionet_nodes on the owner's machine
+- name: cell_ontology, uberon, gene_ontology
+  status: registered
+  note: ''
+dependencies:
+- name: PrimeKG, STRING (tier 2)
+  status: missing
+  note: ''
+implemented:
+- Hetionet reference graph with Cell Ontology, UBERON and GO hierarchies
+- search, neighbours and shortest paths
+- AGE-X genes mapped into the graph through MGI orthologs
+- claim-backed mechanistic edges filtered by evidence maturity
+- Discovery Lineage Graph from datasets to claims
+- graph hologram
+gaps:
+- PrimeKG and STRING imports
+- publication and clinical-trial graphs
+- contradiction detection across claims
+- temporal evidence tracking
+known_limitations:
+- Hetionet dates from 2017; newer findings are missing.
+- 7 of 37 AGE-X genes have no human ortholog in Hetionet.
+acceptance:
+- criterion: Parses Hetionet TSV and SIF and OBO ontologies
+  result: passed
+  evidence: modules/domain_11_knowledge_graph/tests/test_knowledge_graph.py
+- criterion: Path queries return the known connection in a fixture graph
+  result: passed
+  evidence: modules/domain_11_knowledge_graph/tests/test_knowledge_graph.py
+- criterion: Builds from the full Hetionet (2.25 million edges) and maps 30 of 37 AGE-X genes
+  result: passed
+  evidence: modules/domain_11_knowledge_graph/README.md

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from genesis_x_core.contracts import QCStatus
 from genesis_x_core.errors import ConflictError, NotFoundError, ValidationFailedError
 from genesis_x_core.identifiers import new_id
-from genesis_x_core.provenance import portable_uri, resolve_uri, sha256_file
+from genesis_x_provenance import portable_uri, resolve_uri, sha256_file
 from genesis_x_core.storage.orm import Dataset, DatasetVersion
 from genesis_x_governance.audit import record_event
 from genesis_x_governance.permissions import Principal, require

@@ -1,0 +1,59 @@
+# Domain 03 (C) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 3
+id: C
+name: 'OMNI-GENOME-X: genomics and systems biology'
+additional_module: Genome-to-Mechanism Engine
+status: partially_implemented
+validation_status: evaluated_exploratory
+version: '1.0'
+api_namespace: /api/v1/genomics
+dashboard: /genome
+source:
+- modules/domain_03_omni_genome_x
+workflows:
+- genomics.build_reference_index
+- genomics.enrichment
+schemas:
+- 'schemas.py: EnrichmentReport'
+config: config.yaml
+tests:
+- modules/domain_03_omni_genome_x/tests
+example: examples/example_workflow.py
+datasets:
+- name: gencode_mouse_m39, gencode_human_v50, mgi_mouse_human_orthologs, go_basic, go_annotations_mouse, reactome_pathways, reactome_hierarchy, reactome_ensembl, genage_human, genage_models
+  status: registered
+  note: ''
+dependencies:
+- name: GWAS Catalog (tier 2)
+  status: missing
+  note: for human genetic support
+- name: STRING (tier 2)
+  status: missing
+  note: for protein interaction networks
+implemented:
+- 'genome reference index: GENCODE mouse and human, MGI orthologs, GO, Reactome, GenAge, CellAge'
+- gene lookup with locus, orthologs, pathways and ageing-gene status
+- AGE-X's stable genes placed on the genome
+- hypergeometric enrichment with Benjamini-Hochberg correction
+- genome hologram with karyogram and zoomable locus view
+gaps:
+- variant annotation and GWAS integration
+- protein interaction and co-expression networks
+- regulatory networks and transcription-factor activity
+- donor-aware differential expression
+- CRISPR perturbation and essentiality evidence
+- splicing, noncoding RNA, RNA editing
+known_limitations:
+- On the real data no annotation is enriched among AGE-X's 37 stable genes at FDR 0.05.
+- Annotation sets favour well-studied genes.
+acceptance:
+- criterion: Enrichment p-values match the hypergeometric distribution and BH correction
+  result: passed
+  evidence: modules/domain_03_omni_genome_x/tests/test_genomics.py
+- criterion: Recovers a planted pathway in synthetic data
+  result: passed
+  evidence: modules/domain_03_omni_genome_x/tests/test_genomics.py
+- criterion: Index answers concurrent queries safely
+  result: passed
+  evidence: modules/domain_03_omni_genome_x/tests/test_genomics.py

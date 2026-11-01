@@ -1,0 +1,32 @@
+# Domain 14 (N) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 14
+id: N
+name: Biomarkers, precision medicine and clinical translation
+additional_module: Clinical Evidence Bridge
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/biomarkers
+dashboard: null
+source:
+- modules/domain_14_precision_medicine
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: TMS all tissues, GTEx, HPA (tier 2)
+  status: missing
+  note: ''
+implemented: []
+gaps:
+- 'Clinical Evidence Bridge: everything; see the master prompt''s Domain 14 list'
+known_limitations:
+- 'Not implemented: /api/v1/biomarkers answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

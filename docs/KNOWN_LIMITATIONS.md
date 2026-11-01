@@ -1,0 +1,121 @@
+# Known limitations
+
+Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after the platform-wide limits.
+
+## Platform
+
+- One workstation: SQLite, a local worker, local CPUs. No GPU, cloud or quantum-hardware backend is configured.
+- Most scientific results rest on one cohort (TMS liver Smart-seq2, 9 donors). No independent cohort is registered, so nothing is replicated.
+- No laboratory is connected: experiment rankings are plans, and no experimental observation exists.
+- The hosted Vercel copy is a read-only snapshot; actions work only against a running API.
+- The dashboard has no frontend component tests; it is checked by build, type checks and screenshots.
+- 13 of 25 domains are not started; their API namespaces answer 501.
+
+## 01 Biological data and multi-omics intelligence (partially implemented)
+
+- Only single-cell RNA-seq in AnnData (H5AD) is ingested and checked.
+- Quality control checks structure and counts; it cannot detect mislabelled samples or batch effects.
+
+## 02 AGE-X: aging and cellular resilience (partially implemented)
+
+- Nine donors from one tissue; the oldest group has two donors and both are male.
+- Predicts recorded chronological age-stage labels, not biological age or senescence.
+- Accuracy survives an exact label permutation (p = 0.011), but the every-fold gene list is no more stable than under shuffled labels (p = 0.535).
+
+## 03 OMNI-GENOME-X: genomics and systems biology (partially implemented)
+
+- On the real data no annotation is enriched among AGE-X's 37 stable genes at FDR 0.05.
+- Annotation sets favour well-studied genes.
+
+## 04 Causal biology and mechanism discovery (partially implemented)
+
+- Nine donors: the exact null has few distinct label assignments.
+- Independent replication cannot run without a second cohort.
+
+## 05 Target intelligence and validation (planned)
+
+- Not implemented: /api/v1/targets answers 501 module_not_implemented.
+
+## 06 Molecular AI, therapeutic design and protein structures (planned)
+
+- Not implemented: /api/v1/molecules answers 501 module_not_implemented.
+
+## 07 Pharmacology, ADMET and safety (planned)
+
+- Not implemented: /api/v1/pharmacology answers 501 module_not_implemented.
+
+## 08 Experimental science and validation (partially implemented)
+
+- Rankings are plans; no experiment has been run.
+- Effects come from 6 pseudobulked donors.
+- Costs are planning weights, not prices.
+
+## 09 Quantum computing and advanced computation (partially implemented)
+
+- Scope: STO-3G ground states of H2, HeH+, LiH, H4 and H2O, at most 14 qubits.
+- Noiseless simulation; every case has an exact classical answer, so no advantage can be shown.
+
+## 10 Biological digital twins and simulation (planned)
+
+- Not implemented: /api/v1/digital-twins answers 501 module_not_implemented.
+
+## 11 Knowledge graphs and scientific intelligence (partially implemented)
+
+- Hetionet dates from 2017; newer findings are missing.
+- 7 of 37 AGE-X genes have no human ortholog in Hetionet.
+
+## 12 AI scientist and research agents (planned)
+
+- Not implemented: /api/v1/agents answers 501 module_not_implemented.
+
+## 13 Literature, patents and competitive intelligence (planned)
+
+- Not implemented: /api/v1/literature answers 501 module_not_implemented.
+
+## 14 Biomarkers, precision medicine and clinical translation (planned)
+
+- Not implemented: /api/v1/biomarkers answers 501 module_not_implemented.
+
+## 15 Synthetic biology and cellular engineering (planned)
+
+- Not implemented: /api/v1/synthetic-biology answers 501 module_not_implemented.
+
+## 16 Evolution, microbiome and exposome (planned)
+
+- Not implemented: /api/v1/microbiome answers 501 module_not_implemented.
+
+## 17 Resistance and systems-level treatment design (planned)
+
+- Not implemented: /api/v1/resistance answers 501 module_not_implemented.
+
+## 18 Statistics and model reliability (partially implemented)
+
+- Statistical tools are exercised mainly on AGE-X's nine-donor design.
+
+## 19 Negative results and scientific integrity (partially implemented)
+
+- A matching checksum shows a file is unchanged, not that it was right.
+
+## 20 Privacy, security, ethics and governance (partially implemented)
+
+- Designed for one workstation; no multi-tenant isolation.
+
+## 21 Compute infrastructure and MLOps (partially implemented)
+
+- Local CPU only; no GPU was detected on the development machines.
+
+## 22 Laboratory automation (planned)
+
+- Not implemented: /api/v1/lab answers 501 module_not_implemented.
+
+## 23 Product, manufacturing and therapeutic development (planned)
+
+- Not implemented: /api/v1/manufacturing answers 501 module_not_implemented.
+
+## 24 Research orchestration and decision intelligence (partially implemented)
+
+- The dashboard is checked by build, type checks and screenshots; there are no component tests.
+
+## 25 Frontier research extensions (planned)
+
+- Not implemented: /api/v1/frontier answers 501 module_not_implemented.

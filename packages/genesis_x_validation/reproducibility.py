@@ -8,7 +8,7 @@ from typing import Any
 from pydantic import Field
 
 from genesis_x_core.contracts import GenesisContract
-from genesis_x_core.provenance import ArtifactRef, artifact_ref, code_version, environment_snapshot, utcnow
+from genesis_x_provenance import ArtifactRef, artifact_ref, code_version, environment_snapshot, utcnow
 
 
 class ReproducibilityPassport(GenesisContract):
@@ -59,7 +59,7 @@ def build_passport(
 
 def verify_outputs(passport: ReproducibilityPassport) -> list[dict[str, Any]]:
     """Re-hash every recorded output; a mismatch means the file changed."""
-    from genesis_x_core.provenance import resolve_uri, sha256_file
+    from genesis_x_provenance import resolve_uri, sha256_file
 
     report = []
     for ref in passport.outputs:

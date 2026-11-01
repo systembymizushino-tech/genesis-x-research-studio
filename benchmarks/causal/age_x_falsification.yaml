@@ -1,0 +1,17 @@
+id: bench.causal.age_x_falsification
+title: Pre-registered falsification of AGE-X's age-stage findings, Tabula Muris Senis liver (Smart-seq2)
+status: reported
+domain: D
+dataset:
+  description: TMS liver Smart-seq2, hepatocyte pseudobulk per donor (9 donors)
+  register_as: tms_liver_smartseq2
+  permitted_uses: [research]
+unit_of_analysis: donor
+protocols:
+  - workflow: causal.falsification_battery
+    description: six tests registered and hashed before any statistic is computed (label permutation for accuracy and gene stability, expression-matched random gene sets, sex confounding, composition baseline, independent replication)
+baselines: [shuffled_labels_exact, matched_random_gene_sets, cell_composition_only, majority_class]
+metrics: [leave_one_donor_out_accuracy, permutation_p_value, cramers_v, composition_accuracy]
+limitations:
+  - Nine donors; the exact permutation null has few distinct label assignments.
+  - The independent-replication test cannot run until a second cohort is registered.

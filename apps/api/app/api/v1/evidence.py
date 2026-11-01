@@ -9,7 +9,7 @@ from app.dependencies import PrincipalDep, UowDep
 from app.schemas import serializers as S
 from app.schemas.requests import ClaimCreate, EdgeCreate, LinkCreate, Promotion, SourceCreate, StatusChange
 from app.services.idempotency import idempotent
-from genesis_x_evidence import knowledge_graph as kg
+from genesis_x_knowledge_graph import claim_graph as kg
 from genesis_x_evidence import service
 from genesis_x_governance.permissions import require
 

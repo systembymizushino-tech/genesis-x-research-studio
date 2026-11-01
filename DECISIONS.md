@@ -2,13 +2,13 @@
 
 Architectural and scientific decisions, with the reason for each. Newest last.
 
-## D-001: Keep the letter-based module layout; map it to the master prompt's numbering
+## D-001 (superseded by D-008): keep the letter-based module layout
 
-The master prompt proposes `modules/domain_01_biological_data/` and so on. The repository already had working, tested modules under `modules/aging/age_x`, `modules/genomics/omni_genome_x`, `modules/causal_biology` and others, keyed by blueprint letters A–Y. Renaming them would break imports, migrations, stored result paths and the published snapshot, and rule 9 forbids silently replacing working code. The mapping lives in `IMPLEMENTATION_STATUS.md`. A rename can happen later as one deliberate, tested change if the owner wants it.
+Recorded on 1 Nov 2026 before the owner asked for the prompt's layout. Superseded the same day.
 
-## D-002: Fold some proposed packages into existing ones until they carry their own weight
+## D-002 (superseded by D-008): fold proposed packages into existing ones
 
-The knowledge graph lives in `genesis_x_evidence` (graphs are built from claims and evidence), provenance in `genesis_x_core`, and security in `genesis_x_governance`. `genesis_x_compute`, `genesis_x_agents`, `genesis_x_reporting`, `genesis_x_monitoring` and `genesis_x_connectors` will be created when the domains that need them are built (21, 12, 24, 21, and 05–07 respectively), not as empty folders. This follows rule 15 (no premature infrastructure).
+Superseded the same day: all 15 packages now exist, each holding real code moved out of the others or the API app, except `genesis_x_agents`, which states that it is planned and fails clearly when called.
 
 ## D-003: SQLite and an in-process or local worker, not PostgreSQL and Redis, for now
 
@@ -29,3 +29,18 @@ Concluding an experiment links its outcome to the claim as `experimental_observa
 ## D-007: Test interactive flows that write data on a throwaway database
 
 Browser tests that plan experiments and enter test measurements run against a copy of the database, which is deleted afterwards. Test measurements never reach the real database or the published snapshot (rule 11: no invented experimental results).
+
+## D-008: Restructure into the master prompt's layout by moving code, not rewriting it
+
+On 1 Nov 2026 the owner asked for the completed domains to be rebuilt the way the master prompt specifies. The working, tested code was moved into `modules/domain_01_...` to `domain_25_...` and 15 shared packages. Nothing was rewritten from scratch: rewriting would have thrown away code that passed 105 tests and produced the recorded results. The changes:
+
+- Python modules were moved (`git mv` on the device), imports rewritten, and `genesis_x_core.aliases` redirects every old dotted path to its new module.
+- New packages hold code split out of existing ones: the knowledge graph out of evidence, provenance out of core, API-key handling (security), logging and readiness (monitoring), run reports (reporting), and the download transport (connectors). Compute inventory is new.
+- Each module gained a manifest, configuration with its workflow defaults, result schemas, tests and an example; contract tests enforce the standard.
+- Workflow defaults moved from code into each module's `config.yaml`. All 13 workflows' defaults were compared before and after and are identical.
+- Model artifacts store only scikit-learn objects and records store portable URIs, so nothing on disk depended on the old layout.
+- The dashboard has no separate `apps/research-workbench`: the dashboard's explore mode and per-domain pages fill that role. A separate app would duplicate them.
+
+## D-009: Generate the documentation that describes code
+
+The domain catalog, known limitations, API route table, permission matrix, validation table and workflow list are generated from the code by `scripts/generate_docs.py`, and a test fails when they are stale. Narrative documents are written by hand.

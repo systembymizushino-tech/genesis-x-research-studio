@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from genesis_x_core.provenance import utcnow
+from genesis_x_provenance import utcnow
 from genesis_x_core.storage.db import Base
 
 ID = String(32)

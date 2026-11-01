@@ -1,0 +1,16 @@
+# Domain 04 (D, Scientific Falsification Engine) configuration. Every value here is part of the pre-registration hash.
+workflows:
+  causal.falsification_battery:
+    label_column: development_stage
+    group_column: donor_id
+    gene_column: feature_name
+    cell_type_column: cell_type
+    cell_type: hepatocyte
+    sex_column: sex
+    max_features: 500
+    seed: 42
+    max_exact: 2000                     # enumerate every label assignment when there are at most this many
+    n_random: 999                       # matched random gene sets, and sampled permutations when enumeration is too large
+    n_gene_sets: 200
+    n_jobs: -1                          # -1: all CPUs
+    replication_dataset_version_id: ""  # a second, independent cohort; empty: the replication test is not run

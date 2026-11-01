@@ -10,7 +10,7 @@ The download has to run where the internet is open, which means your computer, n
 
 ```bash
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
-source ~/.venvs/genesis-x/bin/activate            # see docs/operations/RUNNING.md to create it
+source ~/.venvs/genesis-x/bin/activate            # see docs/DEPLOYMENT_GUIDE.md to create it
 uv pip install -r requirements/lock.txt -e . 'cellxgene-census>=1.16'
 export GENESIS_DATA_ROOT=/mnt/c/Users/presi/AGE-X/data   # Windows-visible, linked to Claude
 genesis-x data fetch --tier 1 --dry-run           # what would be downloaded, with sizes and a total

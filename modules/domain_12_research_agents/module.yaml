@@ -1,0 +1,32 @@
+# Domain 12 (L) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 12
+id: L
+name: AI scientist and research agents
+additional_module: Multi-Agent Scientific Debate
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/agents
+dashboard: null
+source:
+- modules/domain_12_research_agents
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: language-model provider (API key)
+  status: not_configured
+  note: the module will be built to this boundary
+implemented: []
+gaps:
+- 'Multi-Agent Scientific Debate: everything; see the master prompt''s Domain 12 list'
+known_limitations:
+- 'Not implemented: /api/v1/agents answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

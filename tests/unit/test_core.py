@@ -3,7 +3,7 @@ import time
 import pytest
 
 from genesis_x_core.identifiers import PREFIXES, is_id, kind_of, new_id
-from genesis_x_core.provenance import canonical_json, portable_uri, resolve_uri, sha256_bytes, sha256_file
+from genesis_x_provenance import canonical_json, portable_uri, resolve_uri, sha256_bytes, sha256_file
 
 
 def test_identifiers_are_typed_unique_and_time_sortable():
@@ -43,3 +43,17 @@ def test_portable_uris_round_trip(tmp_path):
     assert portable_uri(outside, roots={"data": root}).startswith("file://")
     with pytest.raises(ValueError):
         resolve_uri("results://x", roots={"data": root})
+
+
+def test_old_import_paths_resolve_to_the_moved_modules():
+    """Saved scripts and notebooks from before the 1 Nov 2026 restructure keep working: the old name is the same module object."""
+    import importlib
+
+    pairs = [("modules.aging.age_x.model", "modules.domain_02_age_x.model"), ("modules.causal_biology.falsification", "modules.domain_04_causal_biology.falsification"),
+             ("genesis_x_evidence.reference_graph", "genesis_x_knowledge_graph.reference_graph"), ("genesis_x_core.provenance", "genesis_x_provenance.core"),
+             ("modules.experimental_science.value", "modules.domain_08_experimental_science.value")]
+    for old, new in pairs:
+        assert importlib.import_module(old) is importlib.import_module(new), old
+    from modules.genomics.omni_genome_x.index import ReferenceIndex
+    from modules.domain_03_omni_genome_x.index import ReferenceIndex as Moved
+    assert ReferenceIndex is Moved

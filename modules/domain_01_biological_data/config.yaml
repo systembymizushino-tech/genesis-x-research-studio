@@ -1,0 +1,13 @@
+# Domain 01 (A) configuration. Override any workflow default per run: --param key=value (CLI) or "parameters" (API).
+workflows:
+  data.dataset_qc:
+    label_column: development_stage   # obs column with the labels a model would predict
+    group_column: donor_id            # obs column with the biological unit (donor); never split cells of one donor
+    gene_column: feature_name         # var column with gene symbols
+    cell_type_column: cell_type       # optional; checked when present
+synthetic:
+  # The synthetic test dataset mirrors the TMS liver layout: 4, 3 and 2 donors at three age stages.
+  seed: 7
+  cells_per_donor: 25
+  genes: 60
+  signal: 25.0

@@ -1,0 +1,32 @@
+# Domain 07 (G) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 7
+id: G
+name: Pharmacology, ADMET and safety
+additional_module: Therapeutic Liability Engine
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/pharmacology
+dashboard: null
+source:
+- modules/domain_07_pharmacology_admet
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: TDC and openFDA (tier 3)
+  status: missing
+  note: ''
+implemented: []
+gaps:
+- 'Therapeutic Liability Engine: everything; see the master prompt''s Domain 07 list'
+known_limitations:
+- 'Not implemented: /api/v1/pharmacology answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

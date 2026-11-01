@@ -3,7 +3,7 @@ import pytest
 from genesis_x_core.errors import ConflictError, PermissionDeniedError, ValidationFailedError
 from genesis_x_core.storage.db import session_scope
 from genesis_x_models import registry
-from tests.conftest import ALICE, BOB, CAROL, DAVE
+from tests.support import ALICE, BOB, CAROL, DAVE
 
 EVAL = {"protocol": "donor held-out", "split_strategy": "one donor per class", "leakage_controls": ["donor split"], "baseline": {"name": "majority", "accuracy": 0.33}, "metrics": {"accuracy": 0.6}}
 

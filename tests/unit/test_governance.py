@@ -8,7 +8,7 @@ from genesis_x_governance.approvals import decide, is_approved, request_approval
 from genesis_x_governance.audit import record_event, verify_chain
 from genesis_x_governance.permissions import PERMISSIONS, has_permission
 from genesis_x_governance.policies import ExecutionRequest, evaluate_execution
-from tests.conftest import ALICE, BOB, CAROL, DAVE
+from tests.support import ALICE, BOB, CAROL, DAVE
 
 
 def test_permission_matrix_denies_unknown_actions_and_scopes_agents():

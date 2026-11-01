@@ -1,0 +1,15 @@
+id: bench.quantum.molecular_ground_states
+title: Molecular ground-state energies, simulated VQE against classical quantum chemistry (STO-3G)
+status: reported
+domain: I
+dataset:
+  description: H2, HeH+, LiH, linear H4 and H2O geometries defined in modules/domain_09_quantum_research/chemistry.py; no external data
+unit_of_analysis: molecule at a geometry
+protocols:
+  - workflow: quantum.advantage_verification
+    description: Hartree-Fock, MP2, CCSD, CCSD(T) and full CI from PySCF against UCCSD-VQE on an exact statevector, including bond-dissociation curves
+baselines: [hartree_fock, mp2, ccsd, ccsd_t, full_ci_exact]
+metrics: [error_vs_full_ci_hartree, chemical_accuracy_1_6_mha, wall_time_seconds, cnot_estimate, shots_for_chemical_accuracy]
+limitations:
+  - STO-3G basis and at most 14 qubits; exact classical answers exist for every case, so no advantage can be shown here.
+  - The statevector is noiseless; hardware would add noise and shot error.

@@ -1,0 +1,17 @@
+# Domain 02 (B, AGE-X) configuration. Override per run: --param key=value (CLI) or "parameters" (API).
+common:                                 # used by every AGE-X workflow and recorded in each passport
+  label_column: development_stage       # chronological age-stage labels (not biological age)
+  group_column: donor_id                # the biological unit: splits never put cells of one donor on both sides
+  gene_column: feature_name
+  cell_type_column: cell_type
+  max_features: 500                     # genes kept by within-fold feature selection
+  seed: 42
+workflows:
+  aging.train_stage_classifier:
+    model_name: age-x-stage-classifier
+    model_version: null                 # null: derived from the run id
+  aging.evaluate_all_donor_splits: {}
+  aging.pseudobulk_evaluation:
+    cell_type: hepatocyte
+  aging.gene_stability_audit:
+    cell_type: hepatocyte

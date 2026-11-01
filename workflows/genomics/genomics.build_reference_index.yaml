@@ -1,0 +1,28 @@
+id: genomics.build_reference_index
+version: '1.0'
+title: Build the genome reference index (GENCODE, MGI, GO, Reactome, HAGR)
+module: modules/domain_03_omni_genome_x
+master_prompt_workflow: C (genome-to-mechanism analysis)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_03_omni_genome_x/config.yaml
+  names: []
+steps:
+- locate_sources
+- build
+outputs:
+- file: reference-index.sqlite (genes, loci, orthologs, GO, Reactome, GenAge, CellAge; checksummed)
+  result_type: genomics_reference_index
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- registered datasets gencode_mouse_m39, gencode_human_v50, mgi_mouse_human_orthologs, go_basic, go_annotations_mouse, reactome_pathways, reactome_hierarchy, reactome_ensembl, genage_human, genage_models
+  (datasets/manifest.yaml)
+validation_requirements:
+- Each source's SHA-256 is recorded in the index; obsolete GO terms and NOT annotations are excluded.
+failure_handling:
+- A missing source dataset stops the build and names it; nothing partial is published.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

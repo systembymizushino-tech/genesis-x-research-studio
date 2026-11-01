@@ -1,0 +1,56 @@
+# Domain 08 (H) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 8
+id: H
+name: Experimental science and validation
+additional_module: Experiment Value Calculator
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
+api_namespace: /api/v1/experiments
+dashboard: /experiments
+source:
+- modules/domain_08_experimental_science
+workflows:
+- experiments.value_ranking
+schemas:
+- 'schemas.py: ExperimentValueReport'
+config: config.yaml
+tests:
+- modules/domain_08_experimental_science/tests
+example: examples/example_workflow.py
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: for effect sizes
+dependencies:
+- name: laboratory measurements
+  status: missing
+  note: no experiment has been run
+implemented:
+- 'Experiment Value Calculator: power, cautious planning effects, Bayesian information gain per cost'
+- 'closed loop: plan, record observations, conclude by the pre-registered test, update belief, link evidence, re-rank'
+- fail-closed readiness gate
+- decision-tree hologram with planning, measurement entry and a calculator
+gaps:
+- assay and plate QC, plate and batch effects
+- protocol versioning beyond a version field
+- dose-response, CRISPR, imaging and flow analyses
+- observations feeding model retraining
+known_limitations:
+- Rankings are plans; no experiment has been run.
+- Effects come from 6 pseudobulked donors.
+- Costs are planning weights, not prices.
+acceptance:
+- criterion: Power and sample size match textbook values
+  result: passed
+  evidence: modules/domain_08_experimental_science/tests/test_experiment_value.py
+- criterion: The closed loop runs end to end through the API
+  result: passed
+  evidence: modules/domain_08_experimental_science/tests/test_experiment_value.py
+- criterion: Ranking runs on the real data
+  result: passed
+  evidence: modules/domain_08_experimental_science/README.md
+- criterion: A real experiment planned, measured and concluded
+  result: not_evaluated
+  evidence: needs a lab

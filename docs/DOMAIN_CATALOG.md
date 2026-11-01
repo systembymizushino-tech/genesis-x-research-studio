@@ -1,0 +1,182 @@
+# Domain catalog
+
+The 25 domains of the master build prompt, generated from each module's `module.yaml` by `scripts/generate_docs.py`.
+Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET /api/v1/system/modules`.
+
+| # | Domain | Additional module | Status | Validation | API | Dashboard |
+|---|---|---|---|---|---|---|
+| 01 | [Biological data and multi-omics intelligence](../modules/domain_01_biological_data/README.md) | Biological Data Compiler | partially implemented | software tested | `/api/v1/datasets` | `/datasets` |
+| 02 | [AGE-X: aging and cellular resilience](../modules/domain_02_age_x/README.md) | Aging Mechanism Atlas | partially implemented | evaluated on real data, exploratory | `/api/v1/aging` | `/biology` |
+| 03 | [OMNI-GENOME-X: genomics and systems biology](../modules/domain_03_omni_genome_x/README.md) | Genome-to-Mechanism Engine | partially implemented | evaluated on real data, exploratory | `/api/v1/genomics` | `/genome` |
+| 04 | [Causal biology and mechanism discovery](../modules/domain_04_causal_biology/README.md) | Scientific Falsification Engine | partially implemented | evaluated on real data, exploratory | `/api/v1/causal` | `/causal` |
+| 05 | [Target intelligence and validation](../modules/domain_05_target_intelligence/README.md) | Target Readiness Scorecard | planned | not started | `/api/v1/targets` | — |
+| 06 | [Molecular AI, therapeutic design and protein structures](../modules/domain_06_molecular_ai/README.md) | Design-to-Assay Loop | planned | not started | `/api/v1/molecules` | — |
+| 07 | [Pharmacology, ADMET and safety](../modules/domain_07_pharmacology_admet/README.md) | Therapeutic Liability Engine | planned | not started | `/api/v1/pharmacology` | — |
+| 08 | [Experimental science and validation](../modules/domain_08_experimental_science/README.md) | Experiment Value Calculator | partially implemented | software tested | `/api/v1/experiments` | `/experiments` |
+| 09 | [Quantum computing and advanced computation](../modules/domain_09_quantum_research/README.md) | Quantum Advantage Verification Suite | partially implemented | validated for its stated scope | `/api/v1/quantum` | `/quantum` |
+| 10 | [Biological digital twins and simulation](../modules/domain_10_digital_twins/README.md) | Digital-Twin Credibility Index | planned | not started | `/api/v1/digital-twins` | — |
+| 11 | [Knowledge graphs and scientific intelligence](../modules/domain_11_knowledge_graph/README.md) | Discovery Lineage Graph | partially implemented | evaluated on real data, exploratory | `/api/v1/knowledge-graph` | `/knowledge` |
+| 12 | [AI scientist and research agents](../modules/domain_12_research_agents/README.md) | Multi-Agent Scientific Debate | planned | not started | `/api/v1/agents` | — |
+| 13 | [Literature, patents and competitive intelligence](../modules/domain_13_literature_intelligence/README.md) | Living Evidence Review | planned | not started | `/api/v1/literature` | — |
+| 14 | [Biomarkers, precision medicine and clinical translation](../modules/domain_14_precision_medicine/README.md) | Clinical Evidence Bridge | planned | not started | `/api/v1/biomarkers` | — |
+| 15 | [Synthetic biology and cellular engineering](../modules/domain_15_synthetic_biology/README.md) | Design-Build-Test-Learn Registry | planned | not started | `/api/v1/synthetic-biology` | — |
+| 16 | [Evolution, microbiome and exposome](../modules/domain_16_evolution_microbiome_exposome/README.md) | Environment-Genome-Phenotype Atlas | planned | not started | `/api/v1/microbiome` | — |
+| 17 | [Resistance and systems-level treatment design](../modules/domain_17_resistance_analysis/README.md) | Robust Intervention Planner | planned | not started | `/api/v1/resistance` | — |
+| 18 | [Statistics and model reliability](../modules/domain_18_model_reliability/README.md) | Scientific Evidence Maturity Score | partially implemented | software tested | `/api/v1/benchmarks` | `/models` |
+| 19 | [Negative results and scientific integrity](../modules/domain_19_scientific_integrity/README.md) | Reproducibility Passport | partially implemented | software tested | `/api/v1/reports` | `/governance` |
+| 20 | [Privacy, security, ethics and governance](../modules/domain_20_governance/README.md) | Policy-Aware Execution Gateway | partially implemented | software tested | `/api/v1/governance` | `/governance` |
+| 21 | [Compute infrastructure and MLOps](../modules/domain_21_mlops/README.md) | Compute Broker | partially implemented | software tested | `/api/v1/workflows` | `/workflows` |
+| 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | planned | not started | `/api/v1/lab` | — |
+| 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | planned | not started | `/api/v1/manufacturing` | — |
+| 24 | [Research orchestration and decision intelligence](../modules/domain_24_research_orchestration/README.md) | Research Portfolio Intelligence Engine | partially implemented | software tested | `/api/v1/system` | `/` |
+| 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | planned | not started | `/api/v1/frontier` | — |
+
+## What each implemented domain does today
+
+### 01 Biological data and multi-omics intelligence
+
+- dataset registry: licences, permitted uses, immutable checksummed versions, portable URIs
+- 48-source acquisition manifest with resumable checksummed downloads and CELLxGENE Census queries
+- verified loading for every domain: a file whose checksum changed is refused
+- AnnData quality-control workflow with a reproducibility passport
+- synthetic single-cell datasets for software testing, labelled as synthetic
+
+Gaps: bulk RNA-seq, scATAC-seq, WGS and WES, variants, methylation, proteomics, metabolomics, spatial and long-read data; doublet detection, batch-effect detection and harmonisation across datasets; dataset discovery and compatibility scoring; federated analysis.
+
+### 02 AGE-X: aging and cellular resilience
+
+- chronological age-stage classifier with within-fold feature selection
+- donor-held-out evaluation over all 24 one-donor-per-class splits
+- hepatocyte pseudobulk leave-one-donor-out evaluation
+- gene-stability audit across folds
+- model registry entry with evaluation records against a majority-class baseline
+- checksum-verified inference
+- gene-to-protein biology tour hologram
+
+Gaps: biological-age estimation; DNA methylation, proteomic and metabolomic clocks; Aging Mechanism Atlas (hallmark to intervention); senescence and SASP analyses; tissue-specific and longitudinal ageing; independent-cohort replication.
+
+### 03 OMNI-GENOME-X: genomics and systems biology
+
+- genome reference index: GENCODE mouse and human, MGI orthologs, GO, Reactome, GenAge, CellAge
+- gene lookup with locus, orthologs, pathways and ageing-gene status
+- AGE-X's stable genes placed on the genome
+- hypergeometric enrichment with Benjamini-Hochberg correction
+- genome hologram with karyogram and zoomable locus view
+
+Gaps: variant annotation and GWAS integration; protein interaction and co-expression networks; regulatory networks and transcription-factor activity; donor-aware differential expression; CRISPR perturbation and essentiality evidence; splicing, noncoding RNA, RNA editing.
+
+### 04 Causal biology and mechanism discovery
+
+- six pre-registered tests hashed before any statistic: exact label permutation for accuracy and gene stability, expression-matched random gene sets, sex confounding, composition baseline, independent replication
+- verdicts recorded as supporting or contradicting evidence on claims
+- falsification-chamber hologram
+
+Gaps: causal graphical models and Bayesian causal inference; Mendelian randomisation; mediation, sensitivity and hidden-confounding analysis; network propagation from AGE-X genes.
+
+### 08 Experimental science and validation
+
+- Experiment Value Calculator: power, cautious planning effects, Bayesian information gain per cost
+- closed loop: plan, record observations, conclude by the pre-registered test, update belief, link evidence, re-rank
+- fail-closed readiness gate
+- decision-tree hologram with planning, measurement entry and a calculator
+
+Gaps: assay and plate QC, plate and batch effects; protocol versioning beyond a version field; dose-response, CRISPR, imaging and flow analyses; observations feeding model retraining.
+
+### 09 Quantum computing and advanced computation
+
+- Hartree-Fock, MP2, CCSD, CCSD(T) and full CI baselines (PySCF)
+- UCCSD-VQE on an exact particle-conserving statevector with adjoint gradients
+- resource estimates (CNOTs, shots for chemical accuracy)
+- advantage verdicts that require beating exact classical answers
+- bond-dissociation curves
+- quantum-bench hologram
+
+Gaps: QAOA and quantum machine-learning benchmarks; noise models and hardware adapters; larger basis sets and active spaces.
+
+### 11 Knowledge graphs and scientific intelligence
+
+- Hetionet reference graph with Cell Ontology, UBERON and GO hierarchies
+- search, neighbours and shortest paths
+- AGE-X genes mapped into the graph through MGI orthologs
+- claim-backed mechanistic edges filtered by evidence maturity
+- Discovery Lineage Graph from datasets to claims
+- graph hologram
+
+Gaps: PrimeKG and STRING imports; publication and clinical-trial graphs; contradiction detection across claims; temporal evidence tracking.
+
+### 18 Statistics and model reliability
+
+- group-aware and donor-aware splits with leakage guards
+- metrics with per-class recall and baselines
+- calibration (expected calibration error)
+- composition audit
+- effective sample size
+- Scientific Evidence Maturity Score (E0-E5)
+- benchmark registry with declared protocols, baselines and metrics
+
+Gaps: hierarchical and mixed-effects models; nested cross-validation; conformal and prediction intervals; out-of-distribution detection; drift monitoring.
+
+### 19 Negative results and scientific integrity
+
+- a reproducibility passport for every workflow result
+- dataset and model-artifact checksums
+- tamper-evident audit chain
+- reproducibility audit that re-checks every passport output, dataset file, model artifact and the audit chain
+- negative results kept: falsified verdicts are recorded as contradicting evidence
+
+Gaps: negative-results and failed-experiment registry views; citation verification; retraction and correction tracking; integrity audit on the dashboard.
+
+### 20 Privacy, security, ethics and governance
+
+- role-based access for researchers, reviewers, admins, services and agents
+- API keys stored as SHA-256 hashes, compared in constant time
+- approvals with separation of duties; agents never approve
+- Policy-Aware Execution Gateway: permitted uses checked before a workflow runs
+- tamper-evident audit chain
+
+Gaps: consent tracking; encryption-at-rest configuration; single sign-on; differential privacy and federated learning; threat model and dependency scanning.
+
+### 21 Compute infrastructure and MLOps
+
+- versioned workflow definitions with checkpointed, resumable steps, retries, cancellation and reruns
+- local worker and inline execution
+- model registry: lifecycle states, evaluation records, checksum-verified loading
+- compute inventory (CPUs, memory, GPUs, backends) at /api/v1/system/capabilities
+- structured logs and readiness checks
+- database migrations (Alembic)
+
+Gaps: Compute Broker with GPU, cloud and quantum backends; resource quotas and cost monitoring; experiment tracking (MLflow-style) and drift alerts; CI/CD, backup and recovery.
+
+### 24 Research orchestration and decision intelligence
+
+- holographic dashboard with a page per implemented domain and a Domains menu
+- explore mode with an information panel and actions (rerun, verify, plan, conclude, record evidence)
+- module registry API and per-module manifests
+- read-only snapshot deployed on Vercel
+
+Gaps: Research Portfolio Intelligence Engine; hypothesis registry and project manager views; natural-language research interface; frontend component tests.
+
+## Planned domains and what they wait for
+
+| # | Domain | Waiting for |
+|---|---|---|
+| 05 | Target intelligence and validation | Open Targets, HPA, GTEx (tier 2) (missing) |
+| 06 | Molecular AI, therapeutic design and protein structures | ChEMBL (tier 3) (missing); RDKit (missing); AlphaFold DB (tier 3) (missing) |
+| 07 | Pharmacology, ADMET and safety | TDC and openFDA (tier 3) (missing) |
+| 10 | Biological digital twins and simulation | BioModels API (not configured) |
+| 12 | AI scientist and research agents | language-model provider (API key) (not configured) |
+| 13 | Literature, patents and competitive intelligence | Europe PMC and ClinicalTrials.gov APIs (not configured) |
+| 14 | Biomarkers, precision medicine and clinical translation | TMS all tissues, GTEx, HPA (tier 2) (missing) |
+| 15 | Synthetic biology and cellular engineering | GENCODE coding sequences (missing) |
+| 16 | Evolution, microbiome and exposome | Alliance orthology and CTD (missing) |
+| 17 | Resistance and systems-level treatment design | STRING (tier 2) (missing) |
+| 22 | Laboratory automation | laboratory instruments (unavailable) |
+| 23 | Product, manufacturing and therapeutic development | outputs of Domains 05, 06 and 07 (missing) |
+| 25 | Frontier research extensions | nothing external |
+
+## Starting a planned domain
+
+1. Read its capability list in the master build prompt and meet `docs/architecture/DEFINITION_OF_DONE.md`, building on the shared packages.
+2. Add its code, `schemas.py`, `config.yaml`, `tests/` and `examples/example_workflow.py` in its folder; register its workflows in `workflows/__init__.py` and give each a spec under `workflows/<category>/`.
+3. Add its router in `apps/api/app/main.py` and its namespace to `IMPLEMENTED` in `apps/api/app/api/v1/planned.py`.
+4. Update `module.yaml` and `modules/catalog.yaml` together (the tests require them to agree), then run `python scripts/generate_docs.py`.

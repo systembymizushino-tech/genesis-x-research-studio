@@ -1,0 +1,56 @@
+# Domain 09 (I) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 9
+id: I
+name: Quantum computing and advanced computation
+additional_module: Quantum Advantage Verification Suite
+status: partially_implemented
+validation_status: validated_for_scope
+version: '1.0'
+api_namespace: /api/v1/quantum
+dashboard: /quantum
+source:
+- modules/domain_09_quantum_research
+workflows:
+- quantum.advantage_verification
+schemas:
+- 'schemas.py: QuantumReport'
+config: config.yaml
+tests:
+- modules/domain_09_quantum_research/tests
+example: examples/example_workflow.py
+datasets: []
+dependencies:
+- name: pyscf
+  status: available
+  note: the [quantum] extra
+- name: quantum hardware
+  status: unavailable
+  note: no adapter or credentials
+- name: Qiskit or PennyLane
+  status: not_configured
+  note: not needed for exact simulation
+implemented:
+- Hartree-Fock, MP2, CCSD, CCSD(T) and full CI baselines (PySCF)
+- UCCSD-VQE on an exact particle-conserving statevector with adjoint gradients
+- resource estimates (CNOTs, shots for chemical accuracy)
+- advantage verdicts that require beating exact classical answers
+- bond-dissociation curves
+- quantum-bench hologram
+gaps:
+- QAOA and quantum machine-learning benchmarks
+- noise models and hardware adapters
+- larger basis sets and active spaces
+known_limitations:
+- 'Scope: STO-3G ground states of H2, HeH+, LiH, H4 and H2O, at most 14 qubits.'
+- Noiseless simulation; every case has an exact classical answer, so no advantage can be shown.
+acceptance:
+- criterion: Sector Hamiltonian reproduces full CI exactly
+  result: passed
+  evidence: modules/domain_09_quantum_research/tests/test_quantum.py
+- criterion: H2 at 0.74 A matches the literature STO-3G value (-1.13728 Ha)
+  result: passed
+  evidence: modules/domain_09_quantum_research/tests/test_quantum.py
+- criterion: VQE within chemical accuracy of full CI on all five molecules (real run)
+  result: passed
+  evidence: modules/domain_09_quantum_research/README.md

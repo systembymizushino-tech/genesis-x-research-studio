@@ -1,0 +1,25 @@
+id: system.selfcheck
+version: '1.0'
+title: Platform self-check
+module: modules/domain_21_mlops
+master_prompt_workflow: (platform health)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_21_mlops/config.yaml
+  names: []
+steps:
+- environment
+- registry
+outputs:
+- file: 'run outputs: environment snapshot, code version, module status counts'
+dependencies:
+- none
+validation_requirements:
+- Used by the integration and end-to-end tests to prove a queued run executes on a migrated database.
+failure_handling:
+- None expected; a failure means the platform itself is broken.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

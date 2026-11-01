@@ -1,0 +1,5 @@
+# Domain 24 (X) configuration.
+dashboard:
+  app: apps/web                          # Next.js; GENESIS_API_URL points it at the API
+  snapshot: apps/web/snapshot/api.json   # recorded answers for the read-only hosted copy (Vercel)
+registry: modules/catalog.yaml

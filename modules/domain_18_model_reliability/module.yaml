@@ -1,0 +1,48 @@
+# Domain 18 (R) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 18
+id: R
+name: Statistics and model reliability
+additional_module: Scientific Evidence Maturity Score
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
+api_namespace: /api/v1/benchmarks
+dashboard: /models
+source:
+- modules/domain_18_model_reliability
+- packages/genesis_x_validation
+- packages/genesis_x_evidence/maturity.py
+workflows: []
+schemas: []
+config: config.yaml
+tests:
+- modules/domain_18_model_reliability/tests
+- tests/unit/test_validation_services.py
+- tests/leakage/test_no_leakage.py
+example: examples/example_workflow.py
+datasets: []
+dependencies: []
+implemented:
+- group-aware and donor-aware splits with leakage guards
+- metrics with per-class recall and baselines
+- calibration (expected calibration error)
+- composition audit
+- effective sample size
+- Scientific Evidence Maturity Score (E0-E5)
+- benchmark registry with declared protocols, baselines and metrics
+gaps:
+- hierarchical and mixed-effects models
+- nested cross-validation
+- conformal and prediction intervals
+- out-of-distribution detection
+- drift monitoring
+known_limitations:
+- Statistical tools are exercised mainly on AGE-X's nine-donor design.
+acceptance:
+- criterion: Splits never put a donor on both sides
+  result: passed
+  evidence: tests/leakage/test_no_leakage.py
+- criterion: Every benchmark declares baselines and names registered workflows
+  result: passed
+  evidence: modules/domain_18_model_reliability/tests/test_benchmarks.py

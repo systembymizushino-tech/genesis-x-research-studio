@@ -1,0 +1,2 @@
+# Domain 18 (R) configuration.
+benchmarks_dir: benchmarks              # every benchmark YAML under this folder is validated and served at /api/v1/benchmarks

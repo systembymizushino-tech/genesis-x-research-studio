@@ -1,0 +1,58 @@
+# Domain 04 (D) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 4
+id: D
+name: Causal biology and mechanism discovery
+additional_module: Scientific Falsification Engine
+status: partially_implemented
+validation_status: evaluated_exploratory
+version: '1.0'
+api_namespace: /api/v1/causal
+dashboard: /causal
+source:
+- modules/domain_04_causal_biology
+workflows:
+- causal.falsification_battery
+schemas:
+- 'schemas.py: FalsificationReport'
+config: config.yaml
+tests:
+- modules/domain_04_causal_biology/tests
+example: examples/example_workflow.py
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: ''
+- name: an independent cohort
+  status: missing
+  note: needed for the replication test
+dependencies:
+- name: genomics reference index (Domain 03)
+  status: available
+  note: for expression-matched random gene sets
+implemented:
+- 'six pre-registered tests hashed before any statistic: exact label permutation for accuracy and gene stability, expression-matched random gene sets, sex confounding, composition baseline, independent
+  replication'
+- verdicts recorded as supporting or contradicting evidence on claims
+- falsification-chamber hologram
+gaps:
+- causal graphical models and Bayesian causal inference
+- Mendelian randomisation
+- mediation, sensitivity and hidden-confounding analysis
+- network propagation from AGE-X genes
+known_limitations:
+- 'Nine donors: the exact null has few distinct label assignments.'
+- Independent replication cannot run without a second cohort.
+acceptance:
+- criterion: The pre-registration hash is fixed before any statistic
+  result: passed
+  evidence: modules/domain_04_causal_biology/tests/test_falsification.py
+- criterion: The null pipeline reproduces AGE-X exactly
+  result: passed
+  evidence: modules/domain_04_causal_biology/tests/test_falsification.py
+- criterion: Runs on the real data with every verdict recorded (2 survived, 3 falsified, 1 not run)
+  result: passed
+  evidence: modules/domain_04_causal_biology/README.md
+- criterion: Independent replication
+  result: not_evaluated
+  evidence: no second cohort

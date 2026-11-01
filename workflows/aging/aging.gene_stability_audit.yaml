@@ -1,0 +1,39 @@
+id: aging.gene_stability_audit
+version: '1.0'
+title: Feature-selection stability across leave-one-donor-out folds
+module: modules/domain_02_age_x
+master_prompt_workflow: B
+inputs:
+  dataset_version_id: Registered dataset version (H5AD with raw counts) to analyse.
+parameters:
+  defaults_in: modules/domain_02_age_x/config.yaml
+  names:
+  - cell_type
+  - cell_type_column
+  - gene_column
+  - group_column
+  - label_column
+  - max_features
+  - seed
+steps:
+- quality_control
+- audit
+outputs:
+- file: gene-stability-report.json
+  result_type: age_x_gene_stability_audit
+  schema: modules/domain_02_age_x/schemas.py:GeneStabilityReport
+- file: gene-stability.csv, gene-stability-folds.csv, selected-genes-by-fold.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.dataset_qc step
+validation_requirements:
+- Feature selection repeated inside each leave-one-donor-out fold, never on all data.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- A dataset whose permitted uses exclude research is refused by the Policy-Aware Execution Gateway before scheduling.
+- Missing obs columns (labels, donors) stop the run with the available columns listed.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

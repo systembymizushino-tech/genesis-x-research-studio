@@ -6,7 +6,9 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 
 **Domain 22 (V): Human-Supervised Self-Driving Lab Controller.** It needs no external data, and it closes the loop that Domain 08 opened: a planned experiment becomes a validated plate protocol.
 
-1. `modules/laboratory_automation/protocol.py`: a protocol schema with interlocks for pipette volume ranges, well capacity, tip counts, temperature ranges and required controls (positive, negative, no-template, reference gene). A violation blocks the protocol.
+All new code goes in `modules/domain_22_lab_automation/`, following the module standard (`docs/DEVELOPMENT_GUIDE.md`): `module.yaml`, `config.yaml`, `schemas.py`, `tests/`, `examples/example_workflow.py`, and a workflow spec under `workflows/experimental_validation/`.
+
+1. `modules/domain_22_lab_automation/protocol.py`: a protocol schema with interlocks for pipette volume ranges, well capacity, tip counts, temperature ranges and required controls (positive, negative, no-template, reference gene). A violation blocks the protocol.
 2. `layout.py`: a randomised 96-well (and 384-well) layout with controls and technical replicates, optional edge avoidance, and a seed.
 3. `export.py`: Opentrons Python API v2 protocol text, never executed by the platform; a simulated instrument adapter that dry-runs it step by step for development.
 4. `optimizer.py`: a Gaussian process with expected improvement and a Latin hypercube start, for optimisation campaigns.
@@ -15,12 +17,14 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 7. A qPCR plate generated from a planned Domain 08 experiment.
 8. API `/api/v1/lab`; dashboard `/lab` with a plate-and-pipette hologram; tests; README, catalog and status updates.
 
-Resume:
+Resume (WSL, in the project folder, virtual environment active):
 
 ```bash
-cd ~/Projects/genesis-x-research-studio      # WSL: /mnt/c/Users/presi/Projects/genesis-x-research-studio
-source .venv/bin/activate
-PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest tests -q   # expect 105 passed
+cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
+source ~/.venvs/genesis-x/bin/activate
+uv pip install -e . --no-deps        # once after the restructure: registers the new packages
+genesis-x db upgrade                 # migration 0002
+PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 173 passed
 ```
 
 ## Queue after that
@@ -48,10 +52,11 @@ PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest tests -q   # expect
 
 - Register the tier-2 download (`genesis-x data fetch`, then registration) so 05, 14, 17 and 16 can start.
 - On this machine, before the next local run: `pip install -r requirements/lock.txt` (adds pyscf), `genesis-x db upgrade` (migration 0002), restart the API, then run the new workflows (`causal.falsification_battery`, `knowledge.build_reference_graph` after `genesis-x data fetch hetionet,hetionet_nodes`, `quantum.advantage_verification`, `experiments.value_ranking`).
-- To publish Domain 08 on Vercel: `npm run build && npm run snapshot` in `apps/web` with the API running, then `scripts\deploy-vercel.cmd`.
+- To publish Domain 08 and the restructured registry on Vercel: `npm run build && npm run snapshot` in `apps/web` with the API running, then `scripts\deploy-vercel.cmd`.
 
 ## Done (most recent first)
 
+- 1 Nov 2026: restructure into the master prompt's layout. 25 `modules/domain_NN_*` folders, 15 shared packages, a manifest, configuration, schemas, tests and examples for every implemented module, a documented spec for every workflow, the 12 required documents, and the reproducibility audit (Domain 19). Every workflow was re-run on the real data (see `TEST_REPORT.md`).
 - 1 Nov 2026, Domain 08 (H): Experiment Value Calculator and closed-loop learning, with the `/experiments` decision tree.
 - 1 Nov 2026: Vercel snapshot refreshed with Domains 04, 11 and 09 (750 recorded answers).
 - 1 Nov 2026, Domain 09 (I): Quantum Advantage Verification Suite.

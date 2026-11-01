@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from genesis_x_core.contracts import TERMINAL_JOB_STATES, ApprovalDecision, JobState, Role
 from genesis_x_core.errors import ConflictError, GenesisError, NotFoundError, PermissionDeniedError, ValidationFailedError
 from genesis_x_core.identifiers import new_id
-from genesis_x_core.provenance import code_version, environment_snapshot, utcnow
+from genesis_x_provenance import code_version, environment_snapshot, utcnow
 from genesis_x_core.storage.db import session_scope
 from genesis_x_core.storage.orm import Approval, StepRun, WorkflowRun
 from genesis_x_governance.approvals import is_approved, request_approval

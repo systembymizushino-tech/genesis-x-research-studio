@@ -9,19 +9,23 @@ def load_all() -> None:
     global _LOADED
     if _LOADED:
         return
-    from modules.aging.age_x.workflows import register as register_aging
-    from modules.causal_biology.workflows import register as register_causal
-    from genesis_x_evidence.graph_workflows import register as register_knowledge
-    from modules.quantum_research.workflows import register as register_quantum
-    from modules.experimental_science.workflows import register as register_experiments
-    from modules.genomics.omni_genome_x.workflows import register as register_genomics
+    from modules.domain_01_biological_data.workflows import register as register_data
+    from modules.domain_02_age_x.workflows import register as register_aging
+    from modules.domain_04_causal_biology.workflows import register as register_causal
+    from modules.domain_11_knowledge_graph.workflows import register as register_knowledge
+    from modules.domain_09_quantum_research.workflows import register as register_quantum
+    from modules.domain_08_experimental_science.workflows import register as register_experiments
+    from modules.domain_03_omni_genome_x.workflows import register as register_genomics
+    from modules.domain_19_scientific_integrity.audit import register as register_integrity
     from workflows.builtin import register as register_builtin
 
     register_builtin()
+    register_data()
     register_aging()
     register_genomics()
     register_causal()
     register_knowledge()
     register_quantum()
     register_experiments()
+    register_integrity()
     _LOADED = True

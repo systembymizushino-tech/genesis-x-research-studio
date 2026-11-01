@@ -1,0 +1,43 @@
+# Domain 24 (X) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 24
+id: X
+name: Research orchestration and decision intelligence
+additional_module: Research Portfolio Intelligence Engine
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
+api_namespace: /api/v1/system
+dashboard: /
+source:
+- modules/domain_24_research_orchestration
+- apps/web
+- modules/registry.py
+workflows: []
+schemas: []
+config: config.yaml
+tests:
+- tests/contracts/test_module_standard.py
+- tests/contracts/test_contracts.py
+example: examples/example_workflow.py
+datasets: []
+dependencies:
+- name: Vercel
+  status: available
+  note: read-only snapshot at https://genesis-x-research-studio.vercel.app
+implemented:
+- holographic dashboard with a page per implemented domain and a Domains menu
+- explore mode with an information panel and actions (rerun, verify, plan, conclude, record evidence)
+- module registry API and per-module manifests
+- read-only snapshot deployed on Vercel
+gaps:
+- Research Portfolio Intelligence Engine
+- hypothesis registry and project manager views
+- natural-language research interface
+- frontend component tests
+known_limitations:
+- The dashboard is checked by build, type checks and screenshots; there are no component tests.
+acceptance:
+- criterion: Every module has a manifest consistent with the registry
+  result: passed
+  evidence: tests/contracts/test_module_standard.py

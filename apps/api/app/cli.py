@@ -66,7 +66,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_keys(args: argparse.Namespace) -> int:
-    from app.core.security import generate_key
+    from genesis_x_security.keys import generate_key
     from genesis_x_core.contracts import Role
 
     Role(args.role)

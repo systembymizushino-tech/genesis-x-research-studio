@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from genesis_x_core.errors import ConflictError
-from genesis_x_core.provenance import canonical_json, sha256_bytes
+from genesis_x_provenance import canonical_json, sha256_bytes
 from genesis_x_core.storage.orm import IdempotencyKey
 from genesis_x_governance.permissions import Principal
 

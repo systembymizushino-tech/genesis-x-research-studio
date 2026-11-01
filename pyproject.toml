@@ -61,12 +61,12 @@ include = [
 ]
 
 [tool.setuptools.package-data]
-modules = ["catalog.yaml"]
-workflows = ["templates/*.yaml"]
+modules = ["catalog.yaml", "domain_*/module.yaml", "domain_*/config.yaml", "domain_*/README.md"]
+workflows = ["templates/*.yaml", "*/*.yaml", "*/README.md"]
 
 [tool.pytest.ini_options]
 pythonpath = ["packages", ".", "apps/api", "apps/worker"]
-testpaths = ["tests"]
+testpaths = ["tests", "modules"]
 addopts = "-q"
 markers = [
   "science: tests that need the [science] extra (numpy/scipy/scikit-learn/anndata)",

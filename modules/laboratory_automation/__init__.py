@@ -1,8 +1,0 @@
-"""Laboratory automation (Domain V) - status: planned.
-
-No implementation yet. See modules/catalog.yaml and docs/module_catalog/README.md.
-The API namespace /api/v1/lab answers 501 module_not_implemented until this module ships.
-"""
-
-MODULE_ID = "V"
-STATUS = "planned"

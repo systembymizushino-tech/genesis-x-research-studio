@@ -1,0 +1,32 @@
+# Domain 23 (W) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 23
+id: W
+name: Product, manufacturing and therapeutic development
+additional_module: Candidate-to-Development Readiness Model
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/manufacturing
+dashboard: null
+source:
+- modules/domain_23_manufacturing
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: outputs of Domains 05, 06 and 07
+  status: missing
+  note: ''
+implemented: []
+gaps:
+- 'Candidate-to-Development Readiness Model: everything; see the master prompt''s Domain 23 list'
+known_limitations:
+- 'Not implemented: /api/v1/manufacturing answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

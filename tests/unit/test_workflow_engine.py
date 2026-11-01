@@ -5,7 +5,7 @@ from genesis_x_core.storage.db import session_scope
 from genesis_x_governance.approvals import decide
 from genesis_x_workflows import engine
 from genesis_x_workflows.definitions import StepDef, WorkflowDef, register_workflow
-from tests.conftest import ALICE, BOB, DAVE
+from tests.support import ALICE, BOB, DAVE
 
 CALLS: dict[str, int] = {}
 

@@ -1,0 +1,32 @@
+# Domain 15 (O) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 15
+id: O
+name: Synthetic biology and cellular engineering
+additional_module: Design-Build-Test-Learn Registry
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/synthetic-biology
+dashboard: null
+source:
+- modules/domain_15_synthetic_biology
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: GENCODE coding sequences
+  status: missing
+  note: add to datasets/manifest.yaml
+implemented: []
+gaps:
+- 'Design-Build-Test-Learn Registry: everything; see the master prompt''s Domain 15 list'
+known_limitations:
+- 'Not implemented: /api/v1/synthetic-biology answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

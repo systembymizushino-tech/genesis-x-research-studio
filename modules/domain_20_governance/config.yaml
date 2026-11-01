@@ -1,0 +1,6 @@
+# Domain 20 (T) configuration. Runtime security settings come from environment variables (configs/*/.env.example):
+# GENESIS_AUTH_MODE (api_key | dev, dev only in development), GENESIS_API_KEYS (name:role:key, stored as SHA-256 hashes).
+roles: [researcher, reviewer, admin, service, agent]   # permissions per role: packages/genesis_x_governance/permissions.py
+approvals:
+  separation_of_duties: true            # a requester never approves their own request; agents never approve
+  minimum_rationale_characters: 10

@@ -1,0 +1,36 @@
+id: genomics.enrichment
+version: '1.0'
+title: Pathway and ageing-gene enrichment of AGE-X's stable genes
+module: modules/domain_03_omni_genome_x
+master_prompt_workflow: C
+inputs: {}
+parameters:
+  defaults_in: modules/domain_03_omni_genome_x/config.yaml
+  names:
+  - collections
+  - gene_column
+  - max_set_size
+  - min_selected_folds
+  - min_set_size
+  - source_run_id
+steps:
+- gene_list
+- enrich
+outputs:
+- file: enrichment.json
+  result_type: genomics_enrichment
+  schema: modules/domain_03_omni_genome_x/schemas.py:EnrichmentReport
+- file: enrichment.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- genomics.build_reference_index
+- aging.gene_stability_audit (the genes tested)
+validation_requirements:
+- Hypergeometric test against the genes detected in the analysed cells; Benjamini-Hochberg across every set tested.
+failure_handling:
+- 'No reference index or no stability run: refused with the command that produces it.'
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

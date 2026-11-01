@@ -8,9 +8,9 @@ from fastapi import APIRouter, Query
 
 from app.dependencies import PrincipalDep, UowDep
 from genesis_x_core.errors import NotFoundError, ReadinessError
-from genesis_x_evidence import lineage
-from genesis_x_evidence.graph_workflows import LIMITATIONS, open_graph
-from genesis_x_evidence.reference_graph import BULK_METAEDGES, METAEDGES
+from genesis_x_knowledge_graph import lineage
+from modules.domain_11_knowledge_graph.workflows import LIMITATIONS, open_graph
+from genesis_x_knowledge_graph.reference_graph import BULK_METAEDGES, METAEDGES
 from genesis_x_governance.permissions import require
 
 router = APIRouter(prefix="/knowledge-graph", tags=["knowledge-graph"])
@@ -73,7 +73,7 @@ def paths(principal: PrincipalDep, uow: UowDep, source: str, target: str, max_le
 @router.get("/agex")
 def agex(principal: PrincipalDep, uow: UowDep) -> dict:
     """AGE-X's every-fold genes, mapped to their human orthologs, and what Hetionet connects them to."""
-    from modules.genomics.omni_genome_x.service import open_index, stability_genes
+    from modules.domain_03_omni_genome_x.service import open_index, stability_genes
 
     require(principal, "evidence.read")
     with uow() as session:

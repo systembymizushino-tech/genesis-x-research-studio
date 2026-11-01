@@ -6,15 +6,15 @@ from fastapi import APIRouter, Query
 from app.dependencies import PrincipalDep, UowDep
 from genesis_x_core.errors import ValidationFailedError
 from genesis_x_governance.permissions import require
-from modules.quantum_research import CHEMICAL_ACCURACY, LIMITATIONS
-from modules.quantum_research.service import latest_report
+from modules.domain_09_quantum_research import CHEMICAL_ACCURACY, LIMITATIONS
+from modules.domain_09_quantum_research.service import latest_report
 
 router = APIRouter(prefix="/quantum", tags=["quantum"])
 
 
 @router.get("/molecules")
 def molecules(principal: PrincipalDep) -> dict:
-    from modules.quantum_research.chemistry import MOLECULES
+    from modules.domain_09_quantum_research.chemistry import MOLECULES
 
     require(principal, "workflow.read")
     return {"items": [{"id": k, "title": v["title"], "charge": v["charge"], "default_bond_length": v["default_r"]} for k, v in MOLECULES.items()],
@@ -34,7 +34,7 @@ def report(principal: PrincipalDep, uow: UowDep) -> dict:
 @router.get("/compute")
 def compute(principal: PrincipalDep, molecule: str = "H2", r: float = Query(0.74, gt=0.2, le=4.0)) -> dict:
     """One benchmark on demand (well under a second for these molecules): classical baselines, simulated VQE and the verdict."""
-    from modules.quantum_research.chemistry import MOLECULES, benchmark, shot_noise
+    from modules.domain_09_quantum_research.chemistry import MOLECULES, benchmark, shot_noise
 
     require(principal, "workflow.read")
     if molecule not in MOLECULES:

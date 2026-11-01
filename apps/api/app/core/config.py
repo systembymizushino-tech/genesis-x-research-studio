@@ -1,40 +1,18 @@
 """Runtime configuration from environment variables (see configs/*/.env.example)."""
 from __future__ import annotations
 
-import hashlib
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from genesis_x_core.contracts import Role
 from genesis_x_core.paths import root, sqlite_url
-
-
-class ConfigurationError(RuntimeError):
-    pass
+from genesis_x_security.keys import ConfigurationError, hash_key, parse_api_keys  # noqa: F401  (re-exported for callers of app.core.config)
 
 
 def _bool(name: str, default: bool) -> bool:
     value = os.getenv(name)
     return default if value is None else value.strip().lower() in {"1", "true", "yes", "on"}
-
-
-def hash_key(key: str) -> str:
-    return hashlib.sha256(key.encode()).hexdigest()
-
-
-def parse_api_keys(raw: str) -> dict[str, tuple[str, Role]]:
-    """``name:role:key`` entries separated by commas -> {sha256(key): (name, role)}."""
-    keys: dict[str, tuple[str, Role]] = {}
-    for entry in filter(None, (e.strip() for e in raw.split(","))):
-        parts = entry.split(":", 2)
-        if len(parts) != 3 or not all(parts):
-            raise ConfigurationError("GENESIS_API_KEYS entries must look like name:role:key")
-        name, role, key = parts
-        if len(key) < 24:
-            raise ConfigurationError(f"API key for '{name}' is too short (minimum 24 characters).")
-        keys[hash_key(key)] = (name, Role(role))
-    return keys
 
 
 @dataclass(frozen=True)

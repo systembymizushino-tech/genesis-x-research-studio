@@ -1,0 +1,49 @@
+id: aging.train_stage_classifier
+version: '1.0'
+title: Train and evaluate the AGE-X age-stage classifier
+module: modules/domain_02_age_x
+master_prompt_workflow: B (aging mechanism discovery)
+inputs:
+  dataset_version_id: Registered dataset version (H5AD with raw counts) to analyse.
+parameters:
+  defaults_in: modules/domain_02_age_x/config.yaml
+  names:
+  - cell_type_column
+  - gene_column
+  - group_column
+  - label_column
+  - max_features
+  - model_name
+  - model_version
+  - seed
+steps:
+- quality_control
+- train_and_evaluate
+- register_model
+outputs:
+- file: qc-report.json
+  result_type: dataset_qc
+  schema: modules/domain_02_age_x/schemas.py:DatasetQcReport
+- file: training-report.json
+  result_type: age_x_training_report
+  schema: modules/domain_02_age_x/schemas.py:TrainingReport
+- file: heldout-cell-predictions.csv
+- file: artifacts://age_x/aging-stage-<version>.joblib (model artifact, registered as a model version)
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.dataset_qc step (Domain 01)
+- scikit-learn >= 1.8
+validation_requirements:
+- One donor per class held out; no donor's cells on both sides (asserted).
+- Reported against a majority-class baseline at donor level.
+- Expected calibration error reported.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- A dataset whose permitted uses exclude research is refused by the Policy-Aware Execution Gateway before scheduling.
+- Missing obs columns (labels, donors) stop the run with the available columns listed.
+- 'Fewer than two donors in a class: refused, because no donor could be held out.'
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

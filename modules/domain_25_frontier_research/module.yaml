@@ -1,0 +1,29 @@
+# Domain 25 (Y) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 25
+id: Y
+name: Frontier research extensions
+additional_module: null
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/frontier
+dashboard: null
+source:
+- modules/domain_25_frontier_research
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies: []
+implemented: []
+gaps:
+- 'Frontier research extensions: everything; see the master prompt''s Domain 25 list'
+known_limitations:
+- 'Not implemented: /api/v1/frontier answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

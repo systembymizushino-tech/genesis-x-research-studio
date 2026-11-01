@@ -1,0 +1,38 @@
+# Domain 06 (F/F2) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 6
+id: F
+name: Molecular AI, therapeutic design and protein structures
+additional_module: Design-to-Assay Loop
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/molecules
+dashboard: null
+source:
+- modules/domain_06_molecular_ai
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: ChEMBL (tier 3)
+  status: missing
+  note: ''
+- name: RDKit
+  status: missing
+  note: ''
+- name: AlphaFold DB (tier 3)
+  status: missing
+  note: ''
+implemented: []
+gaps:
+- 'Design-to-Assay Loop: everything; see the master prompt''s Domain 06 list'
+known_limitations:
+- 'Not implemented: /api/v1/molecules answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

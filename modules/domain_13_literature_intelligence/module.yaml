@@ -1,0 +1,32 @@
+# Domain 13 (M) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 13
+id: M
+name: Literature, patents and competitive intelligence
+additional_module: Living Evidence Review
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/literature
+dashboard: null
+source:
+- modules/domain_13_literature_intelligence
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: Europe PMC and ClinicalTrials.gov APIs
+  status: not_configured
+  note: ''
+implemented: []
+gaps:
+- 'Living Evidence Review: everything; see the master prompt''s Domain 13 list'
+known_limitations:
+- 'Not implemented: /api/v1/literature answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

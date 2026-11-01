@@ -1,0 +1,32 @@
+# Domain 17 (Q) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 17
+id: Q
+name: Resistance and systems-level treatment design
+additional_module: Robust Intervention Planner
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/resistance
+dashboard: null
+source:
+- modules/domain_17_resistance_analysis
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: STRING (tier 2)
+  status: missing
+  note: ''
+implemented: []
+gaps:
+- 'Robust Intervention Planner: everything; see the master prompt''s Domain 17 list'
+known_limitations:
+- 'Not implemented: /api/v1/resistance answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

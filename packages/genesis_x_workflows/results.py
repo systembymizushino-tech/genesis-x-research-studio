@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from genesis_x_core.identifiers import new_id
-from genesis_x_core.provenance import portable_uri, sha256_file
+from genesis_x_provenance import portable_uri, sha256_file
 from genesis_x_core.storage.db import session_scope
 from genesis_x_core.storage.orm import Result
 from genesis_x_workflows.definitions import StepContext

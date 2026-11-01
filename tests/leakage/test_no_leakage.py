@@ -3,8 +3,8 @@ import numpy as np
 from scipy import sparse
 
 from genesis_x_validation.splitters import all_one_group_per_class_combinations, one_group_per_class_holdout
-from modules.aging.age_x.model import train_stage_classifier
-from tests.conftest import synthetic_counts
+from modules.domain_02_age_x.model import train_stage_classifier
+from tests.support import synthetic_counts
 
 
 def test_fitted_pipeline_is_identical_when_heldout_donors_change():

@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
-from sqlalchemy import text
 
 from app import API_VERSION
 from app.dependencies import UowDep, requires
 from genesis_x_core.errors import NotFoundError
+from genesis_x_compute import inventory
 from genesis_x_workflows.definitions import list_workflows
 from modules.registry import load_catalog
 
@@ -21,22 +21,9 @@ def health() -> dict:
 
 @router.get("/readiness", dependencies=[Depends(requires("system.read"))])
 def readiness(request: Request, uow: UowDep) -> dict:
-    checks = {}
-    try:
-        with uow() as session:
-            session.execute(text("SELECT 1"))
-        checks["database"] = "ok"
-    except Exception:  # noqa: BLE001
-        checks["database"] = "unavailable"
-    try:
-        import sklearn  # noqa: F401
+    from genesis_x_monitoring.health import readiness as check
 
-        checks["science_extra"] = "installed"
-    except ImportError:
-        checks["science_extra"] = "missing"
-    checks["workflows_registered"] = len(list_workflows())
-    ready = checks["database"] == "ok"
-    return {"ready": ready, "checks": checks, "environment": request.app.state.settings.environment}
+    return check(uow, len(list_workflows())) | {"environment": request.app.state.settings.environment}
 
 
 @router.get("/capabilities", dependencies=[Depends(requires("system.read"))])
@@ -49,6 +36,7 @@ def capabilities() -> dict:
             for d in catalog.domains if d.api_namespace
         ],
         "workflows": [w.id for w in list_workflows()],
+        "compute": inventory(),
     }
 
 

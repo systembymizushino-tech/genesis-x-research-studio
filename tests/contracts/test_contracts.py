@@ -10,7 +10,7 @@ from genesis_x_core.entities import SCHEMA_EXPORTS
 from genesis_x_core.storage import orm  # noqa: F401
 from genesis_x_core.storage.db import Base
 from modules.registry import load_catalog
-from tests.conftest import auth
+from tests.support import auth
 
 ROOT = Path(__file__).resolve().parents[2]
 

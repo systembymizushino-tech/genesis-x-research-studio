@@ -1,0 +1,62 @@
+# Domain 01 (A) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 1
+id: A
+name: Biological data and multi-omics intelligence
+additional_module: Biological Data Compiler
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
+api_namespace: /api/v1/datasets
+dashboard: /datasets
+source:
+- modules/domain_01_biological_data
+- packages/genesis_x_data
+- packages/genesis_x_connectors
+workflows:
+- data.dataset_qc
+schemas:
+- 'schemas.py: DatasetQcReport'
+config: config.yaml
+tests:
+- modules/domain_01_biological_data/tests
+- tests/unit/test_acquisition.py
+example: examples/example_workflow.py
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: TMS liver Smart-seq2, 2,859 cells, 9 donors
+- name: datasets/manifest.yaml
+  status: available
+  note: 48 public sources across the domains; tier 2 and 3 downloaded by the owner
+dependencies:
+- name: cellxgene-census
+  status: available
+  note: the [data] extra; Linux, macOS or WSL only
+implemented:
+- 'dataset registry: licences, permitted uses, immutable checksummed versions, portable URIs'
+- 48-source acquisition manifest with resumable checksummed downloads and CELLxGENE Census queries
+- 'verified loading for every domain: a file whose checksum changed is refused'
+- AnnData quality-control workflow with a reproducibility passport
+- synthetic single-cell datasets for software testing, labelled as synthetic
+gaps:
+- bulk RNA-seq, scATAC-seq, WGS and WES, variants, methylation, proteomics, metabolomics, spatial and long-read data
+- doublet detection, batch-effect detection and harmonisation across datasets
+- dataset discovery and compatibility scoring
+- federated analysis
+known_limitations:
+- Only single-cell RNA-seq in AnnData (H5AD) is ingested and checked.
+- Quality control checks structure and counts; it cannot detect mislabelled samples or batch effects.
+acceptance:
+- criterion: A dataset is registered with a licence, permitted uses and an immutable checksummed version
+  result: passed
+  evidence: tests/end_to_end/test_research_flow.py
+- criterion: A file whose checksum changed is refused for analysis
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_data.py
+- criterion: Quality control runs as a workflow, writes a passport and its report matches the schema
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_data.py
+- criterion: Downloads are resumable, checksummed and reject error pages
+  result: passed
+  evidence: tests/unit/test_acquisition.py

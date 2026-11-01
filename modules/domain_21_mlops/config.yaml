@@ -1,0 +1,6 @@
+# Domain 21 (U) configuration. Runtime settings come from environment variables: GENESIS_DATABASE_URL,
+# GENESIS_DATA_ROOT, GENESIS_ARTIFACTS_ROOT, GENESIS_RESULTS_ROOT, GENESIS_INLINE_WORKER.
+workflows:
+  system.selfcheck: {}
+worker:
+  poll_seconds: 2

@@ -1,0 +1,6 @@
+# Domain 19 (S) configuration.
+workflows:
+  integrity.reproducibility_audit:
+    check_datasets: true      # re-hash every registered dataset file reachable from this host
+    check_models: true        # re-hash every registered model artifact
+    check_results: true       # re-hash every output listed in every reproducibility passport

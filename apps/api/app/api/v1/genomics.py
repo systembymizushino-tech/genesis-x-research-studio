@@ -10,9 +10,9 @@ from app.dependencies import PrincipalDep, UowDep
 from app.schemas.requests import Body
 from genesis_x_core.errors import NotFoundError, ReadinessError
 from genesis_x_governance.permissions import require
-from modules.genomics.omni_genome_x import LIMITATIONS
-from modules.genomics.omni_genome_x.enrichment import enrich
-from modules.genomics.omni_genome_x.service import latest_enrichment, open_index, stability_genes
+from modules.domain_03_omni_genome_x import LIMITATIONS
+from modules.domain_03_omni_genome_x.enrichment import enrich
+from modules.domain_03_omni_genome_x.service import latest_enrichment, open_index, stability_genes
 
 router = APIRouter(prefix="/genomics", tags=["genomics"])
 Species = Literal["mouse", "human"]

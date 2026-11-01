@@ -1,0 +1,69 @@
+# Domain 02 (B) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 2
+id: B
+name: 'AGE-X: aging and cellular resilience'
+additional_module: Aging Mechanism Atlas
+status: partially_implemented
+validation_status: evaluated_exploratory
+version: '1.0'
+api_namespace: /api/v1/aging
+dashboard: /biology
+source:
+- modules/domain_02_age_x
+workflows:
+- aging.train_stage_classifier
+- aging.evaluate_all_donor_splits
+- aging.pseudobulk_evaluation
+- aging.gene_stability_audit
+schemas:
+- 'schemas.py: TrainingReport, AllDonorReport, PseudobulkReport, GeneStabilityReport'
+config: config.yaml
+tests:
+- modules/domain_02_age_x/tests
+- tests/leakage/test_no_leakage.py
+- tests/end_to_end/test_research_flow.py
+example: examples/example_workflow.py
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: '9 donors: 4 at 3 months, 3 at 18 months, 2 at 20 months and over'
+dependencies:
+- name: scikit-learn>=1.8
+  status: available
+  note: artifacts pickled with 1.8+ fail under 1.7
+- name: TMS all tissues (tier 2)
+  status: missing
+  note: for tissue-specific ageing
+implemented:
+- chronological age-stage classifier with within-fold feature selection
+- donor-held-out evaluation over all 24 one-donor-per-class splits
+- hepatocyte pseudobulk leave-one-donor-out evaluation
+- gene-stability audit across folds
+- model registry entry with evaluation records against a majority-class baseline
+- checksum-verified inference
+- gene-to-protein biology tour hologram
+gaps:
+- biological-age estimation
+- DNA methylation, proteomic and metabolomic clocks
+- Aging Mechanism Atlas (hallmark to intervention)
+- senescence and SASP analyses
+- tissue-specific and longitudinal ageing
+- independent-cohort replication
+known_limitations:
+- Nine donors from one tissue; the oldest group has two donors and both are male.
+- Predicts recorded chronological age-stage labels, not biological age or senescence.
+- Accuracy survives an exact label permutation (p = 0.011), but the every-fold gene list is no more stable than under shuffled labels (p = 0.535).
+acceptance:
+- criterion: No donor's cells on both sides of any split
+  result: passed
+  evidence: tests/leakage/test_no_leakage.py
+- criterion: Beats the majority-class baseline on held-out donors (real data)
+  result: passed
+  evidence: docs/validation/AGE_X_RERUN_2026-10-30.md
+- criterion: Accuracy survives an exact label-permutation test (real data)
+  result: passed
+  evidence: modules/domain_04_causal_biology/README.md
+- criterion: Generalises to an independent cohort
+  result: not_evaluated
+  evidence: no second cohort is registered

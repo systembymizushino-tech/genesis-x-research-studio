@@ -3,7 +3,7 @@ from dataclasses import replace
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import auth
+from tests.support import auth
 
 
 def test_api_queues_and_worker_executes(app_settings):

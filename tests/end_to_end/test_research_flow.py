@@ -2,7 +2,7 @@
 
 Verifies that provenance, outputs and the audit trail are complete.
 """
-from tests.conftest import auth
+from tests.support import assert_result_schemas, auth
 
 
 def _ok(response, status=200):
@@ -35,6 +35,7 @@ def test_full_research_flow(client, h5ad_path, roots):
         "workflow_id": "aging.train_stage_classifier", "inputs": {"dataset_version_id": version["id"]},
         "parameters": {"max_features": 10, "seed": 3, "model_version": "test-1"}}), 202)
     assert run["state"] == "succeeded", run.get("error")
+    assert assert_result_schemas(client, run["id"]) >= 2  # QC and training reports match their module schemas
     assert [s["state"] for s in run["steps"]] == ["succeeded"] * 3
     version_id = run["outputs"]["final"]["model_version_id"]
 

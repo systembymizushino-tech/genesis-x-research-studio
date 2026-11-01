@@ -10,9 +10,9 @@ from app.dependencies import PrincipalDep, UowDep
 from app.schemas import serializers as S
 from app.schemas.requests import Body
 from genesis_x_governance.permissions import require
-from modules.causal_biology import LIMITATIONS
-from modules.causal_biology import falsification as F
-from modules.causal_biology import service
+from modules.domain_04_causal_biology import LIMITATIONS
+from modules.domain_04_causal_biology import falsification as F
+from modules.domain_04_causal_biology import service
 
 router = APIRouter(prefix="/causal", tags=["causal"])
 

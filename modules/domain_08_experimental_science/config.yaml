@@ -1,0 +1,13 @@
+# Domain 08 (H, Experiment Value Calculator) configuration.
+# Costs and planning settings (effect-size cap, confidence, minimum group size) are lab-editable in configs/experiments/costs.yaml.
+costs_file: configs/experiments/costs.yaml
+workflows:
+  experiments.value_ranking:
+    label_column: development_stage
+    group_column: donor_id
+    gene_column: feature_name
+    cell_type_column: cell_type
+    cell_type: hepatocyte
+    young_label: 3 month-old stage
+    old_label: 20 month-old stage and over
+    top_genes: 15                       # AGE-X genes (by mean selection rank) to propose qPCR experiments for

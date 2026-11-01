@@ -1,0 +1,31 @@
+id: integrity.reproducibility_audit
+version: '1.0'
+title: 'Reproducibility audit: re-check results, datasets, models and the audit chain'
+module: modules/domain_19_scientific_integrity
+master_prompt_workflow: P (reproducibility audit)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_19_scientific_integrity/config.yaml
+  names:
+  - check_datasets
+  - check_models
+  - check_results
+steps:
+- audit
+outputs:
+- file: integrity-audit.json
+  result_type: integrity_audit
+  schema: modules/domain_19_scientific_integrity/schemas.py:IntegrityAudit
+- file: integrity-audit.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- 'none: reads the records already on the platform'
+validation_requirements:
+- Recomputes every checksum and the audit chain from scratch; never trusts a stored verdict.
+failure_handling:
+- Reports problems as findings; it never repairs, deletes or overwrites anything.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

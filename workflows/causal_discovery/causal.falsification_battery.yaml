@@ -1,0 +1,50 @@
+id: causal.falsification_battery
+version: '1.0'
+title: 'Scientific Falsification Engine: pre-registered tests of AGE-X''s findings'
+module: modules/domain_04_causal_biology
+master_prompt_workflow: D (causal hypothesis generation and falsification)
+inputs:
+  dataset_version_id: Registered single-cell dataset (H5AD, raw counts) that AGE-X was built on.
+parameters:
+  defaults_in: modules/domain_04_causal_biology/config.yaml
+  names:
+  - cell_type
+  - cell_type_column
+  - gene_column
+  - group_column
+  - label_column
+  - max_exact
+  - max_features
+  - n_gene_sets
+  - n_jobs
+  - n_random
+  - replication_dataset_version_id
+  - seed
+  - sex_column
+steps:
+- preregister
+- run_tests
+- report
+outputs:
+- file: preregistration.json (tests, decision rules and settings, hashed before any statistic)
+- file: falsification-report.json
+  result_type: falsification_report
+  schema: modules/domain_04_causal_biology/schemas.py:FalsificationReport
+- file: tests.json, permutation-null.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- the AGE-X pipeline (Domain 02)
+- 'genomics.build_reference_index (optional: expression-matched random gene sets)'
+- 'a second registered cohort (optional: replication)'
+validation_requirements:
+- Decision rules are fixed and hashed before computing; a test whose data are missing is recorded as not run, never guessed.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- A dataset whose permitted uses exclude research is refused by the Policy-Aware Execution Gateway before scheduling.
+- Missing obs columns (labels, donors) stop the run with the available columns listed.
+- A test that cannot run (no index, no sex column, no second cohort) is reported as not_run with the reason.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

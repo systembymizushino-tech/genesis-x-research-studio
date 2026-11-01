@@ -5,10 +5,10 @@ from genesis_x_core.contracts import EvidenceRelation as R
 from genesis_x_core.contracts import EvidenceType as T
 from genesis_x_core.errors import PermissionDeniedError, ValidationFailedError
 from genesis_x_core.storage.db import session_scope
-from genesis_x_evidence import knowledge_graph as kg
+from genesis_x_knowledge_graph import claim_graph as kg
 from genesis_x_evidence import service
 from genesis_x_evidence.maturity import LinkedEvidence, assess
-from tests.conftest import ALICE, BOB, DAVE
+from tests.support import ALICE, BOB, DAVE
 
 
 def test_maturity_rules_are_cumulative():

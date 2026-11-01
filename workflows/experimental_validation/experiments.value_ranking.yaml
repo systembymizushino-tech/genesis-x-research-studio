@@ -1,0 +1,43 @@
+id: experiments.value_ranking
+version: '1.0'
+title: 'Experiment Value Calculator: which experiment teaches the most per unit cost'
+module: modules/domain_08_experimental_science
+master_prompt_workflow: J and K (experimental design; active-learning selection)
+inputs:
+  dataset_version_id: Registered dataset AGE-X was built on (for effect sizes).
+parameters:
+  defaults_in: modules/domain_08_experimental_science/config.yaml
+  names:
+  - cell_type
+  - cell_type_column
+  - gene_column
+  - group_column
+  - label_column
+  - old_label
+  - top_genes
+  - young_label
+steps:
+- rank
+outputs:
+- file: experiment-value.json
+  result_type: experiment_value_ranking
+  schema: modules/domain_08_experimental_science/schemas.py:ExperimentValueReport
+- file: experiment-value.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- aging.gene_stability_audit
+- 'causal.falsification_battery (optional: sets the beliefs)'
+- 'concluded experiments (optional: closed-loop updates)'
+- configs/experiments/costs.yaml
+validation_requirements:
+- Planning effects are the lower confidence bound of d, capped, with a minimum group size; ties are reported as ties.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- A dataset whose permitted uses exclude research is refused by the Policy-Aware Execution Gateway before scheduling.
+- Missing obs columns (labels, donors) stop the run with the available columns listed.
+- 'Either age label absent from the data: refused with the labels present.'
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

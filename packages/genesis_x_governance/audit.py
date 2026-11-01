@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from genesis_x_core.identifiers import new_id
-from genesis_x_core.provenance import canonical_json, sha256_bytes, utcnow
+from genesis_x_provenance import canonical_json, sha256_bytes, utcnow
 from genesis_x_core.storage.orm import AuditEvent
 from genesis_x_governance.permissions import Principal
 

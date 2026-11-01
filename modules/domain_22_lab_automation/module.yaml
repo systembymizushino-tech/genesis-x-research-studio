@@ -1,0 +1,32 @@
+# Domain 22 (V) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 22
+id: V
+name: Laboratory automation
+additional_module: Human-Supervised Self-Driving Lab Controller
+status: planned
+validation_status: not_started
+version: '0.0'
+api_namespace: /api/v1/lab
+dashboard: null
+source:
+- modules/domain_22_lab_automation
+workflows: []
+schemas: []
+config: null
+tests: []
+example: null
+datasets: []
+dependencies:
+- name: laboratory instruments
+  status: unavailable
+  note: a simulated adapter will be used; no instrument is driven
+implemented: []
+gaps:
+- 'Human-Supervised Self-Driving Lab Controller: everything; see the master prompt''s Domain 22 list'
+known_limitations:
+- 'Not implemented: /api/v1/lab answers 501 module_not_implemented.'
+acceptance:
+- criterion: Module implemented and tested
+  result: not_evaluated
+  evidence: ''

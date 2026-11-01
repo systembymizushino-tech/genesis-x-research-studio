@@ -1,5 +1,5 @@
 """Authentication, authorization, path restrictions and no leakage of internals."""
-from tests.conftest import auth
+from tests.support import auth
 
 
 def test_authentication_is_required_except_liveness(client):

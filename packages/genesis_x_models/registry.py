@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from genesis_x_core.contracts import ModelLifecycle, ValidationStatus
 from genesis_x_core.errors import ConflictError, NotFoundError, PermissionDeniedError, ValidationFailedError
 from genesis_x_core.identifiers import new_id
-from genesis_x_core.provenance import portable_uri, resolve_uri, sha256_file, utcnow
+from genesis_x_provenance import portable_uri, resolve_uri, sha256_file, utcnow
 from genesis_x_core.storage.orm import Model, ModelEvaluation, ModelVersion
 from genesis_x_governance.audit import record_event
 from genesis_x_governance.permissions import Principal, require

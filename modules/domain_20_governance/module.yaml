@@ -1,0 +1,45 @@
+# Domain 20 (T) module manifest. Status must match modules/catalog.yaml (tests/contracts/test_module_standard.py).
+schema_version: '1.0'
+number: 20
+id: T
+name: Privacy, security, ethics and governance
+additional_module: Policy-Aware Execution Gateway
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
+api_namespace: /api/v1/governance
+dashboard: /governance
+source:
+- modules/domain_20_governance
+- packages/genesis_x_governance
+- packages/genesis_x_security
+workflows: []
+schemas: []
+config: config.yaml
+tests:
+- tests/unit/test_governance.py
+- tests/security/test_security.py
+example: examples/example_workflow.py
+datasets: []
+dependencies: []
+implemented:
+- role-based access for researchers, reviewers, admins, services and agents
+- API keys stored as SHA-256 hashes, compared in constant time
+- approvals with separation of duties; agents never approve
+- 'Policy-Aware Execution Gateway: permitted uses checked before a workflow runs'
+- tamper-evident audit chain
+gaps:
+- consent tracking
+- encryption-at-rest configuration
+- single sign-on
+- differential privacy and federated learning
+- threat model and dependency scanning
+known_limitations:
+- Designed for one workstation; no multi-tenant isolation.
+acceptance:
+- criterion: A requester cannot approve their own request; agents cannot approve
+  result: passed
+  evidence: tests/unit/test_governance.py
+- criterion: Unauthenticated and wrong-role requests are refused
+  result: passed
+  evidence: tests/security/test_security.py

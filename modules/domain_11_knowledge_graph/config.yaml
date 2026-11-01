@@ -1,0 +1,4 @@
+# Domain 11 (K) configuration.
+workflows:
+  knowledge.build_reference_graph: {}   # sources: hetionet (edges SIF), hetionet_nodes, cell_ontology, uberon, gene_ontology (datasets/manifest.yaml)
+# Path queries (/api/v1/knowledge-graph/reference/paths) search up to 3 edges by default and 4 at most.

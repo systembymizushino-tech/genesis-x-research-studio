@@ -1,0 +1,10 @@
+# Domain 03 (C, OMNI-GENOME-X) configuration.
+workflows:
+  genomics.build_reference_index: {}    # sources: GENCODE mouse and human, MGI orthologs, GO, Reactome, GenAge, CellAge (datasets/manifest.yaml)
+  genomics.enrichment:
+    source_run_id: ""                   # empty: the newest aging.gene_stability_audit run
+    min_selected_folds: 0               # 0: genes selected in every fold
+    collections: go_bp,reactome,genage,cellage
+    min_set_size: 5
+    max_set_size: 500
+    gene_column: feature_name

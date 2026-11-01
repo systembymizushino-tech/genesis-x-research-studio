@@ -15,10 +15,10 @@ from genesis_x_core.identifiers import new_id
 from genesis_x_core.storage.orm import DatasetVersion, Experiment
 from genesis_x_governance.audit import record_event
 from genesis_x_governance.permissions import require
-from modules.experimental_science import closed_loop, service
-from modules.experimental_science import value as V
-from modules.experimental_science.readiness import ExperimentSpec, ReadinessReport, SimulationResponse, assess_readiness, simulate
-from modules.experimental_science.workflows import LIMITATIONS
+from modules.domain_08_experimental_science import closed_loop, service
+from modules.domain_08_experimental_science import value as V
+from modules.domain_08_experimental_science.readiness import ExperimentSpec, ReadinessReport, SimulationResponse, assess_readiness, simulate
+from modules.domain_08_experimental_science.workflows import LIMITATIONS
 
 router = APIRouter(prefix="/experiments", tags=["experiments"])
 

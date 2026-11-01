@@ -12,7 +12,7 @@ from app.api.v1 import aging, causal, datasets, evidence, experiments, genomics,
 from app.api.v1.planned import build_planned_router
 from app.core.config import Settings
 from app.core.errors import install_error_handlers
-from app.core.logging import configure_logging
+from genesis_x_monitoring.logging import configure_logging
 from genesis_x_core.identifiers import new_id
 from genesis_x_core.storage.db import create_all, make_engine, make_session_factory, session_scope
 from modules.registry import sync_to_db

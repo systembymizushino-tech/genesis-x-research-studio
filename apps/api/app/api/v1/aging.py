@@ -7,7 +7,7 @@ from app.dependencies import PrincipalDep, UowDep
 from app.schemas.requests import AgingPredictionRequest
 from genesis_x_governance.permissions import require
 from genesis_x_workflows.definitions import list_workflows
-from modules.aging.age_x import service
+from modules.domain_02_age_x import service
 
 router = APIRouter(prefix="/aging", tags=["aging"])
 
