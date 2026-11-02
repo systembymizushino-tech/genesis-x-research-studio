@@ -503,3 +503,69 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 .fold-inner summary:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; border-radius: 4px; }
 .fold-inner ul { margin-top: 6px; font-family: var(--code); font-size: 0.74rem; }
 .fold-inner-blocked { color: var(--fault); }
+
+/* ------------------------------------------------------------------ lab controller (Domain 22) */
+.lab-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 0 0 14px; }
+.lab-controls label, .lab-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--ink-dim); }
+.lab-controls label.check, .lab-form label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: 0.86rem; }
+.lab-controls select, .lab-controls input, .lab-form select, .lab-form input, .lab-form textarea {
+  font: inherit; font-size: 0.88rem; color: var(--ink); background: rgba(1, 4, 12, 0.6); border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control); padding: 7px 10px; min-width: 0;
+}
+.lab-controls select:focus-visible, .lab-controls input:focus-visible, .lab-form select:focus-visible, .lab-form input:focus-visible, .lab-form textarea:focus-visible,
+.segmented button:focus-visible, .btn:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.segmented { display: inline-flex; border: 1px solid var(--hairline-strong); border-radius: 999px; padding: 2px; background: rgba(1, 4, 12, 0.5); }
+.segmented button { font: inherit; font-size: 0.8rem; color: var(--ink-dim); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.segmented button[aria-pressed="true"] { color: var(--void); background: var(--beam); box-shadow: 0 0 14px rgba(99, 245, 255, 0.45); }
+.lab-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-top: 10px; }
+.lab-form .wide { flex: 1 1 100%; }
+.lab-form fieldset { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px 12px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.lab-form legend { color: var(--ink-dim); font-size: 0.8rem; padding: 0 6px; }
+.lab-param { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.lab-param input { width: 120px; }
+.lab-ok { color: var(--beam); font-size: 0.86rem; margin: 6px 0; }
+.lab-form .claim-error { max-width: none; }
+.lab-new { margin-top: 16px; }
+.lab-new summary { cursor: pointer; color: var(--beam); }
+
+.plate-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 12px; font-size: 0.84rem; color: var(--ink-dim); }
+.plate-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.plate-legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.plate-legend i.hollow { border: 2px solid; background: transparent; }
+.plate-map { display: grid; gap: 3px; min-width: 520px; max-width: 760px; position: relative; }
+.plate-384 { min-width: 760px; max-width: 1100px; gap: 2px; }
+.plate-head { font-size: 0.68rem; color: var(--ink-faint); text-align: center; align-self: center; }
+.plate-cell { aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(150, 214, 255, 0.14); display: grid; place-items: center; position: relative; background: rgba(1, 4, 12, 0.4); }
+.plate-empty { opacity: 0.45; }
+.plate-dot { position: absolute; inset: 18%; border-radius: 50%; border: 2px solid transparent; }
+.plate-ntc .plate-dot { background: transparent; }
+.plate-code { position: relative; font-size: 0.6rem; line-height: 1; text-align: center; color: var(--void); font-variation-settings: "wght" 600; }
+.plate-ntc .plate-code { color: var(--ink); }
+.plate-code small { display: block; font-size: 0.5rem; opacity: 0.85; }
+.plate-cell:hover, .plate-cell:focus-within { border-color: var(--beam-hot); box-shadow: 0 0 10px rgba(217, 253, 255, 0.5); }
+.plate-cell:target { outline: 2px solid var(--beam-hot); }
+
+.script pre { max-height: 360px; overflow: auto; font-family: var(--code); font-size: 0.74rem; line-height: 1.5; background: rgba(1, 4, 12, 0.7); border: 1px solid var(--hairline); border-radius: 10px; padding: 12px 14px; }
+.script summary { cursor: pointer; color: var(--beam); margin: 6px 0; }
+.stepper { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; flex-wrap: wrap; }
+.stepper li { padding: 6px 14px; border-radius: 999px; border: 1px dashed var(--hairline-strong); color: var(--ink-faint); font-size: 0.84rem; }
+.stepper li.done { border-style: solid; color: var(--beam); border-color: rgba(99, 245, 255, 0.45); }
+.stepper li.on { border-style: solid; color: var(--void); background: var(--amber); border-color: var(--amber); }
+
+.chart { margin: 0; }
+.chart-box { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart-grid { stroke: rgba(150, 214, 255, 0.09); stroke-width: 1; }
+.chart-tick { fill: var(--ink-faint); font-size: 10px; font-family: var(--text); }
+.chart-axis { fill: var(--ink-dim); font-size: 11px; font-family: var(--text); }
+.chart-direct { fill: var(--ink); font-size: 11px; font-family: var(--text); }
+.chart-point-label { fill: var(--ink); font-size: 9px; font-family: var(--text); pointer-events: none; }
+.chart-cross { stroke: var(--ink-dim); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-frame { stroke: var(--hairline-strong); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8rem; color: var(--ink-dim); margin-bottom: 6px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-legend i.ring { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #f3f7ff; }
+.chart-tip { position: absolute; transform: translate(-50%, -110%); pointer-events: none; background: var(--glass-strong); border: 1px solid var(--hairline-strong); border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; color: var(--ink); white-space: nowrap; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .segmented button[aria-pressed="true"] { box-shadow: none; } }

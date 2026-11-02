@@ -29,7 +29,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | 19 | Negative results and scientific integrity | ✓ | ✓ | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 20 | Privacy, security, ethics and governance | ✓ | partial | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 21 | Compute infrastructure and MLOps | ✓ | partial | partial | partial | ✓ | ✓ `/workflows` | ✓ | software tested | ✓ |
-| 22 | Laboratory automation | ✓ | ✓ | partial | partial | ✓ | — | ✓ | software tested | ✓ |
+| 22 | Laboratory automation | ✓ | ✓ | partial | partial | ✓ | ✓ `/lab` | ✓ | software tested | ✓ |
 | 23 | Product, manufacturing and therapeutic development | ✓ | — | — | — | — (501) | — | — | not started | stub |
 | 24 | Research orchestration and decision intelligence | ✓ | partial | partial | partial | ✓ | ✓ `/` | ✓ | software tested | ✓ |
 | 25 | Frontier research extensions | ✓ | — | — | — | — (501) | — | — | not started | stub |

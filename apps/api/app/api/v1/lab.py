@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import Field
 from sqlalchemy import select
 
@@ -23,6 +23,8 @@ from modules.domain_22_lab_automation import LIMITATIONS
 from modules.domain_22_lab_automation import campaigns as C
 from modules.domain_22_lab_automation import service as P
 from modules.domain_22_lab_automation.config import settings
+from modules.domain_22_lab_automation.export import dry_run as run_dry
+from modules.domain_22_lab_automation.export import to_opentrons
 from modules.domain_22_lab_automation.optimizer import FUNCTIONS, optimise
 from modules.domain_22_lab_automation.workflows import RESULT_TYPE
 
@@ -106,6 +108,17 @@ def get_protocol(protocol_id: str, principal: PrincipalDep, uow: UowDep) -> dict
     require(principal, "experiment.read")
     with uow() as session:
         return P.view(session, P._get(session, protocol_id))
+
+
+@router.get("/protocols/{protocol_id}/simulate")
+def simulate(protocol_id: str, principal: PrincipalDep, uow: UowDep, steps: int = 60) -> dict:
+    """The same dry run as POST .../dry-run, for viewing: nothing is recorded on the protocol."""
+    require(principal, "experiment.read")
+    with uow() as session:
+        row = P._get(session, protocol_id)
+        protocol = P.protocol_of(row)
+        release = (row.design or {}).get("release") if row.status == "released" else None
+    return P.summarise_dry_run(run_dry(protocol, script=to_opentrons(protocol, release=release)), steps=max(0, min(steps, 2000)))
 
 
 @router.post("/protocols/{protocol_id}/dry-run")
@@ -276,21 +289,14 @@ def sandbox_surface(principal: PrincipalDep, function: Literal["branin", "hartma
             "note": "An analytic test function, not laboratory data." + (" Third coordinate fixed at 0.8525." if function == "hartmann3" else "")}
 
 
-class SandboxRun(Body):
-    function: Literal["branin", "hartmann3"] = "branin"
-    method: Literal["gp_ei", "random"] = "gp_ei"
-    budget: int = Field(default=20, ge=4, le=40)
-    initial_points: int = Field(default=5, ge=2, le=20)
-    seed: int = Field(default=7, ge=0, le=10_000)
-
-
-@router.post("/sandbox/run")
-def sandbox_run(body: SandboxRun, principal: PrincipalDep) -> dict:
-    """Run the optimiser on a test function and return every evaluation, to watch how it searches."""
+@router.get("/sandbox/run")
+def sandbox_run(principal: PrincipalDep, function: Literal["branin", "hartmann3"] = "branin", method: Literal["gp_ei", "random"] = "gp_ei",
+                budget: int = Query(default=20, ge=4, le=40), initial_points: int = Query(default=5, ge=2, le=20), seed: int = Query(default=7, ge=0, le=10_000)) -> dict:
+    """Run the optimiser on a test function and return every evaluation, to watch how it searches. Computes; stores nothing."""
     require(principal, "system.read")
-    if body.initial_points > body.budget:
+    if initial_points > budget:
         raise ValidationFailedError("initial_points cannot exceed the budget.")
-    spec = FUNCTIONS[body.function]
-    run = optimise(spec["f"], spec["bounds"], budget=body.budget, initial=body.initial_points, seed=body.seed, method=body.method, candidates=1000)
-    return {"function": body.function, "label": spec["label"], "known_minimum": spec["minimum"], "bounds": spec["bounds"], **run,
+    spec = FUNCTIONS[function]
+    run = optimise(spec["f"], spec["bounds"], budget=budget, initial=initial_points, seed=seed, method=method, candidates=1000)
+    return {"function": function, "label": spec["label"], "known_minimum": spec["minimum"], "bounds": spec["bounds"], "initial_points": initial_points, **run,
             "regret": [b - spec["minimum"] for b in run["best_so_far"]], "note": "Synthetic: the platform evaluates an analytic function, not an experiment."}

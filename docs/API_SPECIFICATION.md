@@ -124,8 +124,9 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | POST | `/api/v1/lab/protocols/{protocol_id}/release` | Release an approved protocol, if the approved fingerprint still matches |
 | POST | `/api/v1/lab/protocols/{protocol_id}/request-release` | Ask a reviewer to approve release. The requester can never approve it (separation of duties) |
 | GET | `/api/v1/lab/protocols/{protocol_id}/script` | The Opentrons script. Drafts are marked DRAFT: NOT RELEASED; only a released protocol carries its release header |
+| GET | `/api/v1/lab/protocols/{protocol_id}/simulate` | The same dry run as POST .../dry-run, for viewing: nothing is recorded on the protocol |
 | GET | `/api/v1/lab/protocols/{protocol_id}/worklist` | Protocol Worklist |
-| POST | `/api/v1/lab/sandbox/run` | Run the optimiser on a test function and return every evaluation, to watch how it searches |
+| GET | `/api/v1/lab/sandbox/run` | Run the optimiser on a test function and return every evaluation, to watch how it searches. Computes; stores nothing |
 | GET | `/api/v1/lab/sandbox/surface` | A test function on a grid (2-D; Hartmann-3 sliced at the third coordinate of its minimum), for display |
 | GET | `/api/v1/lab/status` | What the controller can do, what it is configured for, and how many protocols and campaigns exist |
 | GET | `/api/v1/models` | List Models |

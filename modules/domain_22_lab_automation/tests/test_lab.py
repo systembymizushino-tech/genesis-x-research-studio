@@ -130,6 +130,9 @@ def test_release_needs_a_different_persons_approval_and_an_unchanged_protocol(cl
     pid = proto["id"]
     sim = client.post(f"/api/v1/lab/protocols/{pid}/dry-run", headers=auth("alice")).json()
     assert sim["ok"] and len(sim["first_steps"]) == 60
+    viewed = client.get(f"/api/v1/lab/protocols/{pid}/simulate", params={"steps": 5}, headers=auth("bob")).json()
+    assert viewed["ok"] and len(viewed["first_steps"]) == 5 and viewed["path"] == sim["path"]
+    assert len(client.get(f"/api/v1/lab/protocols/{pid}", headers=auth("bob")).json()["dry_runs"]) == 1  # viewing records nothing
     draft = client.get(f"/api/v1/lab/protocols/{pid}/script", headers=auth("bob")).json()
     assert not draft["released"] and "DRAFT-NOT-RELEASED" in draft["filename"] and "DRAFT: NOT RELEASED" in draft["text"]
     assert client.get(f"/api/v1/lab/protocols/{pid}/worklist", headers=auth("bob")).json()["count"] == len(proto["protocol"]["wells"]) * 2
@@ -207,5 +210,5 @@ def test_benchmark_workflow_and_sandbox(client):
     assert report["available"] and report["run_id"] == run["id"] and report["label"].startswith("Software test")
     surface = client.get("/api/v1/lab/sandbox/surface", params={"function": "branin", "resolution": 9}, headers=auth("alice")).json()
     assert len(surface["z"]) == 9 and len(surface["z"][0]) == 9
-    trace = client.post("/api/v1/lab/sandbox/run", json={"budget": 8, "initial_points": 4}, headers=auth("alice")).json()
+    trace = client.get("/api/v1/lab/sandbox/run", params={"budget": 8, "initial_points": 4}, headers=auth("alice")).json()
     assert len(trace["y"]) == 8 and trace["regret"][-1] <= trace["regret"][0] and "Synthetic" in trace["note"]

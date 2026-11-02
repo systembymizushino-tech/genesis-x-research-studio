@@ -5,7 +5,7 @@
 - Implementation: **partially implemented** (module version 1.0)
 - Validation: **software tested (no scientific evaluation claimed)**
 - API: `/api/v1/lab`
-- Dashboard: none yet (`/lab` is the next step)
+- Dashboard: `/lab`
 - Source: `modules/domain_22_lab_automation`
 - Manifest: `module.yaml`, configuration: `config.yaml`
 
@@ -86,6 +86,23 @@ genesis-x run lab.optimizer_benchmark
 | Protocols | `protocols` (list and create)<br>`protocols/{id}` with `dry-run`, `script`, `worklist`, `request-release`, `release` |
 | Campaigns | `campaigns` (list and create)<br>`campaigns/{id}` with `suggest`, `observations`, `close` |
 | Optimiser | `benchmark`, `sandbox/surface`, `sandbox/run` |
+| Read-only replay | `protocols/{id}/simulate` (nothing recorded) |
+
+**Dashboard (`/lab`)**
+- **Hologram.** A plate-and-pipette view of the simulated OT-2 deck.
+  - The dry run is replayed: tips leave their racks, the pipette draws from the cold reagent block and the sample tubes, and each well fills in its group's or control's colour.
+  - The eleven interlocks are lights on an arc.
+  - The "Optimiser landscape" view draws the sandbox's test function as a terrain, with the probes the optimiser placed.
+- **Panels:**
+  - an interactive plate map (hovering a well lights it in the hologram) and the per-group position report;
+  - the interlock checklist and the deck and tube loading list;
+  - the dry-run summary with the script to read, copy or download;
+  - the release flow: store a plate for a planned experiment, record a dry run, request release, release once approved;
+  - stored protocols;
+  - campaigns: create, suggest, record, close; best-so-far and model slices;
+  - the benchmark's regret curves;
+  - the optimiser sandbox.
+- **Controls:** the plate format, edge avoidance, the layout seed and the candidate are all page controls.
 
 ## Configuration
 

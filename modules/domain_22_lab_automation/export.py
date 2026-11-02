@@ -192,7 +192,7 @@ class _Pipette:
                 rack.tips_used += 1
                 self.has_tip, self.tip_volume, self.tip_touched, self.tip_source, self.contaminated = True, 0.0, set(), None, False
                 self.tips_used += 1
-                self.robot._log("pick_up_tip", pipette=self.name, rack=rack.label, tip=rack.tips_used)
+                self.robot._log("pick_up_tip", pipette=self.name, labware=rack.var, tip=rack.tips_used)
                 return
         raise SimulationError(f"{self.name} has run out of tips.")
 
@@ -362,8 +362,8 @@ def dry_run(p: PlateProtocol, *, script: str | None = None, cfg: dict[str, Any] 
     counts: dict[str, int] = defaultdict(int)
     for s in robot.steps:
         counts[s["command"]] += 1
-    path = [{"n": s["n"], "command": s["command"], "well": s.get("well"), "labware": s.get("labware"), "volume": s.get("volume")}
-            for s in robot.steps if s["command"] in ("aspirate", "dispense")]
+    path = [{"n": s["n"], "command": s["command"], "well": s.get("well"), "labware": s.get("labware"), "volume": s.get("volume"), "tip": s.get("tip")}
+            for s in robot.steps if s["command"] in ("pick_up_tip", "aspirate", "dispense", "mix", "drop_tip")]
     return {
         "ok": error is None and not mismatches,
         "error": error,

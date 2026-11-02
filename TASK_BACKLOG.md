@@ -4,7 +4,7 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 
 ## Next task
 
-**Domain 22 (V): the `/lab` dashboard.** The backend is done and committed (protocols, interlocks, layouts, export and dry run, approval-gated release, campaigns, optimiser benchmark, `/api/v1/lab`). What remains is the dashboard: a plate-and-pipette hologram that replays the dry run, the interlock checklist, the release flow, campaigns and the benchmark curves.
+**Domain 23 (W): Candidate-to-Development Readiness Model.** For each candidate the platform knows about (AGE-X genes, falsification verdicts, planned and concluded experiments, plate protocols), it assigns a readiness level from the evidence actually linked to it. Every level states the evidence that earned it and what the next level needs. Domains 05, 06 and 07 (target, molecule and safety evidence) are not built, so their criteria show as "no evidence source yet" rather than being scored. Backend, API and dashboard are built together.
 
 Resume (WSL, in the project folder, virtual environment active):
 
@@ -12,14 +12,12 @@ Resume (WSL, in the project folder, virtual environment active):
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate
 PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 208 passed
-genesis-x run lab.optimizer_benchmark
 ```
 
 ## Queue after that
 
 | Priority | Domain | Task | Blocked on |
 |---|---|---|---|
-| 2 | 23 (W) | Candidate-to-Development Readiness Model: readiness levels from the evidence each candidate has | best after 05, 06, 07; a scaffold can start now |
 | 3 | 24 (X) | Research Portfolio Intelligence Engine: hypotheses and programmes, maturity, value of next steps (reuses 08's information gain) | — |
 | 4 | 25 (Y) | Frontier extensions: horizon register with kill criteria; conformal prediction for AGE-X | — |
 | 5 | 12 (L) | Multi-Agent Scientific Debate: proposer, critic and judge over platform evidence, outputs recorded as E0 | an LLM API key; built to that boundary without one |
@@ -45,6 +43,7 @@ genesis-x run lab.optimizer_benchmark
 
 ## Done (most recent first)
 
+- 1 Nov 2026, Domain 22 (V) dashboard `/lab`: plate-and-pipette hologram replaying the dry run, interlock lights, optimiser landscape; plate map, release flow, campaigns, benchmark curves and the optimiser sandbox.
 - 1 Nov 2026, Domain 22 (V) backend: plate protocols with eleven interlocks, randomised 96/384 layouts, qPCR plates from Domain 08 experiments, Opentrons export with a simulated dry run (cross-checked in the Opentrons simulator), release through a reviewer's approval bound to the protocol fingerprint, optimisation campaigns (Latin hypercube, then GP with expected improvement), the `lab.optimizer_benchmark` workflow and `/api/v1/lab`.
 - 1 Nov 2026, Domain 18 (R) slice R-1 (placed above Domain 22 by the owner): nested donor-level cross-validation engine with strict feasibility planning (`genesis_x_validation.nested`) and workflow `reliability.nested_cv`. On the TMS liver data nested tuning is infeasible (4, 3 and 2 donors per stage); the fixed 500-gene result matched both recorded pseudobulk runs exactly; the gene-count sweep is descriptive only. Its `/models` view and `GET /api/v1/benchmarks/nested-cv` followed the same day, when backend and dashboard work were rejoined (D-011).
 - 1 Nov 2026: restructure into the master prompt's layout. 25 `modules/domain_NN_*` folders, 15 shared packages, a manifest, configuration, schemas, tests and examples for every implemented module, a documented spec for every workflow, the 12 required documents, and the reproducibility audit (Domain 19). Every workflow was re-run on the real data (see `TEST_REPORT.md`).

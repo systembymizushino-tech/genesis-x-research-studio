@@ -1,5 +1,30 @@
 # Changelog
 
+## 1 Nov 2026: Domain 22 (V) dashboard, `/lab`
+
+Added:
+
+- `apps/web/src/app/lab/page.tsx`.
+- `components/holo/scenes/Lab.tsx`. The hologram:
+  - the OT-2 deck with the plate, cold reagent block, sample rack and tip racks;
+  - the dry run replayed command by command: tips are taken, the pipette draws and dispenses, and wells fill in their group's or control's colour;
+  - the interlocks as lights on an arc (each clickable for its problems);
+  - an "Optimiser landscape" view of the sandbox function, with the optimiser's probes.
+- `components/LabControls.tsx`:
+  - plate format, edge avoidance, layout seed and candidate;
+  - storing a plate for a planned experiment, recording dry runs, requesting release, releasing;
+  - campaign creation, suggestions, measurements and closing;
+  - the sandbox choices;
+  - the script viewer with download.
+- `components/LabCharts.tsx`: regret curves with interquartile bands, best-so-far and model slices, and the sandbox heatmap with numbered probes, all with hover readouts. Series colours were validated for the dark surface.
+- `app/lab-actions.ts`: server actions for the writes.
+- `lib/labColors.ts`.
+- `/lab` in the Domains menu.
+- API: `GET /api/v1/lab/protocols/{id}/simulate` (a dry run for viewing, not recorded). The sandbox run is now `GET /api/v1/lab/sandbox/run` (it computes and stores nothing), so the read-only snapshot can record it. The dry-run path now includes tip pick-ups, mixes and drops.
+- The snapshot script records `/lab`: every qPCR candidate, both formats, the layout seeds the shuffle button steps through, every sandbox choice, and stored protocols and campaigns.
+
+Tests: 208 passed. The release test also checks that viewing a simulation records nothing.
+
 ## 1 Nov 2026: Domain 22 (V) backend, Human-Supervised Self-Driving Lab Controller
 
 Added (`modules/domain_22_lab_automation/`):

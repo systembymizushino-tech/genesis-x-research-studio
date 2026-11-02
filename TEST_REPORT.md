@@ -1,5 +1,25 @@
 # Test report
 
+## 1 Nov 2026, Domain 22 (V) dashboard `/lab`
+
+**Result: 208 passed, 0 failed, 0 skipped**, in the cloud copy and on the owner's machine (counted below). No test was added. The release test now also checks that `GET .../simulate` returns the same path as a recorded dry run and records nothing.
+
+Dashboard checks, run in the cloud copy against the API on the copy of the owner's database:
+
+- **Build and console:** `npx tsc --noEmit` passed and `npm run build` succeeded. `/lab` (96-well, and 384-well without edges) rendered in the production build with no console errors.
+- **Hologram:** the deck, the replay, the eleven interlock lights and the optimiser landscape were checked by screenshot.
+- **Phone width:** at 390 px the plate map scrolls inside its panel. Page overflow is 2 px, the same as other pages.
+- **Write flow** on a throwaway copy of the database, deleted afterwards (D-007). In the browser, as the dashboard's principal:
+  1. a Domain 08 candidate was planned;
+  2. its 96-well plate was stored ("Draft: interlocks pass");
+  3. a dry run was recorded (645 steps, 92 tips, matches the plan);
+  4. release was requested.
+
+  A separate reviewer key approved it through the API. "Release the approved protocol" then released it, and the page showed the release record and "Download the released script".
+
+  Finding: just after release, the page refreshed in place more slowly than the 3-second check allowed. A fresh load showed the released state.
+- **Pre-existing warning:** a duplicate React key warning ("high") appears in development on `/quantum` as well as `/lab`. It does not come from this change.
+
 ## 1 Nov 2026, Domain 22 (V) backend: Human-Supervised Self-Driving Lab Controller
 
 **Result: 208 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (188 before; 19 new module tests and 1 new example test). On the owner's machine it ran in six batches, counted from JUnit reports: 37 (Domains 18 and 22), 27, 62, 6 and 7 (examples, split), and 69.

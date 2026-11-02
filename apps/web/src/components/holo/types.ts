@@ -251,6 +251,57 @@ export interface ExperimentNode {
   experiment: { id: string; status: string; outcome: "positive" | "negative" | null } | null;
 }
 
+/** Domain V: one labware item on the simulated OT-2 deck. */
+export interface LabDeckItem {
+  name: string;
+  label: string;
+  slot: number | null; // null: on the temperature module
+  kind: "plate" | "tubes" | "tips" | "reservoir";
+  rows: number;
+  cols: number;
+}
+
+/** Domain V: what a plate well is for. */
+export interface LabWell {
+  well: string;
+  role: "sample" | "ntc" | "no_rt" | "positive";
+  assay: string;
+  sample: string | null;
+  group: string | null;
+  replicate: number;
+}
+
+/** Domain V: a source tube and the volume a person loads into it. */
+export interface LabSource {
+  labware: string;
+  well: string;
+  name: string;
+  loadUl: number;
+}
+
+/** Domain V: one dry-run command, compactly: [command, labware, well or tip number, volume]. */
+export type LabMove = ["pick" | "asp" | "disp" | "mix" | "drop", string, string, number];
+
+export interface LabCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  problems: string[];
+  detail: string;
+}
+
+/** Domain V: the optimiser sandbox drawn as a landscape with the probes it placed. */
+export interface LabSurface {
+  label: string;
+  x: number[];
+  y: number[];
+  z: number[][];
+  minimum: number;
+  method: string;
+  initial: number;
+  points: [number, number, number][]; // x, y, value in evaluation order
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -273,6 +324,22 @@ export type SceneSpec =
   | { scene: "graph"; callouts: Callout[]; nodes: GraphNode[]; edges: GraphEdge[]; lineage: { nodes: LineageNode[]; edges: LineageEdge[] }; bridge: { from: string; to: string[] } | null }
   | { scene: "quantum"; callouts: Callout[]; view: QuantumView; curve: QuantumCurve | null; benchmarks: { molecule: string; title: string; qubits: number; accurate: boolean }[] }
   | { scene: "experiments"; callouts: Callout[]; candidates: ExperimentNode[]; resultId: string | null; summary: string }
+  | {
+      scene: "lab";
+      callouts: Callout[];
+      mode: "plate" | "surface";
+      title: string;
+      status: string;
+      format: "96" | "384";
+      deck: LabDeckItem[];
+      temperature: { slot: number; celsius: number } | null;
+      wells: LabWell[];
+      sources: LabSource[];
+      path: LabMove[];
+      checks: LabCheck[];
+      reactionUl: number;
+      surface: LabSurface | null;
+    }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

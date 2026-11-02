@@ -8,7 +8,7 @@ status: partially_implemented
 validation_status: software_tested
 version: '1.0'
 api_namespace: /api/v1/lab
-dashboard: null
+dashboard: /lab
 source:
 - modules/domain_22_lab_automation
 workflows:
@@ -42,8 +42,8 @@ implemented:
 - 'optimisation campaigns: Latin hypercube start, Gaussian process with expected improvement, measurements recorded by people, model slices through the best point'
 - optimiser benchmark against random search on Branin and Hartmann-3 (workflow lab.optimizer_benchmark)
 - optimiser sandbox on test functions
+- '/lab dashboard: plate hologram with the dry run replayed, interlocks, release flow, campaigns and the benchmark'
 gaps:
-- the /lab dashboard (next commit)
 - multichannel pipettes, OT-2 GEN1 and Flex hardware definitions
 - plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation)
 - instrument adapters (deliberately absent; the platform never drives hardware)

@@ -26,7 +26,7 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 | 19 | [Negative results and scientific integrity](../modules/domain_19_scientific_integrity/README.md) | Reproducibility Passport | partially implemented | software tested | `/api/v1/reports` | `/governance` |
 | 20 | [Privacy, security, ethics and governance](../modules/domain_20_governance/README.md) | Policy-Aware Execution Gateway | partially implemented | software tested | `/api/v1/governance` | `/governance` |
 | 21 | [Compute infrastructure and MLOps](../modules/domain_21_mlops/README.md) | Compute Broker | partially implemented | software tested | `/api/v1/workflows` | `/workflows` |
-| 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | partially implemented | software tested | `/api/v1/lab` | — |
+| 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | partially implemented | software tested | `/api/v1/lab` | `/lab` |
 | 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | planned | not started | `/api/v1/manufacturing` | — |
 | 24 | [Research orchestration and decision intelligence](../modules/domain_24_research_orchestration/README.md) | Research Portfolio Intelligence Engine | partially implemented | software tested | `/api/v1/system` | `/` |
 | 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | planned | not started | `/api/v1/frontier` | — |
@@ -165,8 +165,9 @@ Gaps: Compute Broker with GPU, cloud and quantum backends; resource quotas and c
 - optimisation campaigns: Latin hypercube start, Gaussian process with expected improvement, measurements recorded by people, model slices through the best point
 - optimiser benchmark against random search on Branin and Hartmann-3 (workflow lab.optimizer_benchmark)
 - optimiser sandbox on test functions
+- /lab dashboard: plate hologram with the dry run replayed, interlocks, release flow, campaigns and the benchmark
 
-Gaps: the /lab dashboard (next commit); multichannel pipettes, OT-2 GEN1 and Flex hardware definitions; plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation); instrument adapters (deliberately absent; the platform never drives hardware); importing qPCR instrument exports (Cq values) back into the Domain 08 closed loop; constraints and costs in campaign optimisation (batch suggestions after the start, infeasible regions).
+Gaps: multichannel pipettes, OT-2 GEN1 and Flex hardware definitions; plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation); instrument adapters (deliberately absent; the platform never drives hardware); importing qPCR instrument exports (Cq values) back into the Domain 08 closed loop; constraints and costs in campaign optimisation (batch suggestions after the start, infeasible regions).
 
 ### 24 Research orchestration and decision intelligence
 

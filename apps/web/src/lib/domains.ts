@@ -26,6 +26,7 @@ export const DOMAIN_GROUPS: DomainGroup[] = [
     pages: [
       { domain: "H", label: "Experiment value", href: "/experiments", blurb: "Which experiment teaches the most per unit cost" },
       { domain: "I", label: "Quantum bench", href: "/quantum", blurb: "Simulated VQE against classical chemistry" },
+      { domain: "V", label: "Lab controller", href: "/lab", blurb: "Plates checked by interlocks, a simulated robot, release by approval" },
     ],
   },
   {

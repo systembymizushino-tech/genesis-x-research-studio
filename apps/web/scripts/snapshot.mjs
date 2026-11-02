@@ -16,12 +16,16 @@ const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
 const recording = path.join(root, "snapshot", "api.recording.json");
 const output = path.join(root, "snapshot", "api.json");
 
-const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/governance"];
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/lab", "/governance"];
 // Example connections offered on the knowledge page (keep in step with PATH_EXAMPLES in src/app/knowledge/page.tsx).
 const PATH_EXAMPLES = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
 // Bond lengths the quantum slider can reach (0.40 to 3.00 Å in its 0.05 Å steps), so it works in the snapshot.
 const BOND_LENGTHS = Array.from({ length: 53 }, (_, i) => (0.4 + 0.05 * i).toFixed(2));
 // Well-known ageing genes, looked up in addition to every gene AGE-X selected in all folds.
+// Lab page: layout seeds the "Shuffle the layout" button steps through from 42 (keep in step with PlateControls).
+const LAB_SEEDS = [42, 2611, 6522, 7731];
+// Optimiser sandbox choices offered on the lab page (keep in step with SandboxControls).
+const SANDBOX = ["branin", "hartmann3"].flatMap((fn) => ["gp_ei", "random"].flatMap((method) => [7, 21, 42].map((seed) => `fn=${fn}&method=${method}&sseed=${seed}`)));
 const EXTRA_GENES = ["Cdkn2a", "Cdkn1a", "Trp53", "Sirt1", "Sirt6", "Mtor", "Igf1r", "Foxo3", "Lmna", "Tert", "Apoe", "Kl", "Ghr", "Pappa"];
 
 const LOCAL_PATH = /([A-Za-z]:\\[^\s"'<>]+|\/(?:mnt|home|Users|sessions|tmp|root|private)\/[^\s"'<>]+)/g;
@@ -77,6 +81,10 @@ async function main() {
     const kg = await fetch(`${API}/api/v1/knowledge-graph/agex`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const lineage = await fetch(`${API}/api/v1/knowledge-graph/lineage`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const molecules = await fetch(`${API}/api/v1/quantum/molecules`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const value = await fetch(`${API}/api/v1/experiments/value`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const protocols = await fetch(`${API}/api/v1/lab/protocols`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const campaigns = await fetch(`${API}/api/v1/lab/campaigns`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const qpcr = (value.candidates ?? []).filter((c) => c.kind === "qpcr_age_comparison").map((c) => c.id);
     const pages = [
       ...PAGES,
       ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`),
@@ -84,6 +92,12 @@ async function main() {
       ...(lineage.nodes ?? []).map((n) => `/knowledge?trace=${encodeURIComponent(n.id)}`),
       ...PATH_EXAMPLES.map(([from, to]) => `/knowledge?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
       ...(molecules.items ?? []).flatMap((m) => [`/quantum?molecule=${encodeURIComponent(m.id)}`, ...BOND_LENGTHS.map((r) => `/quantum?molecule=${encodeURIComponent(m.id)}&r=${r}`)]),
+      ...qpcr.slice(1).map((id) => `/lab?candidate=${encodeURIComponent(id)}`),
+      ...LAB_SEEDS.flatMap((seed) => [`/lab?seed=${seed}`, `/lab?format=384&seed=${seed}`, `/lab?format=384&edges=1&seed=${seed}`]).filter((p) => p !== "/lab?seed=42"),
+      "/lab?edges=1", "/lab?view=optimiser",
+      ...SANDBOX.map((q) => `/lab?${q}`), ...SANDBOX.map((q) => `/lab?view=optimiser&${q}`),
+      ...(protocols.items ?? []).map((p) => `/lab?protocol=${encodeURIComponent(p.id)}`),
+      ...(campaigns.items ?? []).map((c) => `/lab?campaign=${encodeURIComponent(c.id)}`),
     ];
     let done = 0;
     for (const page of pages) {
