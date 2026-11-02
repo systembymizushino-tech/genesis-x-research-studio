@@ -4,26 +4,66 @@ number: 25
 id: Y
 name: Frontier research extensions
 additional_module: null
-status: planned
-validation_status: not_started
-version: '0.0'
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
 api_namespace: /api/v1/frontier
-dashboard: null
+dashboard: /frontier
 source:
 - modules/domain_25_frontier_research
-workflows: []
-schemas: []
-config: null
-tests: []
-example: null
-datasets: []
-dependencies: []
-implemented: []
+- packages/genesis_x_validation/conformal.py
+workflows:
+- frontier.conformal_agex
+- frontier.horizon_review
+schemas:
+- 'schemas.py: ConformalReport, HorizonReview'
+config: config.yaml
+tests:
+- modules/domain_25_frontier_research/tests
+example: examples/example_workflow.py
+datasets:
+- name: tms_liver_smartseq2
+  status: registered
+  note: hepatocyte pseudobulk, one profile per donor (9 donors)
+dependencies:
+- name: Domain 02 model-fitting pipeline
+  status: available
+  note: out-of-fold class probabilities for conformal sets come from the same pipeline as the AGE-X classifier
+- name: outputs of Domains 04, 09 and 22
+  status: available
+  note: falsification verdicts, the quantum advantage report and the optimiser benchmark and campaigns feed the horizon criteria
+- name: Domains 10 and 12
+  status: missing
+  note: the digital twin and debate criteria have no source until those domains are built
+implemented:
+- 'a horizon register (horizon.yaml): seven frontier directions, each with a question, advance criteria and kill criteria'
+- criteria evaluated against the platform's records as met, not met, triggered, not triggered, no source or needs a person, each citing its record
+- a review flag when every kill criterion triggers or every advance criterion is met; statuses change only when a person edits the register
+- 'conformal prediction engine (packages/genesis_x_validation/conformal.py): split and leave-one-out cross-conformal sets, LAC and APS scores, the finite-sample threshold rule and a Clopper-Pearson interval for observed coverage'
+- 'workflow frontier.conformal_agex: a stage set for each held-out AGE-X donor at each error rate, stating where nine donors are too few'
+- workflow frontier.horizon_review (dated review with a passport)
+- 'API /api/v1/frontier (horizon, per entry, conformal report, calibration size)'
+- '/frontier dashboard: the frontier constellation hologram, criteria per entry, conformal sets per donor and coverage against the error rate'
 gaps:
-- 'Frontier research extensions: everything; see the master prompt''s Domain 25 list'
+- literature-driven horizon scanning (needs a literature source; criteria read only this platform's records)
+- conformal sets for other classifiers and regression (only the AGE-X donor classifier is wired)
+- Mondrian (class-conditional) conformal sets, which need more donors per class than exist
+- frontier directions that need Domains 10, 12 and organoid data stay without a source
 known_limitations:
-- 'Not implemented: /api/v1/frontier answers 501 module_not_implemented.'
+- With 9 donors, each cross-conformal set is calibrated on 8 scores; at alpha = 0.10 the threshold is infinite and every set holds every stage.
+- Coverage is marginal over exchangeable donors and its estimate from 9 donors is very uncertain.
+- Non-randomised APS can give a near-certain donor an empty set; it is reported and counted as a miss, never padded.
+- Horizon criteria read only this platform's records; nothing from outside literature is scored.
 acceptance:
-- criterion: Module implemented and tested
-  result: not_evaluated
-  evidence: ''
+- criterion: Split-conformal sets keep at least 1 - alpha coverage on exchangeable synthetic data, and not much more
+  result: passed
+  evidence: modules/domain_25_frontier_research/tests/test_frontier.py
+- criterion: Below the minimum calibration size the threshold is infinite and the report says so instead of giving a small set
+  result: passed
+  evidence: modules/domain_25_frontier_research/tests/test_frontier.py
+- criterion: A horizon criterion without a source or needing a person is never scored, and a manual kill criterion blocks an automatic flag
+  result: passed
+  evidence: modules/domain_25_frontier_research/tests/test_frontier.py
+- criterion: On the TMS liver data, the conformal report matches the leave-one-donor-out predictions (9 donors, finite sets only at alpha 0.2 and 0.3)
+  result: passed
+  evidence: TEST_REPORT.md

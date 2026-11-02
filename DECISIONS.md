@@ -65,3 +65,9 @@ On 1 Nov 2026 the owner ended the split in which a second assistant would build 
 Domain 22 stores plate protocols as `Experiment(kind="plate_protocol")` and optimisation campaigns as `Experiment(kind="optimization_campaign")`, with measurements as `Observation` rows. The existing tables and their audit trail already fit, so no migration was needed. Release goes through the governance approvals: the approval's scope holds the protocol's SHA-256 fingerprint, release refuses if the fingerprint changed, and only a released protocol's script carries a release header. Drafts stay readable and dry-runnable, because a reviewer has to read the script to approve it.
 
 The dry run executes the exported script itself, not a parallel model of it, against a simulated robot in a namespace that allows only `import opentrons`. A script that drifts from the plan therefore fails the dry run. The official Opentrons simulator is used as an outside cross-check in a separate environment (`TEST_REPORT.md`), not as a platform dependency: it pins older pydantic versions than the platform uses.
+
+## D-013: Horizon statuses are decisions; conformal sets are never adjusted to look better
+
+Domain 25's register (`horizon.yaml`) holds each frontier direction's status. The platform evaluates the advance and kill criteria and raises a review flag, but only a person changes a status, by editing the file, so the change is reviewed like code. Criteria whose source domain is not built are `no_source`, and manual criteria are `needs_person`; neither is ever scored.
+
+Conformal sets are reported as computed. Below the minimum calibration size the threshold is infinite and every set is full; that is shown, not hidden behind a smaller heuristic set. A non-randomised APS set can be empty; it is counted as a miss rather than padded with the top label. Coverage from nine donors is always shown with its interval.

@@ -1,0 +1,98 @@
+# Domain 25 (Y): the horizon register. Frontier directions the platform watches, each with what would
+# advance it and what would retire it (kill criteria). Criteria of a known kind are evaluated against the
+# platform's own records; "manual" criteria need a person and are never scored automatically.
+#
+# short: the label shown in the hologram.
+# status: proposed | watching | exploring | paused | retired | adopted. Statuses are decisions: the
+# platform proposes, a person changes them here (the change is reviewed in version control like code).
+schema_version: "1.0"
+entries:
+  - id: quantum_molecular_advantage
+    title: Quantum advantage for molecular simulation
+    short: Quantum advantage
+    field: quantum computing
+    domains: [9]
+    status: proposed
+    question: Would a quantum algorithm beat the best classical method on the molecules this platform cares about?
+    advance_when:
+      - {kind: quantum_advantage_found, text: "A platform benchmark where a quantum method beats the best classical method at equal accuracy"}
+    kill_when:
+      - {kind: quantum_no_advantage, text: "Exact classical methods solve every platform benchmark and none shows a quantum advantage", scope: "benchmarks run on this platform"}
+    notes: The suite uses an exact noiseless simulator, the most favourable case for the quantum method (DECISIONS D-004).
+
+  - id: single_cell_ageing_clock
+    title: Age-stage classifiers from single-cell transcriptomes
+    short: Ageing clock
+    field: ageing biology
+    domains: [2, 4]
+    status: proposed
+    question: Does AGE-X's donor-level age-stage signal generalise to new donors and cohorts?
+    advance_when:
+      - {kind: falsification_survived, test: label_permutation_accuracy, text: "Accuracy beats shuffled age labels across donors"}
+      - {kind: falsification_survived, test: independent_replication, text: "The classifier holds up in an independent cohort"}
+    kill_when:
+      - {kind: falsification_falsified, test: label_permutation_stability, text: "The every-fold gene list is no better than shuffled labels"}
+      - {kind: falsification_falsified, test: independent_replication, text: "The classifier fails in an independent cohort"}
+    notes: Kill criteria are combined with "all"; the first is evidence against the gene signature, the second would be against the classifier itself.
+
+  - id: closed_loop_lab_optimisation
+    title: Closed-loop (self-driving) optimisation of lab conditions
+    short: Self-driving lab
+    field: laboratory automation
+    domains: [22, 8]
+    status: proposed
+    question: Does Bayesian optimisation find better assay conditions with fewer runs than people or random choice?
+    advance_when:
+      - {kind: optimizer_beats_random, text: "The campaign optimiser beats random search on every benchmark function"}
+      - {kind: campaign_improves, min_measurements: 5, text: "A real campaign with at least 5 measurements improves on its starting design"}
+    kill_when:
+      - {kind: campaign_no_improvement, text: "A completed real campaign ends no better than its Latin hypercube start"}
+
+  - id: conformal_donor_level
+    title: Conformal prediction sets for donor-level classifiers
+    short: Conformal sets
+    field: statistics
+    domains: [18, 25]
+    status: proposed
+    question: Can AGE-X give each new donor a stage set with a guaranteed error rate?
+    advance_when:
+      - {kind: conformal_finite, alpha: 0.10, text: "Enough donors that 90% sets are finite (at least 10)"}
+    kill_when:
+      - {kind: manual, text: "Coverage on an independent cohort falls below target beyond its uncertainty"}
+
+  - id: ai_scientist_debate
+    title: Multi-agent AI scientist debate over platform evidence
+    short: AI scientist debate
+    field: AI for science
+    domains: [12]
+    status: proposed
+    question: Do proposer-critic-judge debates produce claims that survive falsification more often than single-pass proposals?
+    advance_when:
+      - {kind: module_built, domain: 12, text: "Domain 12 is built, with debates recorded as E0 claims"}
+      - {kind: manual, text: "Debate claims survive pre-registered falsification more often than a single-pass baseline"}
+    kill_when:
+      - {kind: manual, text: "Debate claims survive no more often than the baseline over a pre-registered set"}
+
+  - id: liver_digital_twin
+    title: Digital twins of ageing liver physiology
+    short: Liver digital twin
+    field: simulation
+    domains: [10]
+    status: proposed
+    question: Can a mechanistic model reproduce the age-stage differences AGE-X sees?
+    advance_when:
+      - {kind: module_built, domain: 10, text: "Domain 10 is built and a curated model is imported with a credibility assessment"}
+    kill_when:
+      - {kind: manual, text: "No curated model reproduces the observed differences within its stated uncertainty"}
+
+  - id: organoid_ageing_models
+    title: Liver organoids as ageing models
+    short: Ageing organoids
+    field: experimental systems
+    domains: [8, 22]
+    status: proposed
+    question: Do organoids from old and young donors keep the age-stage differences seen in tissue?
+    advance_when:
+      - {kind: manual, text: "Organoid qPCR for the AGE-X candidates reproduces the tissue direction in a pre-registered experiment"}
+    kill_when:
+      - {kind: manual, text: "Age differences vanish within the first passages in a pre-registered experiment"}

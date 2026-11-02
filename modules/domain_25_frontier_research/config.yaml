@@ -1,0 +1,14 @@
+# Domain 25 (Y, Frontier research extensions) configuration.
+register: horizon.yaml                 # the horizon register (statuses change only by editing it)
+workflows:
+  frontier.conformal_agex:
+    label_column: development_stage
+    group_column: donor_id
+    gene_column: feature_name
+    cell_type_column: cell_type
+    cell_type: hepatocyte
+    max_features: 500                  # the pre-specified AGE-X gene count (no tuning)
+    seed: 42
+    alphas: [0.1, 0.2, 0.3]            # error rates whose sets are reported
+    scores: [lac, aps]
+  frontier.horizon_review: {}

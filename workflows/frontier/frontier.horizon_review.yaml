@@ -1,0 +1,29 @@
+id: frontier.horizon_review
+version: '1.0'
+title: 'Horizon register review: advance and kill criteria against the records'
+module: modules/domain_25_frontier_research
+master_prompt_workflow: Domain 25 (horizon scanning with kill criteria)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_25_frontier_research/config.yaml (register file)
+  names: []
+steps:
+- review
+outputs:
+- file: horizon-review.json
+  result_type: frontier_horizon_review
+  schema: modules/domain_25_frontier_research/schemas.py:HorizonReview
+- file: reproducibility-passport.json (register file with SHA-256, environment, code version, what it establishes and does not)
+dependencies:
+- 'optional: the quantum advantage report, the falsification battery, the optimiser benchmark, optimisation campaigns, the conformal report, the module registry'
+validation_requirements:
+- A criterion whose source domain is not built is no_source, never met or triggered.
+- Manual criteria are needs_person and never scored.
+- A review flag never changes an entry's status; only an edit to horizon.yaml does.
+failure_handling:
+- A register with duplicate ids, an unknown status or an entry without both kinds of criteria is refused before evaluation.
+- A missing source leaves its criteria at no_source; the review still completes.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- The passport records the register file's SHA-256, so a review can be tied to the register version it read.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

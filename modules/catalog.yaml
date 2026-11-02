@@ -98,7 +98,7 @@ domains:
   - {id: V, number: 22, name: "Laboratory automation", status: partially_implemented, location: modules/domain_22_lab_automation, api_namespace: lab, additional_module: Human-Supervised Self-Driving Lab Controller, layer: L4}
   - {id: W, number: 23, name: "Product, manufacturing and therapeutic development", status: partially_implemented, location: modules/domain_23_manufacturing, api_namespace: manufacturing, additional_module: Candidate-to-Development Readiness Model, layer: L4}
   - {id: X, number: 24, name: "Research orchestration and decision intelligence", status: partially_implemented, location: modules/domain_24_research_orchestration, api_namespace: system, additional_module: Research Portfolio Intelligence Engine, layer: L1}
-  - {id: Y, number: 25, name: "Frontier research extensions", status: planned, location: modules/domain_25_frontier_research, api_namespace: frontier, additional_module: null, layer: L5}
+  - {id: Y, number: 25, name: "Frontier research extensions", status: partially_implemented, location: modules/domain_25_frontier_research, api_namespace: frontier, additional_module: null, layer: L5}
 
 baseline:
   # Components that existed before the 2026-10-30 rebuild (see docs/validation/AGE_X_HISTORY.md).

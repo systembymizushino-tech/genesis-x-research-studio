@@ -605,3 +605,28 @@ body.exploring .holo-layer { z-index: 4; opacity: 1 !important; }
 .next-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; justify-content: space-between; }
 .next-list .next-head { justify-content: flex-start; }
 .lane-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+
+/* Frontier (Domain 25): horizon criteria and conformal stage sets. */
+.frontier-sub { font-size: 0.86rem; font-weight: 600; color: var(--ink-dim); margin: 0 0 8px; }
+.frontier-crits { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.frontier-crit { padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 10px; background: rgba(1, 4, 12, 0.35); }
+.frontier-crit p { margin: 6px 0 0; }
+.frontier-crit .next-head { justify-content: flex-start; }
+.frontier-crit.s-triggered { border-color: rgba(255, 90, 120, 0.45); box-shadow: inset 3px 0 0 var(--fault); }
+.frontier-crit.s-met { border-color: rgba(99, 245, 255, 0.4); box-shadow: inset 3px 0 0 var(--beam); }
+.frontier-crit.s-no_source { border-style: dashed; border-color: rgba(160, 140, 255, 0.5); }
+.frontier-ref { font-size: 0.72rem; margin-right: 6px; overflow-wrap: anywhere; }
+.frontier-sets { position: relative; } /* keeps screen-reader labels inside the scrolling panel */
+.frontier-sets td.frontier-td { text-align: center; padding: 6px 4px; }
+.frontier-chip { display: inline-block; min-width: 46px; padding: 3px 6px; border-radius: 7px; font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--ink-faint); border: 1px solid transparent; }
+.frontier-chip.in { color: var(--void); background: var(--beam); box-shadow: 0 0 10px rgba(99, 245, 255, 0.35); }
+.frontier-chip.truth { border-color: var(--beam-hot); outline: 1px solid rgba(217, 253, 255, 0.5); outline-offset: 2px; }
+.frontier-chip.truth:not(.in) { color: var(--fault); border-color: var(--fault); outline-color: rgba(255, 90, 120, 0.5); }
+.frontier-miss { color: var(--amber); }
+.frontier-calc { display: grid; gap: 10px; align-content: start; }
+.frontier-calc label { display: grid; gap: 8px; }
+.frontier-calc input[type="range"] { width: 100%; accent-color: var(--beam); }
+.frontier-calc p { margin: 0; }
+.tone-text-live { color: var(--beam); }
+.tone-text-fault { color: var(--fault); }
+@media (prefers-reduced-motion: reduce) { .frontier-chip.in { box-shadow: none; } }

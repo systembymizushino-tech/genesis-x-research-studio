@@ -152,6 +152,7 @@ SCHEMA_MODULES = (
     "modules.domain_22_lab_automation.schemas",
     "modules.domain_23_manufacturing.schemas",
     "modules.domain_24_research_orchestration.schemas",
+    "modules.domain_25_frontier_research.schemas",
 )
 
 

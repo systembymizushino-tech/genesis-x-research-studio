@@ -16,7 +16,7 @@ const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
 const recording = path.join(root, "snapshot", "api.recording.json");
 const output = path.join(root, "snapshot", "api.json");
 
-const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/lab", "/readiness", "/portfolio", "/governance"];
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/lab", "/readiness", "/portfolio", "/frontier", "/governance"];
 // Example connections offered on the knowledge page (keep in step with PATH_EXAMPLES in src/app/knowledge/page.tsx).
 const PATH_EXAMPLES = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
 // Bond lengths the quantum slider can reach (0.40 to 3.00 Å in its 0.05 Å steps), so it works in the snapshot.
@@ -86,6 +86,8 @@ async function main() {
     const campaigns = await fetch(`${API}/api/v1/lab/campaigns`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const qpcr = (value.candidates ?? []).filter((c) => c.kind === "qpcr_age_comparison").map((c) => c.id);
     const readiness = await fetch(`${API}/api/v1/manufacturing/readiness/live`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const horizon = await fetch(`${API}/api/v1/frontier/horizon`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const conformal = await fetch(`${API}/api/v1/frontier/conformal`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const pages = [
       ...PAGES,
       ...genes.map((g) => `/genome?gene=${encodeURIComponent(g)}`),
@@ -100,6 +102,8 @@ async function main() {
       ...(protocols.items ?? []).map((p) => `/lab?protocol=${encodeURIComponent(p.id)}`),
       ...(campaigns.items ?? []).map((c) => `/lab?campaign=${encodeURIComponent(c.id)}`),
       ...(readiness.candidates ?? []).slice(1).map((c) => `/readiness?gene=${encodeURIComponent(c.symbol)}`),
+      ...(horizon.entries ?? []).map((e) => `/frontier?entry=${encodeURIComponent(e.id)}`),
+      ...(conformal.alphas ?? []).flatMap((a) => (conformal.scores ?? []).map((s) => `/frontier?alpha=${a}&score=${s}`)),
     ];
     let done = 0;
     for (const page of pages) {

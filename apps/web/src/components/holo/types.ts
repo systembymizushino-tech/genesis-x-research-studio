@@ -328,6 +328,36 @@ export interface PortfolioLane {
   items: PortfolioBead[];
 }
 
+/** Domain Y: one horizon-register entry as a star; its criteria orbit it. */
+export type FrontierStatus = "met" | "not_met" | "triggered" | "not_triggered" | "no_source" | "needs_person";
+
+export interface FrontierCriterion {
+  side: "advance" | "kill";
+  text: string;
+  status: FrontierStatus;
+  summary: string;
+}
+
+export interface FrontierStar {
+  id: string;
+  title: string;
+  short: string;
+  field: string;
+  domains: number[];
+  flag: "kill_criteria_triggered" | "advance_criteria_met" | null;
+  criteria: FrontierCriterion[];
+}
+
+/** Domain Y: one held-out donor's conformal set at the selected error rate and score. */
+export interface FrontierDonor {
+  id: string;
+  label: string;
+  set: string[];
+  covered: boolean;
+  finite: boolean;
+  probabilities: Record<string, number>;
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -368,6 +398,7 @@ export type SceneSpec =
     }
   | { scene: "readiness"; callouts: Callout[]; towers: ReadinessTower[]; rungs: string[]; blockerLevel: number | null; blockerLabel: string | null }
   | { scene: "portfolio"; callouts: Callout[]; lanes: PortfolioLane[]; headline: string | null }
+  | { scene: "frontier"; callouts: Callout[]; stars: FrontierStar[]; donors: FrontierDonor[]; classes: string[]; needed: number | null; alphaLabel: string }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

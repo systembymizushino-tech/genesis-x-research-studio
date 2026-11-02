@@ -18,6 +18,7 @@ export const DOMAIN_GROUPS: DomainGroup[] = [
     title: "Decisions",
     pages: [
       { domain: "X", label: "Portfolio", href: "/portfolio", blurb: "Where the next unit of effort should go, lane by lane" },
+      { domain: "Y", label: "Frontier", href: "/frontier", blurb: "Frontier directions with kill criteria, and conformal sets for AGE-X donors" },
     ],
   },
   {

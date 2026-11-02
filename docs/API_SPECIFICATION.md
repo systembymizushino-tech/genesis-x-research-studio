@@ -44,7 +44,7 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | `/benchmarks` | 18 | implemented |
 | `/lab` | 22 | implemented |
 | `/manufacturing` | 23 | implemented |
-| `/frontier` | 25 | planned: answers 501 module_not_implemented |
+| `/frontier` | 25 | implemented |
 | `/omics` | 01 | planned: answers 501 module_not_implemented |
 <!-- /generated -->
 
@@ -86,6 +86,10 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/experiments/{experiment_id}` | Get Experiment |
 | POST | `/api/v1/experiments/{experiment_id}/conclude` | Run the pre-registered test, update the belief by Bayes' rule and attach the outcome to the claim as experimental evidence |
 | POST | `/api/v1/experiments/{experiment_id}/observations` | Record measurements; non-finite values are kept but marked failed and left out of analysis |
+| GET | `/api/v1/frontier/conformal` | The newest AGE-X conformal evaluation (workflow frontier.conformal_agex) |
+| GET | `/api/v1/frontier/conformal/calibration-size` | How many calibration items split conformal needs before its threshold is finite at this error rate |
+| GET | `/api/v1/frontier/horizon` | Every horizon entry with its advance and kill criteria evaluated against the records now. Stores nothing |
+| GET | `/api/v1/frontier/horizon/{entry_id}` | Horizon Entry |
 | GET | `/api/v1/genomics/agex-genes` | AGE-X's most stable genes (selected in every fold by default), placed on the mouse genome, with the latest enrichment |
 | GET | `/api/v1/genomics/agex-genes/{symbol}` | How often AGE-X's gene-stability audit selected one gene (0 when it was never selected) |
 | GET | `/api/v1/genomics/aging-genes` | Aging Genes |

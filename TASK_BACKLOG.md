@@ -4,28 +4,24 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 
 ## Next task
 
-**Domain 25 (Y): Frontier extensions.** Two parts:
-- **Horizon register:** frontier ideas (organoid intelligence, whole-cell models, quantum biology and so on), each with an explicit status, the evidence that would move it forward and kill criteria that would retire it.
-- **Conformal prediction for AGE-X:** built where the donor counts allow it. With 4, 3 and 2 donors per stage, donor-level calibration is too small for informative 90% sets, so it starts on synthetic designs, as R-1 did.
+**Domain 12 (L): Multi-Agent Scientific Debate.** A proposer, a critic and a judge argue over platform evidence, and the outputs are recorded as E0 claims. Built up to the boundary of an LLM key: the debate protocol, the evidence packets, the transcript schema, scoring rules and the dashboard. Without a key, nothing pretends to be a model's answer.
 
-Backend, API and dashboard are built together.
-
-After 25, the queue continues with Domain 12 (multi-agent debate, to the boundary of an LLM key) and Domain 15 (DBTL registry and construct checks).
+After 12, the queue continues with Domain 15 (DBTL registry and construct checks).
 
 Resume (WSL, in the project folder, virtual environment active):
 
 ```bash
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate
-PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 219 passed
-genesis-x run portfolio.review
+PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 229 passed
+genesis-x run frontier.horizon_review
+genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2
 ```
 
 ## Queue after that
 
 | Priority | Domain | Task | Blocked on |
 |---|---|---|---|
-| 5 | 12 (L) | Multi-Agent Scientific Debate: proposer, critic and judge over platform evidence, outputs recorded as E0 | an LLM API key; built to that boundary without one |
 | 6 | 15 (O) | DBTL Registry: construct checks (GC, restriction sites, repeats), codon optimisation | a GENCODE CDS entry in `datasets/manifest.yaml` |
 | 7 | 05 (E) | Target Readiness Scorecard | owner's tier-2 download registered (Open Targets, HPA, GTEx) |
 | 8 | 14 (N) | Clinical Evidence Bridge | tier 2 (TMS all tissues, GTEx, HPA) |
@@ -41,6 +37,7 @@ genesis-x run portfolio.review
 
 ## Owner actions pending
 
+- Run the Domain 25 workflows on this machine's own records (the recorded runs were made on the cloud copy): `genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2`, then `genesis-x run frontier.horizon_review`. Expect informative sets only at α 0.2 and 0.3, and the quantum entry flagged for review.
 - Rerun R-1 on this machine's own database, so the passport records this machine's commit (the recorded run was made on the cloud copy): `genesis-x run reliability.nested_cv --dataset tms_liver_smartseq2`, or, with the API running, `POST /api/v1/workflows/runs` with `{"workflow_id": "reliability.nested_cv", "inputs": {"dataset_version_id": "dsv_03h58g5kztsz73hrlq2mgx83z"}}`. Expect `nested_tuning_infeasible` and a fixed 500-gene check that matches the recorded pseudobulk runs.
 - Register the tier-2 download (`genesis-x data fetch`, then registration) so 05, 14, 17 and 16 can start.
 - On this machine, before the next local run: `pip install -r requirements/lock.txt` (adds pyscf), `genesis-x db upgrade` (migration 0002), restart the API, then run the new workflows (`causal.falsification_battery`, `knowledge.build_reference_graph` after `genesis-x data fetch hetionet,hetionet_nodes`, `quantum.advantage_verification`, `experiments.value_ranking`).
@@ -48,6 +45,10 @@ genesis-x run portfolio.review
 
 ## Done (most recent first)
 
+- 2 Nov 2026, Domain 25 (Y): Frontier research extensions.
+  - The horizon register: seven frontier directions with advance and kill criteria evaluated against the records; review flags, never automatic status changes.
+  - A conformal prediction engine and `frontier.conformal_agex`: per-donor stage sets for AGE-X. With 9 donors, informative sets exist only at α ≥ 0.2; 90% sets need 10 donors.
+  - `/api/v1/frontier` and the `/frontier` constellation hologram with the donor strip.
 - 1 Nov 2026, Domain 24 (X): Research Portfolio Intelligence Engine.
   - A decision board in five lanes (waiting on a person, integrity, experiments worth running, evidence gaps, data that would unblock the most). Each lane is ordered by its own measure, and lanes are ordered by a stated policy.
   - A programme view of all 25 domains and the hypothesis registry.

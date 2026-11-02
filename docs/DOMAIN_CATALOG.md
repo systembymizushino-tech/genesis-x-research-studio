@@ -29,7 +29,7 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 | 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | partially implemented | software tested | `/api/v1/lab` | `/lab` |
 | 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | partially implemented | software tested | `/api/v1/manufacturing` | `/readiness` |
 | 24 | [Research orchestration and decision intelligence](../modules/domain_24_research_orchestration/README.md) | Research Portfolio Intelligence Engine | partially implemented | software tested | `/api/v1/system` | `/` |
-| 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | planned | not started | `/api/v1/frontier` | — |
+| 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | partially implemented | software tested | `/api/v1/frontier` | `/frontier` |
 
 ## What each implemented domain does today
 
@@ -194,6 +194,19 @@ Gaps: target tractability, safety, synthesis (CMC), IP and regulatory criteria n
 
 Gaps: project manager views (owners, deadlines, resources); cross-lane prioritisation with explicit costs (deliberately absent until costs exist for every lane); natural-language research interface; frontend component tests.
 
+### 25 Frontier research extensions
+
+- a horizon register (horizon.yaml): seven frontier directions, each with a question, advance criteria and kill criteria
+- criteria evaluated against the platform's records as met, not met, triggered, not triggered, no source or needs a person, each citing its record
+- a review flag when every kill criterion triggers or every advance criterion is met; statuses change only when a person edits the register
+- conformal prediction engine (packages/genesis_x_validation/conformal.py): split and leave-one-out cross-conformal sets, LAC and APS scores, the finite-sample threshold rule and a Clopper-Pearson interval for observed coverage
+- workflow frontier.conformal_agex: a stage set for each held-out AGE-X donor at each error rate, stating where nine donors are too few
+- workflow frontier.horizon_review (dated review with a passport)
+- API /api/v1/frontier (horizon, per entry, conformal report, calibration size)
+- /frontier dashboard: the frontier constellation hologram, criteria per entry, conformal sets per donor and coverage against the error rate
+
+Gaps: literature-driven horizon scanning (needs a literature source; criteria read only this platform's records); conformal sets for other classifiers and regression (only the AGE-X donor classifier is wired); Mondrian (class-conditional) conformal sets, which need more donors per class than exist; frontier directions that need Domains 10, 12 and organoid data stay without a source.
+
 ## Planned domains and what they wait for
 
 | # | Domain | Waiting for |
@@ -208,7 +221,6 @@ Gaps: project manager views (owners, deadlines, resources); cross-lane prioritis
 | 15 | Synthetic biology and cellular engineering | GENCODE coding sequences (missing) |
 | 16 | Evolution, microbiome and exposome | Alliance orthology and CTD (missing) |
 | 17 | Resistance and systems-level treatment design | STRING (tier 2) (missing) |
-| 25 | Frontier research extensions | nothing external |
 
 ## Starting a planned domain
 

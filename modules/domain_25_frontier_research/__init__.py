@@ -1,8 +1,10 @@
-"""Domain 25 (Y): Frontier research extensions. Status: planned.
+"""Domain 25 (Y): Frontier research extensions.
 
-Not implemented: /api/v1/frontier answers 501 module_not_implemented with this domain's registry entry.
-What it waits for is in module.yaml (dependencies); its place in the queue is in TASK_BACKLOG.md.
+Implemented: a horizon register of frontier directions, each with advance and kill criteria evaluated
+against the platform's own records (``horizon.py``, ``horizon.yaml``), and conformal prediction sets for
+AGE-X at the donor level with its sample-size limit stated (``conformal_agex.py``, built on
+``genesis_x_validation.conformal``).
 """
 MODULE_ID = "Y"
 NUMBER = 25
-STATUS = "planned"
+STATUS = "partially_implemented"

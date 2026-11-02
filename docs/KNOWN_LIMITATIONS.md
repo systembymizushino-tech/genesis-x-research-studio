@@ -124,6 +124,9 @@ Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after 
 - The dashboard is checked by build, type checks and screenshots; there are no component tests.
 - The portfolio board's lane order is a policy, not an optimisation; a dataset's value is how many domains list it, not what it would show.
 
-## 25 Frontier research extensions (planned)
+## 25 Frontier research extensions (partially implemented)
 
-- Not implemented: /api/v1/frontier answers 501 module_not_implemented.
+- With 9 donors, each cross-conformal set is calibrated on 8 scores; at alpha = 0.10 the threshold is infinite and every set holds every stage.
+- Coverage is marginal over exchangeable donors and its estimate from 9 donors is very uncertain.
+- Non-randomised APS can give a near-certain donor an empty set; it is reported and counted as a miss, never padded.
+- Horizon criteria read only this platform's records; nothing from outside literature is scored.

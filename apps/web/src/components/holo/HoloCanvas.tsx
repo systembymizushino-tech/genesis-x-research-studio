@@ -25,6 +25,7 @@ import { LadderScene } from "./scenes/Ladder";
 import { LifecycleScene } from "./scenes/Lifecycle";
 import { NoSignalScene } from "./scenes/NoSignal";
 import { PipelineScene } from "./scenes/Pipeline";
+import { FrontierScene } from "./scenes/Frontier";
 import { PortfolioScene } from "./scenes/Portfolio";
 import { QuantumScene } from "./scenes/Quantum";
 import { ReadinessScene } from "./scenes/Readiness";
@@ -59,6 +60,7 @@ const SHOTS: Record<SceneName, [number, number, number]> = {
   lab: [3.1, 10.2, -0.55],
   readiness: [1.6, 10.6, 0.1],
   portfolio: [1.2, 10.8, 0.1],
+  frontier: [0.9, 10.8, 0.15],
   nosignal: [0.6, 11.4, 0.2],
 };
 
@@ -94,6 +96,8 @@ function Scene({ spec }: { spec: SceneSpec }) {
       return <ReadinessScene towers={spec.towers} rungs={spec.rungs} blockerLevel={spec.blockerLevel} blockerLabel={spec.blockerLabel} callouts={spec.callouts} />;
     case "portfolio":
       return <PortfolioScene lanes={spec.lanes} headline={spec.headline} callouts={spec.callouts} />;
+    case "frontier":
+      return <FrontierScene stars={spec.stars} donors={spec.donors} classes={spec.classes} needed={spec.needed} alphaLabel={spec.alphaLabel} callouts={spec.callouts} />;
     case "nosignal":
       return <NoSignalScene callouts={spec.callouts} />;
   }

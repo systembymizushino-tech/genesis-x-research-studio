@@ -21,6 +21,7 @@ def load_all() -> None:
     from modules.domain_22_lab_automation.workflows import register as register_lab
     from modules.domain_23_manufacturing.workflows import register as register_readiness
     from modules.domain_24_research_orchestration.workflows import register as register_portfolio
+    from modules.domain_25_frontier_research.workflows import register as register_frontier
     from workflows.builtin import register as register_builtin
 
     register_builtin()
@@ -36,4 +37,5 @@ def load_all() -> None:
     register_lab()
     register_readiness()
     register_portfolio()
+    register_frontier()
     _LOADED = True

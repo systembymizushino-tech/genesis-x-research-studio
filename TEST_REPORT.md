@@ -1,5 +1,59 @@
 # Test report
 
+## 2 Nov 2026, Domain 25 (Y): Frontier research extensions
+
+**Result: 229 passed, 0 failed, 0 skipped** in the cloud copy (219 before; 9 new module tests and 1 new example test).
+
+### New tests (`modules/domain_25_frontier_research/tests/test_frontier.py`, 9)
+
+| Test | What it checks |
+|---|---|
+| Finite-sample rule | `min_calibration_size` is 9, 4 and 19 at α = 0.10, 0.20 and 0.05. With 8 scores at α = 0.10 the threshold is infinite (rank 9 of 8); with 9 it is the 9th smallest. |
+| Scores and sets | LAC and APS scores by hand; a finite threshold rules labels out, an infinite one keeps all |
+| Coverage, LAC and APS | Over 300 synthetic draws (30 calibration, 20 test, an informative but imperfect model), observed coverage at α = 0.20 is at least 0.79 and at most the theoretical upper bound plus 0.02; mean set size is between 1 and 3 |
+| Too few items | Nine items at α = 0.10: every threshold infinite, every set full, no empty sets, and a coverage interval whose lower end is below 0.7 |
+| Empty sets | A donor whose score exceeds the others' threshold gets an empty set, counted as a miss and in `empty_sets` |
+| Horizon criteria | No record gives `no_source`; zero advantages in five benchmarks triggers the kill criterion and flags the entry without changing its status; a found advantage meets the advance criterion; a manual kill criterion blocks the automatic flag |
+| Register | Every entry has both kinds of criteria. With crafted facts: the ageing clock has 1 of 2 kill criteria triggered and no flag; 9 donors do not meet the 10 needed for 90% sets; Domain 12 is `no_source`; organoid criteria need a person. |
+| API and workflows | On synthetic data: no report before the run; the calibration-size endpoint; the conformal report (finite only at α 0.2 and 0.3, full sets at 0.1); the horizon criterion cites the conformal result; a 404 for an unknown entry; `frontier.horizon_review` succeeds |
+
+### Real data (cloud copy of the owner's records)
+
+`frontier.conformal_agex` on TMS liver Smart-seq2, hepatocyte pseudobulk, 9 donors (`run_03h5soh7j6whmmuz0p4wcuru9`):
+
+| Score, α | Covered | 95% interval | Mean set size (of 3) | Empty sets |
+|---|---|---|---|---|
+| LAC and APS, 0.10 | 9 of 9 | 0.66 to 1.00 | 3.00: infinite threshold, every set full | 0 |
+| LAC, 0.20 | 8 of 9 | 0.52 to 1.00 | 1.33 | 0 |
+| LAC, 0.30 | 7 of 9 | 0.40 to 0.97 | 1.22 | 0 |
+| APS, 0.20 | 8 of 9 | 0.52 to 1.00 | 1.78 | 1 (24_59_M) |
+| APS, 0.30 | 7 of 9 | 0.40 to 0.97 | 1.44 | 2 (24_59_M, 3_11_M) |
+
+- **Verdict:** informative sets are possible only at α ≥ 0.2 with 9 donors; 90% sets need at least 10.
+- **Held-out top guesses:** wrong for 18_46_F (18 months, called 20 months and over) and 24_58_M (20 months and over, called 3 months), right for the other 7. With LAC at α = 0.2 the set still covers 18_46_F; it misses 24_58_M.
+- **APS empty sets:** the two most confident donors (p = 1.00 and 0.99) score above the threshold from the other donors, so non-randomised APS gives them empty sets. LAC has none here.
+- **Determinism:** an earlier run of the same code before `empty_sets` was added (`run_03h5sk163jv4mgmcv8d7dvaz3`) gave identical probabilities and sets.
+- **Safety:** every historical result file had the same SHA-256 before and after both runs.
+
+`frontier.horizon_review` (`run_03h5soigtxpkbgalzrdoz6oo2`):
+
+| Entry | Result |
+|---|---|
+| Quantum advantage | Kill criterion triggered: 5 benchmarks up to 14 qubits, advantage in 0. **Flagged for review**; status unchanged. |
+| Ageing clock | Accuracy beats shuffled labels (p = 0.0111, met); gene stability falsified (p = 0.535, triggered); replication not run. 1 of 2 kill criteria, no flag. |
+| Self-driving lab | Optimiser beats random on both functions (20 of 20 paired seeds each, met); no campaign has measurements yet |
+| Conformal sets | 9 donors; 10 needed (not met). The kill criterion needs a person. |
+| AI debate, liver twin | `no_source`: Domains 12 and 10 are not built |
+| Organoids | Every criterion needs a person |
+
+### Dashboard
+
+- **Build:** `npx tsc --noEmit` passed and `npm run build` succeeded.
+- **Production check:** `/frontier`, `/frontier?alpha=0.1` and `/frontier?entry=organoid_ageing_models` rendered with no console errors.
+- **Hologram:** seven stars with their criteria. The quantum star is red (flagged). The donor strip shows full sets at α = 0.1 and the missed donor in red at 0.2, with an empty slot for the tenth donor.
+- **Interaction:** hovering a star shows its tooltip; clicking it opens the information panel in explore mode (34 objects).
+- **Phone width:** at 390 px the tables scroll inside their panels and page overflow is 2 px, as on `/portfolio` and `/readiness`.
+
 ## 1 Nov 2026, Domain 24 (X): Research Portfolio Intelligence Engine
 
 **Result: 219 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (215 before; 4 new). On the owner's machine, Domains 23 and 24 were applied together and run in seven batches, counted from JUnit reports: 24, 23, 27, 62, 6, 8 and 69.

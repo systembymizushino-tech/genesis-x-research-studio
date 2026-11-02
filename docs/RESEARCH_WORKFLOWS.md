@@ -39,6 +39,8 @@ The master prompt names twenty end-to-end workflows (Part 11). Each implemented 
 | `causal.falsification_battery` | `modules/domain_04_causal_biology` | dataset_version_id | `workflows/causal_discovery/causal.falsification_battery.yaml` |
 | `data.dataset_qc` | `modules/domain_01_biological_data` | dataset_version_id | `workflows/multiomics/data.dataset_qc.yaml` |
 | `experiments.value_ranking` | `modules/domain_08_experimental_science` | dataset_version_id | `workflows/experimental_validation/experiments.value_ranking.yaml` |
+| `frontier.conformal_agex` | `modules/domain_25_frontier_research` | dataset_version_id | `workflows/frontier/frontier.conformal_agex.yaml` |
+| `frontier.horizon_review` | `modules/domain_25_frontier_research` | none | `workflows/frontier/frontier.horizon_review.yaml` |
 | `genomics.build_reference_index` | `modules/domain_03_omni_genome_x` | none | `workflows/genomics/genomics.build_reference_index.yaml` |
 | `genomics.enrichment` | `modules/domain_03_omni_genome_x` | none | `workflows/genomics/genomics.enrichment.yaml` |
 | `integrity.reproducibility_audit` | `modules/domain_19_scientific_integrity` | none | `workflows/reproducibility/integrity.reproducibility_audit.yaml` |

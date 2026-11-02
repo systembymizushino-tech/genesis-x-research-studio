@@ -1,5 +1,26 @@
 # Changelog
 
+## 2 Nov 2026: Domain 25 (Y), Frontier research extensions
+
+Added:
+
+- `packages/genesis_x_validation/conformal.py`, a conformal prediction engine:
+  - split conformal and leave-one-out cross-conformal sets with LAC and APS scores;
+  - the finite-sample rule (`min_calibration_size`): below it the threshold is infinite and every set is full;
+  - empty sets reported and counted as misses, never padded;
+  - a Clopper-Pearson interval for observed coverage.
+- `modules/domain_25_frontier_research/`:
+  - `horizon.yaml`, the horizon register: seven frontier directions, each with a question, advance criteria and kill criteria;
+  - `horizon.py`: criteria evaluated against the records (quantum report, falsification battery, optimiser benchmark and campaigns, module registry, conformal report) as met, not met, triggered, not triggered, no source or needs a person, each citing its record; review flags never change a status;
+  - `conformal_agex.py`: out-of-fold probabilities per AGE-X donor from Domain 02's pipeline, then cross-conformal sets per error rate and score.
+- Workflows `frontier.conformal_agex` and `frontier.horizon_review` (`workflows.py`, `schemas.py` with `ConformalReport` and `HorizonReview`, `workflows/frontier/`), config, example, README and manifest.
+- `/api/v1/frontier`: `horizon`, `horizon/{entry_id}`, `conformal` and `conformal/calibration-size`.
+- Dashboard `/frontier`:
+  - the frontier-constellation hologram: a star per horizon entry with its criteria orbiting it, links between entries that share a domain, and a strip of held-out donors whose lit cubes are the stages in each set, with an empty slot for the tenth donor that 90% sets need;
+  - the register table, the selected entry's criteria with evidence, per-donor sets with an error-rate and score switch, coverage and set-size charts, the calibration-size table and calculator, and limitations;
+  - a "Frontier" entry in the Domains menu, and the page in the snapshot.
+- Tests: `modules/domain_25_frontier_research/tests/test_frontier.py` (9).
+
 ## 1 Nov 2026: Domain 24 (X), Research Portfolio Intelligence Engine
 
 Added (`modules/domain_24_research_orchestration/`):
