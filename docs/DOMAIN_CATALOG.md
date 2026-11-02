@@ -27,7 +27,7 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 | 20 | [Privacy, security, ethics and governance](../modules/domain_20_governance/README.md) | Policy-Aware Execution Gateway | partially implemented | software tested | `/api/v1/governance` | `/governance` |
 | 21 | [Compute infrastructure and MLOps](../modules/domain_21_mlops/README.md) | Compute Broker | partially implemented | software tested | `/api/v1/workflows` | `/workflows` |
 | 22 | [Laboratory automation](../modules/domain_22_lab_automation/README.md) | Human-Supervised Self-Driving Lab Controller | partially implemented | software tested | `/api/v1/lab` | `/lab` |
-| 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | planned | not started | `/api/v1/manufacturing` | — |
+| 23 | [Product, manufacturing and therapeutic development](../modules/domain_23_manufacturing/README.md) | Candidate-to-Development Readiness Model | partially implemented | software tested | `/api/v1/manufacturing` | `/readiness` |
 | 24 | [Research orchestration and decision intelligence](../modules/domain_24_research_orchestration/README.md) | Research Portfolio Intelligence Engine | partially implemented | software tested | `/api/v1/system` | `/` |
 | 25 | [Frontier research extensions](../modules/domain_25_frontier_research/README.md) | — | planned | not started | `/api/v1/frontier` | — |
 
@@ -169,14 +169,30 @@ Gaps: Compute Broker with GPU, cloud and quantum backends; resource quotas and c
 
 Gaps: multichannel pipettes, OT-2 GEN1 and Flex hardware definitions; plate protocols other than two-group qPCR (serial dilutions, ELISA, normalisation); instrument adapters (deliberately absent; the platform never drives hardware); importing qPCR instrument exports (Cq values) back into the Domain 08 closed loop; constraints and costs in campaign optimisation (batch suggestions after the start, infeasible regions).
 
+### 23 Product, manufacturing and therapeutic development
+
+- a ten-rung readiness ladder: nominated, reproducible signal, survives falsification, biological plausibility, decisive experiment ready, experimental support, independent replication, tractability, chemical matter, safety and developability
+- every criterion met, not met, contradicted or without a source, each citing the record it rests on
+- levels gated from the bottom; the blocker and the next step for each candidate
+- what-if levers: how many candidates would rise if one criterion were met
+- workflow readiness.assess (dated snapshot with a passport) and a live view that reports changes since the last snapshot
+- API /api/v1/manufacturing/readiness (snapshot, live, per candidate, ladder)
+- /readiness dashboard: candidate towers in the hologram, the criteria matrix, levers and per-candidate evidence
+
+Gaps: target tractability, safety, synthesis (CMC), IP and regulatory criteria need their data domains (05, 06, 07) and sources; candidates beyond AGE-X genes (compounds, constructs) once Domains 06 and 15 produce them; weighting or uncertainty on levels (deliberately absent; levels are gated, not scored).
+
 ### 24 Research orchestration and decision intelligence
 
 - holographic dashboard with a page per implemented domain and a Domains menu
 - explore mode with an information panel and actions (rerun, verify, plan, conclude, record evidence)
 - module registry API and per-module manifests
 - read-only snapshot deployed on Vercel
+- Research Portfolio Intelligence Engine: a decision board in five lanes (waiting on a person, integrity, experiments worth running, evidence gaps, data that would unblock the most), each ordered by its own measure, lanes ordered by a stated policy
+- programme view of every domain (built, gaps, runs, missing dependencies) and a hypothesis registry view of claims
+- workflow portfolio.review (dated board with a passport) and GET /api/v1/system/portfolio
+- /portfolio dashboard: the decision compass hologram, next steps, lanes, programmes and claims
 
-Gaps: Research Portfolio Intelligence Engine; hypothesis registry and project manager views; natural-language research interface; frontend component tests.
+Gaps: project manager views (owners, deadlines, resources); cross-lane prioritisation with explicit costs (deliberately absent until costs exist for every lane); natural-language research interface; frontend component tests.
 
 ## Planned domains and what they wait for
 
@@ -192,7 +208,6 @@ Gaps: Research Portfolio Intelligence Engine; hypothesis registry and project ma
 | 15 | Synthetic biology and cellular engineering | GENCODE coding sequences (missing) |
 | 16 | Evolution, microbiome and exposome | Alliance orthology and CTD (missing) |
 | 17 | Resistance and systems-level treatment design | STRING (tier 2) (missing) |
-| 23 | Product, manufacturing and therapeutic development | outputs of Domains 05, 06 and 07 (missing) |
 | 25 | Frontier research extensions | nothing external |
 
 ## Starting a planned domain

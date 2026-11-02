@@ -44,7 +44,9 @@ The master prompt names twenty end-to-end workflows (Part 11). Each implemented 
 | `integrity.reproducibility_audit` | `modules/domain_19_scientific_integrity` | none | `workflows/reproducibility/integrity.reproducibility_audit.yaml` |
 | `knowledge.build_reference_graph` | `modules/domain_11_knowledge_graph` | none | `workflows/knowledge_graph/knowledge.build_reference_graph.yaml` |
 | `lab.optimizer_benchmark` | `modules/domain_22_lab_automation` | none | `workflows/experimental_validation/lab.optimizer_benchmark.yaml` |
+| `portfolio.review` | `modules/domain_24_research_orchestration` | none | `workflows/orchestration/portfolio.review.yaml` |
 | `quantum.advantage_verification` | `modules/domain_09_quantum_research` | none | `workflows/quantum_benchmarks/quantum.advantage_verification.yaml` |
+| `readiness.assess` | `modules/domain_23_manufacturing` | none | `workflows/target_discovery/readiness.assess.yaml` |
 | `reliability.nested_cv` | `modules/domain_18_model_reliability` | dataset_version_id | `workflows/reproducibility/reliability.nested_cv.yaml` |
 | `system.selfcheck` | `modules/domain_21_mlops` | none | `workflows/reproducibility/system.selfcheck.yaml` |
 <!-- /generated -->

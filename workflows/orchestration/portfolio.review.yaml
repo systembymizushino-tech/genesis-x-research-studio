@@ -1,0 +1,29 @@
+id: portfolio.review
+version: '1.0'
+title: 'Research Portfolio review: where the next unit of effort should go'
+module: modules/domain_24_research_orchestration
+master_prompt_workflow: Domain 24 (Research Portfolio Intelligence Engine)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_24_research_orchestration/config.yaml (portfolio policy)
+  names: []
+steps:
+- review
+outputs:
+- file: portfolio-review.json
+  result_type: portfolio_review
+  schema: modules/domain_24_research_orchestration/schemas.py:PortfolioReview
+- file: decision-board.csv
+- file: reproducibility-passport.json (policy, environment, code version, what it establishes and does not)
+dependencies:
+- 'optional: pending approvals, running experiments, protocols, the integrity audit, failed runs, the Experiment Value ranking, the readiness assessment, the dataset manifest'
+validation_requirements:
+- Each lane orders items by its own measure, in its own units; lanes are never put on a common score.
+- The order between lanes is the policy in config.yaml, recorded in the passport.
+- Every item cites the records it rests on.
+failure_handling:
+- A missing source leaves its lane empty; the review still completes.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- The run records the policy used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

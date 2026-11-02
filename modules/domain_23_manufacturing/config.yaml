@@ -1,0 +1,5 @@
+# Domain 23 (W, Candidate-to-Development Readiness Model) configuration.
+# The ladder itself is defined in readiness.py (LADDER); every criterion cites the domain that supplies its evidence.
+workflows:
+  readiness.assess:
+    powered_experiment_threshold: 0.8   # planned power at or above which an experiment counts as decisive (rung 4)

@@ -1,0 +1,36 @@
+id: readiness.assess
+version: '1.0'
+title: 'Candidate-to-Development Readiness: every candidate scored against the readiness ladder'
+module: modules/domain_23_manufacturing
+master_prompt_workflow: E (target prioritisation) and Domain 23 (Candidate-to-Development Readiness Model)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_23_manufacturing/config.yaml
+  names:
+  - powered_experiment_threshold
+steps:
+- assess
+outputs:
+- file: readiness-report.json
+  result_type: candidate_readiness_report
+  schema: modules/domain_23_manufacturing/schemas.py:ReadinessReport
+- file: readiness.csv
+- file: reproducibility-passport.json (configuration, environment, code version, what it establishes and does not)
+dependencies:
+- aging.gene_stability_audit (candidates and rung 1)
+- 'experiments.value_ranking (optional: more candidates, ranks)'
+- 'causal.falsification_battery (optional: rungs 2 and 6)'
+- 'genomics.build_reference_index and knowledge.build_reference_graph (optional: rungs 3 and 8)'
+- 'planned and concluded experiments, plate protocols and claims (optional: rungs 4 to 6)'
+validation_requirements:
+- Every status cites the run, result, experiment, protocol, claim or graph entry it rests on.
+- A rung whose domain is not built is reported as no_source, never as met or failed.
+- A candidate's level is the highest rung met with every rung below it met.
+failure_handling:
+- With no candidates (no gene-stability run), the run stops and names the workflow to run first.
+- A missing reference index or graph makes the rungs that need them unmet or no_source; the run still completes.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- The report lists every source record by id (lineage.sources).
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

@@ -57,7 +57,8 @@ Claims can also be contradicted, inconclusive, retired or restricted to a contex
 | 20 | Privacy, security, ethics and governance | software tested | 2 of 2 | — |
 | 21 | Compute infrastructure and MLOps | software tested | 2 of 2 | — |
 | 22 | Laboratory automation | software tested | 5 of 5 | — |
-| 24 | Research orchestration and decision intelligence | software tested | 1 of 1 | — |
+| 23 | Product, manufacturing and therapeutic development | software tested | 4 of 4 | — |
+| 24 | Research orchestration and decision intelligence | software tested | 3 of 3 | — |
 <!-- /generated -->
 
 Definitions: *software tested* means the code is tested but no scientific claim is made from real data; *evaluated on real data, exploratory* means results exist on real data and are reported as exploratory; *validated for its stated scope* means results were checked against exact or independent references within a stated scope. No domain is validated beyond its scope. A module's definition of done is in `docs/architecture/DEFINITION_OF_DONE.md`.

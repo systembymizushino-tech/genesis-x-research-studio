@@ -302,6 +302,32 @@ export interface LabSurface {
   points: [number, number, number][]; // x, y, value in evaluation order
 }
 
+/** Domain W: one candidate's readiness tower; one status per rung (0..9). */
+export interface ReadinessTower {
+  symbol: string;
+  level: number;
+  blocker: string | null;
+  statuses: ("met" | "not_met" | "contradicted" | "no_source")[];
+  summaries: string[];
+}
+
+/** Domain X: one item on the portfolio decision board. */
+export interface PortfolioBead {
+  id: string;
+  title: string;
+  metric: number | null;
+  unit: string;
+  why: string;
+  action: string;
+  href: string | null;
+}
+
+export interface PortfolioLane {
+  id: string;
+  title: string;
+  items: PortfolioBead[];
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
@@ -340,6 +366,8 @@ export type SceneSpec =
       reactionUl: number;
       surface: LabSurface | null;
     }
+  | { scene: "readiness"; callouts: Callout[]; towers: ReadinessTower[]; rungs: string[]; blockerLevel: number | null; blockerLabel: string | null }
+  | { scene: "portfolio"; callouts: Callout[]; lanes: PortfolioLane[]; headline: string | null }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

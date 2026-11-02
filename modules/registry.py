@@ -150,6 +150,8 @@ SCHEMA_MODULES = (
     "modules.domain_18_model_reliability.schemas",
     "modules.domain_19_scientific_integrity.schemas",
     "modules.domain_22_lab_automation.schemas",
+    "modules.domain_23_manufacturing.schemas",
+    "modules.domain_24_research_orchestration.schemas",
 )
 
 

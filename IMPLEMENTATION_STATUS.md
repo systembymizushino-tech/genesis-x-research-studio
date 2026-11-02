@@ -2,7 +2,7 @@
 
 Generated from each module's `module.yaml` by `scripts/generate_docs.py` (master prompt, Part 15). Test results are in `TEST_REPORT.md`, the queue in `TASK_BACKLOG.md`, decisions in `DECISIONS.md`.
 
-**13 of 25 domains are partially implemented; 12 are planned. None is complete.** A domain is never marked complete because its folder exists: its manifest lists what is implemented, what is missing and how it was validated.
+**14 of 25 domains are partially implemented; 11 are planned. None is complete.** A domain is never marked complete because its folder exists: its manifest lists what is implemented, what is missing and how it was validated.
 
 Key: ✓ done for the implemented slice; partial; — not started.
 
@@ -30,8 +30,8 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | 20 | Privacy, security, ethics and governance | ✓ | partial | partial | partial | ✓ | ✓ `/governance` | ✓ | software tested | ✓ |
 | 21 | Compute infrastructure and MLOps | ✓ | partial | partial | partial | ✓ | ✓ `/workflows` | ✓ | software tested | ✓ |
 | 22 | Laboratory automation | ✓ | ✓ | partial | partial | ✓ | ✓ `/lab` | ✓ | software tested | ✓ |
-| 23 | Product, manufacturing and therapeutic development | ✓ | — | — | — | — (501) | — | — | not started | stub |
-| 24 | Research orchestration and decision intelligence | ✓ | partial | partial | partial | ✓ | ✓ `/` | ✓ | software tested | ✓ |
+| 23 | Product, manufacturing and therapeutic development | ✓ | ✓ | partial | partial | ✓ | ✓ `/readiness` | ✓ | software tested | ✓ |
+| 24 | Research orchestration and decision intelligence | ✓ | ✓ | partial | partial | ✓ | ✓ `/` | ✓ | software tested | ✓ |
 | 25 | Frontier research extensions | ✓ | — | — | — | — (501) | — | — | not started | stub |
 
 ## Remaining dependencies
@@ -55,7 +55,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | 16 | Evolution, microbiome and exposome | Alliance orthology and CTD (missing) |
 | 17 | Resistance and systems-level treatment design | STRING (tier 2) (missing) |
 | 22 | Laboratory automation | laboratory instruments (unavailable) |
-| 23 | Product, manufacturing and therapeutic development | outputs of Domains 05, 06 and 07 (missing) |
+| 23 | Product, manufacturing and therapeutic development | Domain 05 (target tractability) (missing); Domains 06 and 07, manufacturing, IP and regulatory data (missing) |
 
 ## Known limitations
 

@@ -1,8 +1,67 @@
 # Test report
 
+## 1 Nov 2026, Domain 24 (X): Research Portfolio Intelligence Engine
+
+**Result: 219 passed, 0 failed, 0 skipped**, both in the cloud copy and on the owner's machine (215 before; 4 new). On the owner's machine, Domains 23 and 24 were applied together and run in seven batches, counted from JUnit reports: 24, 23, 27, 62, 6, 8 and 69.
+
+| Test | What it checks |
+|---|---|
+| Empty records | No headline and no items: nothing is invented |
+| Policy and value | A pending approval comes first by policy. Experiments come next by bits per 100 cost; already-planned and zero-value candidates are excluded and ties are flagged. Reordering the policy reorders the lanes. |
+| Other lanes | Integrity lists changed files, unreachable files and failed runs never rerun. Evidence gaps come from the readiness levers. The data lane lists datasets by domains served; controlled-access sources are never offered for download. |
+| API and workflow | On synthetic records: the live board and programmes for all 25 domains; the readiness gap appears once a stability run exists; the `portfolio.review` snapshot is schema-checked |
+
+**Real data** (`run_03h5or35f5cfgwlfh8zw38s4g`, cloud copy of the owner's records):
+
+- **Headline:** "1 recorded file not reachable on this host" (the DrugAge file the integrity audit could not open here).
+- **Experiments:** 8, all tied at 0.1695 bits per 100 cost units.
+- **Evidence gap:** 1, "Survives falsification", where 37 candidates would rise.
+- **Data:** 8 datasets. The top one is GTEx v10 gene TPM, which serves 3 domains.
+- **Safety:** historical result files were unchanged; only the new run's 3 files were added.
+
+**Dashboard:**
+- `npx tsc --noEmit` passed.
+- `/portfolio` rendered with the hologram and every panel.
+- At 390 px, the page's horizontal overflow is 2 px on `/portfolio`, `/readiness` and `/lab`.
+
+## 1 Nov 2026, Domain 23 (W): Candidate-to-Development Readiness Model
+
+**Result: 215 passed, 0 failed, 0 skipped** in the cloud copy (208 before; 6 new module tests and 1 new example test). On the owner's machine it was tested together with Domain 24 (219 passed; see above).
+
+### New tests (`modules/domain_23_manufacturing/tests/test_readiness.py`, 6)
+
+| Test | What it checks |
+|---|---|
+| Ladder | Ten rungs; tractability and safety are `no_source`; every criterion carries an evidence list |
+| Falsified gene list | Blocks a strong candidate at level 1 as `contradicted`, cites the p-values, and still reports the plausibility and chemical-matter rungs above it |
+| Climbing | Each step raises the level only once its evidence is linked: <ol><li>planned without a released plate: still 3;</li><li>released plate: 4;</li><li>concluded positive: 5;</li><li>E2 claim: 6, then stops at the no-source rung.</li></ol>A negative conclusion is `contradicted`. |
+| Partial evidence | Selection in 6 of 9 folds blocks at rung 1; no ortholog means not met; no graph means `no_source` |
+| Portfolio | Level counts, the highest-leverage blocker, what-if levels, and a no-source rung that cannot be lifted by assumption |
+| Workflow and API | On synthetic data: <ol><li>live view before and after a stability run;</li><li>the `readiness.assess` snapshot (schema-checked);</li><li>"changed since snapshot" is empty;</li><li>per-candidate view, a 404 for a non-candidate, and the ladder.</li></ol> |
+
+### Real data (`run_03h5omv9ooj9p8ephobgungzf`, cloud copy of the owner's records)
+
+| Item | Result |
+|---|---|
+| Candidates | 37 AGE-X every-fold genes. The 15 Experiment Value candidates are among them. |
+| Levels | All 37 are at level 1: reproducible signal, selected in 9 of 9 folds. |
+| Blocker | Rung 2 is `contradicted` for all 37. The falsification battery found: <ul><li>the every-fold list is no better than shuffled labels (p = 0.535);</li><li>it is no more coherent than matched random gene sets (p = 0.164);</li><li>sex balance across age groups is falsified.</li></ul> |
+| Above the blocker | 11 have biological plausibility (a human ortholog plus an ageing annotation or Hetionet disease link). 5 have compounds binding the human target in Hetionet: Pla2g4a 9, Mapt 3, Abcc1 46, Prkg2 1, Slc1a4 1. |
+| Lever | If rung 2 were met for all 37: 26 would reach level 2 and 11 level 3. |
+| Spot check | MAPT's Hetionet compound neighbours (`Gene::4137`, CbG) are docetaxel, lansoprazole and paclitaxel, the same 3 the report lists. |
+| Safety | Every historical result file had the same SHA-256 before and after the run. |
+
+### Dashboard
+
+- **Build:** `npx tsc --noEmit` passed and `npm run build` succeeded.
+- **Production check:** `/readiness` rendered with no console errors.
+- **Hologram:** 37 towers; the shared blocker is drawn as a red ring at rung 2.
+- **Panels:** levels and what-if, the criteria matrix with hover linking, per-candidate evidence with links, and the ladder.
+- **Phone width:** at 390 px the matrix scrolls inside its panel and page overflow is 2 px.
+
 ## 1 Nov 2026, Domain 22 (V) dashboard `/lab`
 
-**Result: 208 passed, 0 failed, 0 skipped**, in the cloud copy and on the owner's machine (counted below). No test was added. The release test now also checks that `GET .../simulate` returns the same path as a recorded dry run and records nothing.
+**Result: 208 passed, 0 failed, 0 skipped**, in the cloud copy and on the owner's machine. On the owner's machine the batches, counted from JUnit reports, were 37, 27, 62, 6, 7 and 69; the connection dropped before the last one and it was rerun the next morning. No test was added. The release test now also checks that `GET .../simulate` returns the same path as a recorded dry run and records nothing.
 
 Dashboard checks, run in the cloud copy against the API on the copy of the owner's database:
 

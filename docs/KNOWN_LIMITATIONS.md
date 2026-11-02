@@ -113,13 +113,16 @@ Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after 
 - The reference gene is a configured default whose stability across age is not checked here.
 - The optimiser benchmark uses analytic functions; it tests the software, not lab performance.
 
-## 23 Product, manufacturing and therapeutic development (planned)
+## 23 Product, manufacturing and therapeutic development (partially implemented)
 
-- Not implemented: /api/v1/manufacturing answers 501 module_not_implemented.
+- Levels summarise linked evidence; they are not a probability of success or a regulatory grade.
+- Gene-list falsification verdicts apply to every AGE-X candidate; they do not test any single gene.
+- Hetionet compound binding says nothing about potency, selectivity or safety.
 
 ## 24 Research orchestration and decision intelligence (partially implemented)
 
 - The dashboard is checked by build, type checks and screenshots; there are no component tests.
+- The portfolio board's lane order is a policy, not an optimisation; a dataset's value is how many domains list it, not what it would show.
 
 ## 25 Frontier research extensions (planned)
 

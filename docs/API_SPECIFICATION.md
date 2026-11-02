@@ -43,7 +43,7 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | `/resistance` | 17 | planned: answers 501 module_not_implemented |
 | `/benchmarks` | 18 | implemented |
 | `/lab` | 22 | implemented |
-| `/manufacturing` | 23 | planned: answers 501 module_not_implemented |
+| `/manufacturing` | 23 | implemented |
 | `/frontier` | 25 | planned: answers 501 module_not_implemented |
 | `/omics` | 01 | planned: answers 501 module_not_implemented |
 <!-- /generated -->
@@ -129,6 +129,10 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/lab/sandbox/run` | Run the optimiser on a test function and return every evaluation, to watch how it searches. Computes; stores nothing |
 | GET | `/api/v1/lab/sandbox/surface` | A test function on a grid (2-D; Hartmann-3 sliced at the third coordinate of its minimum), for display |
 | GET | `/api/v1/lab/status` | What the controller can do, what it is configured for, and how many protocols and campaigns exist |
+| GET | `/api/v1/manufacturing/readiness` | The newest stored readiness snapshot (workflow readiness.assess) |
+| GET | `/api/v1/manufacturing/readiness/candidates/{symbol}` | Candidate |
+| GET | `/api/v1/manufacturing/readiness/ladder` | The readiness rungs, what each asks and which domain supplies its evidence |
+| GET | `/api/v1/manufacturing/readiness/live` | Every candidate scored from the platform's records now. Computes; stores nothing |
 | GET | `/api/v1/models` | List Models |
 | POST | `/api/v1/models` | Create Model |
 | GET | `/api/v1/models/versions/{version_id}` | Get Version |
@@ -146,6 +150,8 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/system/health` | Liveness only; unauthenticated so load balancers can probe it |
 | GET | `/api/v1/system/modules` | Modules |
 | GET | `/api/v1/system/modules/{module_id}` | Module |
+| GET | `/api/v1/system/portfolio` | The Research Portfolio decision board, computed from the records now. Stores nothing |
+| GET | `/api/v1/system/portfolio/snapshot` | The newest stored decision board (workflow portfolio.review) |
 | GET | `/api/v1/system/readiness` | Readiness |
 | GET | `/api/v1/workflows/definitions` | Definitions |
 | GET | `/api/v1/workflows/definitions/{workflow_id}` | Definition |

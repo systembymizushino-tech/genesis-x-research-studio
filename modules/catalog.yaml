@@ -96,7 +96,7 @@ domains:
   - {id: T, number: 20, name: "Privacy, security, ethics and governance", status: partially_implemented, location: modules/domain_20_governance, api_namespace: governance, additional_module: Policy-Aware Execution Gateway, layer: L8}
   - {id: U, number: 21, name: "Compute infrastructure and MLOps", status: partially_implemented, location: modules/domain_21_mlops, api_namespace: workflows, additional_module: Compute Broker, layer: L9}
   - {id: V, number: 22, name: "Laboratory automation", status: partially_implemented, location: modules/domain_22_lab_automation, api_namespace: lab, additional_module: Human-Supervised Self-Driving Lab Controller, layer: L4}
-  - {id: W, number: 23, name: "Product, manufacturing and therapeutic development", status: planned, location: modules/domain_23_manufacturing, api_namespace: manufacturing, additional_module: Candidate-to-Development Readiness Model, layer: L4}
+  - {id: W, number: 23, name: "Product, manufacturing and therapeutic development", status: partially_implemented, location: modules/domain_23_manufacturing, api_namespace: manufacturing, additional_module: Candidate-to-Development Readiness Model, layer: L4}
   - {id: X, number: 24, name: "Research orchestration and decision intelligence", status: partially_implemented, location: modules/domain_24_research_orchestration, api_namespace: system, additional_module: Research Portfolio Intelligence Engine, layer: L1}
   - {id: Y, number: 25, name: "Frontier research extensions", status: planned, location: modules/domain_25_frontier_research, api_namespace: frontier, additional_module: null, layer: L5}
 

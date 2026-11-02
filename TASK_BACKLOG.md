@@ -4,22 +4,27 @@ One complete, tested module at a time. "Done" means it meets `docs/architecture/
 
 ## Next task
 
-**Domain 23 (W): Candidate-to-Development Readiness Model.** For each candidate the platform knows about (AGE-X genes, falsification verdicts, planned and concluded experiments, plate protocols), it assigns a readiness level from the evidence actually linked to it. Every level states the evidence that earned it and what the next level needs. Domains 05, 06 and 07 (target, molecule and safety evidence) are not built, so their criteria show as "no evidence source yet" rather than being scored. Backend, API and dashboard are built together.
+**Domain 25 (Y): Frontier extensions.** Two parts:
+- **Horizon register:** frontier ideas (organoid intelligence, whole-cell models, quantum biology and so on), each with an explicit status, the evidence that would move it forward and kill criteria that would retire it.
+- **Conformal prediction for AGE-X:** built where the donor counts allow it. With 4, 3 and 2 donors per stage, donor-level calibration is too small for informative 90% sets, so it starts on synthetic designs, as R-1 did.
+
+Backend, API and dashboard are built together.
+
+After 25, the queue continues with Domain 12 (multi-agent debate, to the boundary of an LLM key) and Domain 15 (DBTL registry and construct checks).
 
 Resume (WSL, in the project folder, virtual environment active):
 
 ```bash
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate
-PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 208 passed
+PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 219 passed
+genesis-x run portfolio.review
 ```
 
 ## Queue after that
 
 | Priority | Domain | Task | Blocked on |
 |---|---|---|---|
-| 3 | 24 (X) | Research Portfolio Intelligence Engine: hypotheses and programmes, maturity, value of next steps (reuses 08's information gain) | — |
-| 4 | 25 (Y) | Frontier extensions: horizon register with kill criteria; conformal prediction for AGE-X | — |
 | 5 | 12 (L) | Multi-Agent Scientific Debate: proposer, critic and judge over platform evidence, outputs recorded as E0 | an LLM API key; built to that boundary without one |
 | 6 | 15 (O) | DBTL Registry: construct checks (GC, restriction sites, repeats), codon optimisation | a GENCODE CDS entry in `datasets/manifest.yaml` |
 | 7 | 05 (E) | Target Readiness Scorecard | owner's tier-2 download registered (Open Targets, HPA, GTEx) |
@@ -43,6 +48,15 @@ PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expec
 
 ## Done (most recent first)
 
+- 1 Nov 2026, Domain 24 (X): Research Portfolio Intelligence Engine.
+  - A decision board in five lanes (waiting on a person, integrity, experiments worth running, evidence gaps, data that would unblock the most). Each lane is ordered by its own measure, and lanes are ordered by a stated policy.
+  - A programme view of all 25 domains and the hypothesis registry.
+  - Workflow `portfolio.review`, `GET /api/v1/system/portfolio` and the `/portfolio` decision-compass hologram.
+- 1 Nov 2026, Domain 23 (W): Candidate-to-Development Readiness Model.
+  - A ten-rung ladder scored from linked evidence; every status cites its record.
+  - Levels are gated, with blockers, next steps and what-if levers.
+  - Workflow `readiness.assess`, `/api/v1/manufacturing/readiness` and the `/readiness` hologram of candidate towers.
+  - On the owner's records, all 37 AGE-X candidates are at level 1, blocked by the falsified gene list; 11 have biological plausibility and 5 have known binders.
 - 1 Nov 2026, Domain 22 (V) dashboard `/lab`: plate-and-pipette hologram replaying the dry run, interlock lights, optimiser landscape; plate map, release flow, campaigns, benchmark curves and the optimiser sandbox.
 - 1 Nov 2026, Domain 22 (V) backend: plate protocols with eleven interlocks, randomised 96/384 layouts, qPCR plates from Domain 08 experiments, Opentrons export with a simulated dry run (cross-checked in the Opentrons simulator), release through a reviewer's approval bound to the protocol fingerprint, optimisation campaigns (Latin hypercube, then GP with expected improvement), the `lab.optimizer_benchmark` workflow and `/api/v1/lab`.
 - 1 Nov 2026, Domain 18 (R) slice R-1 (placed above Domain 22 by the owner): nested donor-level cross-validation engine with strict feasibility planning (`genesis_x_validation.nested`) and workflow `reliability.nested_cv`. On the TMS liver data nested tuning is infeasible (4, 3 and 2 donors per stage); the fixed 500-gene result matched both recorded pseudobulk runs exactly; the gene-count sweep is descriptive only. Its `/models` view and `GET /api/v1/benchmarks/nested-cv` followed the same day, when backend and dashboard work were rejoined (D-011).

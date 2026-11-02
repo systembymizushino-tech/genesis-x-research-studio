@@ -1,5 +1,49 @@
 # Changelog
 
+## 1 Nov 2026: Domain 24 (X), Research Portfolio Intelligence Engine
+
+Added (`modules/domain_24_research_orchestration/`):
+
+- `portfolio.py`:
+  - `board`, a pure function: five lanes, each item with its own measure, records, reason and how to act; lane order from `config.yaml` (`portfolio.lane_order`).
+  - `programmes`: every domain with built capabilities, gaps, runs and missing dependencies.
+  - `gather` reads:
+    - pending approvals, running experiments and approved-but-unreleased protocols;
+    - the integrity audit and failed runs;
+    - the Experiment Value ranking and the readiness assessment;
+    - unregistered datasets from `datasets/manifest.yaml`;
+    - claims with their evidence counts.
+- Workflow `portfolio.review` (`workflows.py`, `schemas.py` with `PortfolioReview`, `workflows/orchestration/`).
+- `GET /api/v1/system/portfolio` (live; stores nothing) and `/api/v1/system/portfolio/snapshot`.
+- Dashboard `/portfolio`:
+  - the decision-compass hologram: a spoke per lane, beads sized by the lane's measure, the hub labelled with the next step;
+  - the ordered "Next" list, the lanes, programmes, the hypothesis registry, the policy and limitations;
+  - a "Decisions" group in the Domains menu, and the page in the snapshot.
+- Tests: `modules/domain_24_research_orchestration/tests/test_portfolio.py` (4).
+
+Changed: captions wrap long unbroken text (paths, ids), so no page scrolls sideways on phones.
+
+## 1 Nov 2026: Domain 23 (W), Candidate-to-Development Readiness Model
+
+Added (`modules/domain_23_manufacturing/`):
+
+- `readiness.py`: the ten-rung ladder (`LADDER`), plus:
+  - `assess_candidate` and `assess`: statuses met, not met, contradicted or no source, each with its evidence records; gated levels, blockers, next steps, the portfolio summary and what-if levers;
+  - `gather`: reads the stability audit, Experiment Value ranking, falsification battery, reference index, Hetionet, experiments, plate protocols and claims.
+- Workflow `readiness.assess` (`workflows.py`, `schemas.py` with `ReadinessReport`, `workflows/target_discovery/readiness.assess.yaml`), config, example, README and manifest.
+- `/api/v1/manufacturing/readiness`:
+  - the snapshot;
+  - `live`, which stores nothing and lists changes since the snapshot;
+  - `candidates/{symbol}` and `ladder`.
+- Dashboard `/readiness`:
+  - candidate towers in the hologram (ten rings per candidate, coloured by status, gold cap at the level, the shared blocker as a red ring);
+  - level distribution and the biggest lever with its what-if levels;
+  - the criteria matrix, per-candidate evidence with links, and the ladder.
+- The page is in the Domains menu and in the snapshot.
+- Tests: `modules/domain_23_manufacturing/tests/test_readiness.py` (6).
+
+Changed: Domain 23 is `partially_implemented` in `modules/catalog.yaml`, and `/api/v1/manufacturing` no longer answers 501.
+
 ## 1 Nov 2026: Domain 22 (V) dashboard, `/lab`
 
 Added:

@@ -4,29 +4,58 @@ number: 23
 id: W
 name: Product, manufacturing and therapeutic development
 additional_module: Candidate-to-Development Readiness Model
-status: planned
-validation_status: not_started
-version: '0.0'
+status: partially_implemented
+validation_status: software_tested
+version: '1.0'
 api_namespace: /api/v1/manufacturing
-dashboard: null
+dashboard: /readiness
 source:
 - modules/domain_23_manufacturing
-workflows: []
-schemas: []
-config: null
-tests: []
-example: null
+workflows:
+- readiness.assess
+schemas:
+- 'schemas.py: ReadinessReport'
+config: config.yaml
+tests:
+- modules/domain_23_manufacturing/tests
+example: examples/example_workflow.py
 datasets: []
 dependencies:
-- name: outputs of Domains 05, 06 and 07
+- name: outputs of Domains 02, 03, 04, 08, 11 and 22
+  status: available
+  note: stability, annotations, falsification, experiments, Hetionet links and plate protocols feed rungs 1 to 6 and 8
+- name: Domain 05 (target tractability)
   status: missing
-  note: ''
-implemented: []
+  note: rung 7 has no source until Open Targets, HPA and GTEx are registered
+- name: Domains 06 and 07, manufacturing, IP and regulatory data
+  status: missing
+  note: rung 9 has no source
+implemented:
+- 'a ten-rung readiness ladder: nominated, reproducible signal, survives falsification, biological plausibility, decisive experiment ready, experimental support, independent replication, tractability, chemical matter, safety and developability'
+- every criterion met, not met, contradicted or without a source, each citing the record it rests on
+- levels gated from the bottom; the blocker and the next step for each candidate
+- 'what-if levers: how many candidates would rise if one criterion were met'
+- workflow readiness.assess (dated snapshot with a passport) and a live view that reports changes since the last snapshot
+- 'API /api/v1/manufacturing/readiness (snapshot, live, per candidate, ladder)'
+- '/readiness dashboard: candidate towers in the hologram, the criteria matrix, levers and per-candidate evidence'
 gaps:
-- 'Candidate-to-Development Readiness Model: everything; see the master prompt''s Domain 23 list'
+- target tractability, safety, synthesis (CMC), IP and regulatory criteria need their data domains (05, 06, 07) and sources
+- candidates beyond AGE-X genes (compounds, constructs) once Domains 06 and 15 produce them
+- weighting or uncertainty on levels (deliberately absent; levels are gated, not scored)
 known_limitations:
-- 'Not implemented: /api/v1/manufacturing answers 501 module_not_implemented.'
+- Levels summarise linked evidence; they are not a probability of success or a regulatory grade.
+- Gene-list falsification verdicts apply to every AGE-X candidate; they do not test any single gene.
+- Hetionet compound binding says nothing about potency, selectivity or safety.
 acceptance:
-- criterion: Module implemented and tested
-  result: not_evaluated
-  evidence: ''
+- criterion: A falsified gene list blocks every AGE-X candidate at rung 2 while higher rungs are still reported
+  result: passed
+  evidence: modules/domain_23_manufacturing/tests/test_readiness.py
+- criterion: Levels climb only as evidence is linked (planned, released, concluded, corroborated) and stop at a rung with no source
+  result: passed
+  evidence: modules/domain_23_manufacturing/tests/test_readiness.py
+- criterion: A rung with no data source is never counted as met, even in a what-if
+  result: passed
+  evidence: modules/domain_23_manufacturing/tests/test_readiness.py
+- criterion: On the owner's records, every status matches its source record (37 AGE-X candidates)
+  result: passed
+  evidence: TEST_REPORT.md

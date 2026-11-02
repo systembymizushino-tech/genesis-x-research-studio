@@ -53,3 +53,34 @@ def module(module_id: str) -> dict:
         if entry.id == module_id:
             return entry.model_dump(mode="json")
     raise NotFoundError(f"Module '{module_id}' is not in the registry.")
+
+
+@router.get("/portfolio", dependencies=[Depends(requires("evidence.read"))])
+def portfolio(uow: UowDep) -> dict:
+    """The Research Portfolio decision board, computed from the records now. Stores nothing."""
+    from modules.domain_24_research_orchestration.config import settings
+    from modules.domain_24_research_orchestration.portfolio import review
+
+    with uow() as session:
+        return review(session, settings()["portfolio"])
+
+
+@router.get("/portfolio/snapshot", dependencies=[Depends(requires("evidence.read"))])
+def portfolio_snapshot(uow: UowDep) -> dict:
+    """The newest stored decision board (workflow portfolio.review)."""
+    import json
+
+    from sqlalchemy import select
+
+    from genesis_x_core.storage.orm import Result
+    from genesis_x_provenance import resolve_uri
+
+    with uow() as session:
+        for row in session.execute(select(Result).where(Result.result_type == "portfolio_review").order_by(Result.created_at.desc()).limit(10)).scalars():
+            try:
+                path = resolve_uri(row.payload_uri)
+            except ValueError:
+                continue
+            if path.is_file():
+                return {"available": True, "result_id": row.id, "run_id": row.run_id, "created_at": row.created_at.isoformat(), **json.loads(path.read_text(encoding="utf-8"))}
+    return {"available": False, "message": "No stored review yet. Run: genesis-x run portfolio.review"}

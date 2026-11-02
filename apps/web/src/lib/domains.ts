@@ -15,6 +15,12 @@ export interface DomainGroup {
 
 export const DOMAIN_GROUPS: DomainGroup[] = [
   {
+    title: "Decisions",
+    pages: [
+      { domain: "X", label: "Portfolio", href: "/portfolio", blurb: "Where the next unit of effort should go, lane by lane" },
+    ],
+  },
+  {
     title: "Biology and data",
     pages: [
       { domain: "B", label: "Biology tour", href: "/biology", blurb: "From gene to protein, with AGE-X's numbers" },
@@ -34,6 +40,7 @@ export const DOMAIN_GROUPS: DomainGroup[] = [
     pages: [
       { domain: "D", label: "Falsification", href: "/causal", blurb: "Pre-registered tests that try to break AGE-X" },
       { domain: "K", label: "Knowledge graph", href: "/knowledge", blurb: "Hetionet, ontologies and the discovery lineage" },
+      { domain: "W", label: "Readiness", href: "/readiness", blurb: "How far each candidate is from development, and what blocks it" },
     ],
   },
 ];
