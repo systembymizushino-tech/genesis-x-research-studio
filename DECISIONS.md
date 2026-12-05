@@ -71,3 +71,9 @@ The dry run executes the exported script itself, not a parallel model of it, aga
 Domain 25's register (`horizon.yaml`) holds each frontier direction's status. The platform evaluates the advance and kill criteria and raises a review flag, but only a person changes a status, by editing the file, so the change is reviewed like code. Criteria whose source domain is not built are `no_source`, and manual criteria are `needs_person`; neither is ever scored.
 
 Conformal sets are reported as computed. Below the minimum calibration size the threshold is infinite and every set is full; that is shown, not hidden behind a smaller heuristic set. A non-randomised APS set can be empty; it is counted as a miss rather than padded with the top label. Coverage from nine donors is always shown with its interval.
+
+## D-014: Ageing is tested at the donor level, and gene sets against matched random sets
+
+Every age test in Domains 01 to 03 uses the donor as the unit. Cells are summed per donor, tissue and cell type (the harmonised pseudobulk) before differential expression or gene-set scoring, so thousands of cells from a few mice are never treated as independent. The registered datasets share mice and each mouse has one age, so donor and age are not separated or corrected for. That limit is reported.
+
+In these data nearly every gene set's score falls with age, and so do random sets of the same size and expression level. A hallmark or senescence set is therefore judged by where its correlation with age falls among matched random sets, and "up" and "down" mean above and below that distribution, not the sign of the correlation.

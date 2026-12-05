@@ -6,9 +6,9 @@ name: 'AGE-X: aging and cellular resilience'
 additional_module: Aging Mechanism Atlas
 status: partially_implemented
 validation_status: evaluated_exploratory
-version: '1.0'
+version: '1.1'
 api_namespace: /api/v1/aging
-dashboard: /biology
+dashboard: /ageing
 source:
 - modules/domain_02_age_x
 workflows:
@@ -16,8 +16,12 @@ workflows:
 - aging.evaluate_all_donor_splits
 - aging.pseudobulk_evaluation
 - aging.gene_stability_audit
+- aging.mechanism_atlas
+- aging.senescence_scores
+- aging.tissue_signatures
+- aging.methylation_clock
 schemas:
-- 'schemas.py: TrainingReport, AllDonorReport, PseudobulkReport, GeneStabilityReport'
+- 'schemas.py: TrainingReport, AllDonorReport, PseudobulkReport, GeneStabilityReport, MechanismAtlas, SenescenceScores, TissueSignatures, MethylationClock'
 config: config.yaml
 tests:
 - modules/domain_02_age_x/tests
@@ -28,13 +32,22 @@ datasets:
 - name: tms_liver_smartseq2
   status: registered
   note: '9 donors: 4 at 3 months, 3 at 18 months, 2 at 20 months and over'
+- name: tms_facs_all_tissues
+  status: registered
+  note: adipose (four depots) and bone marrow, through Domain 01's harmonised pseudobulk
+- name: hannum_methylation
+  status: registered
+  note: GSE40279, 656 whole-blood methylation arrays, for the epigenetic clock
 dependencies:
 - name: scikit-learn>=1.8
   status: available
   note: artifacts pickled with 1.8+ fail under 1.7
-- name: TMS all tissues (tier 2)
+- name: Domains 01 and 03
+  status: available
+  note: the harmonised pseudobulk, the reference index (GO, GenAge, CellAge, LongevityMap) and donor-level differential expression
+- name: TMS tissues beyond adipose, bone marrow and liver
   status: missing
-  note: for tissue-specific ageing
+  note: the other TMS tissues were not downloaded
 implemented:
 - chronological age-stage classifier with within-fold feature selection
 - donor-held-out evaluation over all 24 one-donor-per-class splits
@@ -43,17 +56,25 @@ implemented:
 - model registry entry with evaluation records against a majority-class baseline
 - checksum-verified inference
 - gene-to-protein biology tour hologram
+- 'Aging Mechanism Atlas: the twelve hallmarks (Lopez-Otin 2023) as GO term sets expanded to descendants, each with GenAge, CellAge, LongevityMap and AGE-X evidence, donor-level scores with age in every tissue and cell type against matched random gene sets, and DrugAge compounds reaching its genes through Hetionet'
+- 'senescence and SASP: CellAge inducers, inhibitors and meta-signatures, and a SASP proxy (senescence genes whose proteins HPA lists as secreted), scored per donor against matched random sets'
+- 'tissue ageing signatures: genes age-associated in several tissues in the same direction versus one tissue, fold-change correlations between contexts, overlap with AGE-X stable genes'
+- 'epigenetic clock: elastic net on blood DNA methylation with CpG screening and penalty chosen inside each outer fold, held-out error against a mean-age baseline, calibration, age acceleration by sex and site, an ethnicity transfer check and CpG selection stability'
+- 'API: /api/v1/aging/atlas, /senescence, /signatures and /clock'
+- '/ageing dashboard: the hallmark wheel hologram with the clock at its centre, a hallmark x context matrix, senescence strips, signature tables and the clock''s predicted-against-actual plot'
 gaps:
-- biological-age estimation
-- DNA methylation, proteomic and metabolomic clocks
-- Aging Mechanism Atlas (hallmark to intervention)
-- senescence and SASP analyses
-- tissue-specific and longitudinal ageing
+- biological-age estimation validated against outcomes (the clock predicts chronological age)
+- proteomic and metabolomic clocks
+- longitudinal ageing (every cohort here is cross-sectional)
+- blood cell-composition adjustment for the methylation clock
+- microbiome data for the dysbiosis hallmark
 - independent-cohort replication
 known_limitations:
 - Nine donors from one tissue; the oldest group has two donors and both are male.
 - Predicts recorded chronological age-stage labels, not biological age or senescence.
 - Accuracy survives an exact label permutation (p = 0.011), but the every-fold gene list is no more stable than under shuffled labels (p = 0.535).
+- Most gene sets fall with age in the pseudobulk, and so do random sets of matched expression; hallmark scores are read against the random median, not zero.
+- The methylation clock is one whole-blood cohort without cell-composition adjustment; its residual is called acceleration only by convention.
 acceptance:
 - criterion: No donor's cells on both sides of any split
   result: passed
@@ -67,3 +88,12 @@ acceptance:
 - criterion: Generalises to an independent cohort
   result: not_evaluated
   evidence: no second cohort is registered
+- criterion: A planted gene set is scored beyond matched random sets, and a global shift that moves every gene is not
+  result: passed
+  evidence: modules/domain_02_age_x/tests/test_mechanisms.py
+- criterion: The clock finds planted CpGs, has no skill on random ages, and never sees held-out samples while screening or fitting
+  result: passed
+  evidence: modules/domain_02_age_x/tests/test_mechanisms.py
+- criterion: On GSE40279 the clock's held-out error beats the mean-age baseline (MAE 3.3 against 11.9 years)
+  result: passed
+  evidence: TEST_REPORT.md

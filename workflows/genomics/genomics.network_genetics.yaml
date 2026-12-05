@@ -1,0 +1,41 @@
+id: genomics.network_genetics
+version: '1.0'
+title: Interaction networks and human genetic evidence for age-associated genes
+module: modules/domain_03_omni_genome_x
+master_prompt_workflow: C (networks and human genetics)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_03_omni_genome_x/config.yaml
+  names:
+  - de_run_id
+  - fdr
+  - gwas_p_max
+  - max_nodes
+  - min_hits
+  - n_random
+  - seed
+  - string_min_score
+  - trait_groups
+steps:
+- network
+outputs:
+- file: network-genetics.json
+  result_type: genomics_network_genetics
+  schema: modules/domain_03_omni_genome_x/schemas.py:NetworkGenetics
+- file: genetic-overlaps.csv
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- genomics.pseudobulk_de
+- registered STRING (mouse), GWAS Catalog associations, LongevityMap and HPA files
+- genomics.build_reference_index (orthologs)
+validation_requirements:
+- Interaction density is compared with degree-matched random gene sets from the same tested genes.
+- GWAS overlaps use human orthologs and genome-wide significant associations only; trait groups are named phrases matched in the mapped trait, recorded in the passport; FDR across trait groups and contexts.
+failure_handling:
+- 'No differential-expression run or a missing reference file: refused, naming the dataset to register.'
+- A context with too few hits is listed as skipped.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

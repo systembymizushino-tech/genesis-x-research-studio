@@ -8,3 +8,30 @@ workflows:
     min_set_size: 5
     max_set_size: 500
     gene_column: feature_name
+  genomics.pseudobulk_de:
+    pseudobulk_run_id: ""               # empty: the newest data.harmonised_pseudobulk run
+    baseline_stage: 3 months            # harmonised stage labels (data.compatibility)
+    contrast_stage: 20+ months
+    min_donors_per_stage: 2
+    min_cpm: 1.0                        # a gene is tested when at least this CPM in as many donors as the smaller stage group
+    adjust_for_sex: true                # add sex to the model when it varies and is not collinear with stage
+    fdr: 0.05
+    volcano_points: 600                 # genes kept per context for the volcano plot (all significant ones first)
+    seed: 0
+  genomics.network_genetics:
+    de_run_id: ""                     # empty: the newest genomics.pseudobulk_de run
+    fdr: 0.05                         # significance that makes a gene a hit in a context
+    min_hits: 10                      # contexts with fewer hits are not tested
+    string_min_score: 700             # STRING combined score ("high confidence")
+    n_random: 1000                    # degree-matched random sets per context
+    max_nodes: 120                    # nodes kept for the displayed subnetwork
+    gwas_p_max: 5.0e-8                # genome-wide significance
+    trait_groups:                     # phrases found in the GWAS Catalog's mapped trait (case-insensitive); "=x" must equal the whole trait
+      longevity: [longevity, "life span", "age at death"]
+      ageing_rate: ["=aging", "aging rate", "epigenetic status"]
+      frailty: [frailty]
+      alzheimers: [alzheimer]
+      coronary_artery_disease: ["coronary artery disorder", "coronary artery disease"]
+      type_2_diabetes: ["type 2 diabetes mellitus"]
+      osteoporosis: [osteoporosis]
+    seed: 3

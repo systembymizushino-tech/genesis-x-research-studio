@@ -26,6 +26,8 @@ export const DOMAIN_GROUPS: DomainGroup[] = [
     pages: [
       { domain: "B", label: "Biology tour", href: "/biology", blurb: "From gene to protein, with AGE-X's numbers" },
       { domain: "C", label: "Genome", href: "/genome", blurb: "Chromosomes, AGE-X genes, enrichment" },
+      { domain: "B", label: "Ageing atlas", href: "/ageing", blurb: "Hallmarks across tissues, senescence and the epigenetic clock" },
+      { domain: "C", label: "Ageing genes", href: "/expression", blurb: "Differential expression, interaction networks, human genetics" },
     ],
   },
   {

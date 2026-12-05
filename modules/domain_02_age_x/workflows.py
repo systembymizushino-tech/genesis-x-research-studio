@@ -173,6 +173,12 @@ def step_gene_stability(ctx: StepContext) -> dict[str, Any]:
 # ---------------------------------------------------------------- registration
 
 def register() -> None:
+    from modules.domain_02_age_x.mechanisms import register as register_mechanisms
+
+    register_mechanisms()
+    from modules.domain_02_age_x.clock_workflow import register as register_clock
+
+    register_clock()
     register_workflow(WorkflowDef(
         id="aging.train_stage_classifier", version="1.0", title="Train and evaluate the AGE-X age-stage classifier", module="aging",
         required_inputs=DATASET_INPUT, default_parameters=COMMON_PARAMETERS | defaults("aging.train_stage_classifier"),

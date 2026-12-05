@@ -1,0 +1,41 @@
+id: genomics.pseudobulk_de
+version: '1.0'
+title: Donor-level differential expression with age, per tissue and cell type
+module: modules/domain_03_omni_genome_x
+master_prompt_workflow: C (expression changes with age)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_03_omni_genome_x/config.yaml
+  names:
+  - adjust_for_sex
+  - baseline_stage
+  - contrast_stage
+  - fdr
+  - min_cpm
+  - min_donors_per_stage
+  - pseudobulk_run_id
+  - seed
+  - volcano_points
+steps:
+- differential_expression
+outputs:
+- file: de-report.json
+  result_type: genomics_pseudobulk_de
+  schema: modules/domain_03_omni_genome_x/schemas.py:PseudobulkDE
+- file: de-results.csv.gz (every gene tested in every context)
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.harmonised_pseudobulk
+- 'optional: genomics.build_reference_index (gene biotypes)'
+validation_requirements:
+- 'Donors are the replicates: cells are summed per donor before testing.'
+- Moderated variances (empirical Bayes, limma-style) with a trend on average expression; Benjamini-Hochberg FDR within each context.
+- Sex is added to the model only when it varies and is not collinear with stage.
+failure_handling:
+- 'No harmonised pseudobulk: refused with the command that produces it.'
+- A context without enough donors at both stages is listed as skipped, with the reason.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Reads the pseudobulk file verified against the SHA-256 in its run's passport.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

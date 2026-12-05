@@ -6,7 +6,7 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 | # | Domain | Additional module | Status | Validation | API | Dashboard |
 |---|---|---|---|---|---|---|
 | 01 | [Biological data and multi-omics intelligence](../modules/domain_01_biological_data/README.md) | Biological Data Compiler | partially implemented | software tested | `/api/v1/datasets` | `/datasets` |
-| 02 | [AGE-X: aging and cellular resilience](../modules/domain_02_age_x/README.md) | Aging Mechanism Atlas | partially implemented | evaluated on real data, exploratory | `/api/v1/aging` | `/biology` |
+| 02 | [AGE-X: aging and cellular resilience](../modules/domain_02_age_x/README.md) | Aging Mechanism Atlas | partially implemented | evaluated on real data, exploratory | `/api/v1/aging` | `/ageing` |
 | 03 | [OMNI-GENOME-X: genomics and systems biology](../modules/domain_03_omni_genome_x/README.md) | Genome-to-Mechanism Engine | partially implemented | evaluated on real data, exploratory | `/api/v1/genomics` | `/genome` |
 | 04 | [Causal biology and mechanism discovery](../modules/domain_04_causal_biology/README.md) | Scientific Falsification Engine | partially implemented | evaluated on real data, exploratory | `/api/v1/causal` | `/causal` |
 | 05 | [Target intelligence and validation](../modules/domain_05_target_intelligence/README.md) | Target Readiness Scorecard | planned | not started | `/api/v1/targets` | — |
@@ -40,8 +40,16 @@ Per-domain detail is in `modules/<domain>/README.md`; the live registry is `GET 
 - verified loading for every domain: a file whose checksum changed is refused
 - AnnData quality-control workflow with a reproducibility passport
 - synthetic single-cell datasets for software testing, labelled as synthetic
+- per-cell QC (library size, genes detected, mitochondrial, ribosomal and spike-in fractions) with outliers flagged within each donor by median absolute deviations; metrics without counts reported as unavailable
+- doublet scores by comparison with simulated doublets within each donor, with the detectable fraction reported
+- batch-effect diagnostics: PCA variance explained by donor, age, sex, depot and depth, overall and within cell types; neighbourhood mixing ratios; donor-level nesting and Cramer's V
+- dataset compatibility: metadata profiles, stage labels harmonised to months, cell types mapped to the Cell Ontology, pairwise requirements for pooling, independent replication and paired cross-tissue analysis
+- harmonised donor x tissue x cell-type pseudobulk across datasets on shared Ensembl genes
+- DNA methylation arrays: GEO series-matrix parsing (contact fields dropped), beta-value QC and a cached matrix
+- choosing one file of a multi-file dataset by name (genesis-x run --version)
+- /datasets dashboard: the dataset vault with a 3D cloud of an audited dataset's cells (coloured by age, donor, cell type, sex, depot, QC flags or doublet score), audit panels, batch-effect charts, the compatibility table, the pseudobulk inventory and the methylation QC
 
-Gaps: bulk RNA-seq, scATAC-seq, WGS and WES, variants, methylation, proteomics, metabolomics, spatial and long-read data; doublet detection, batch-effect detection and harmonisation across datasets; dataset discovery and compatibility scoring; federated analysis.
+Gaps: bulk RNA-seq, scATAC-seq, WGS and WES, variants, proteomics, metabolomics, spatial and long-read data; batch correction (deliberately absent while donor and age are nested); discovery of datasets outside the manifest; federated analysis.
 
 ### 02 AGE-X: aging and cellular resilience
 
@@ -52,8 +60,14 @@ Gaps: bulk RNA-seq, scATAC-seq, WGS and WES, variants, methylation, proteomics, 
 - model registry entry with evaluation records against a majority-class baseline
 - checksum-verified inference
 - gene-to-protein biology tour hologram
+- Aging Mechanism Atlas: the twelve hallmarks (Lopez-Otin 2023) as GO term sets expanded to descendants, each with GenAge, CellAge, LongevityMap and AGE-X evidence, donor-level scores with age in every tissue and cell type against matched random gene sets, and DrugAge compounds reaching its genes through Hetionet
+- senescence and SASP: CellAge inducers, inhibitors and meta-signatures, and a SASP proxy (senescence genes whose proteins HPA lists as secreted), scored per donor against matched random sets
+- tissue ageing signatures: genes age-associated in several tissues in the same direction versus one tissue, fold-change correlations between contexts, overlap with AGE-X stable genes
+- epigenetic clock: elastic net on blood DNA methylation with CpG screening and penalty chosen inside each outer fold, held-out error against a mean-age baseline, calibration, age acceleration by sex and site, an ethnicity transfer check and CpG selection stability
+- API: /api/v1/aging/atlas, /senescence, /signatures and /clock
+- /ageing dashboard: the hallmark wheel hologram with the clock at its centre, a hallmark x context matrix, senescence strips, signature tables and the clock's predicted-against-actual plot
 
-Gaps: biological-age estimation; DNA methylation, proteomic and metabolomic clocks; Aging Mechanism Atlas (hallmark to intervention); senescence and SASP analyses; tissue-specific and longitudinal ageing; independent-cohort replication.
+Gaps: biological-age estimation validated against outcomes (the clock predicts chronological age); proteomic and metabolomic clocks; longitudinal ageing (every cohort here is cross-sectional); blood cell-composition adjustment for the methylation clock; microbiome data for the dysbiosis hallmark; independent-cohort replication.
 
 ### 03 OMNI-GENOME-X: genomics and systems biology
 
@@ -62,8 +76,14 @@ Gaps: biological-age estimation; DNA methylation, proteomic and metabolomic cloc
 - AGE-X's stable genes placed on the genome
 - hypergeometric enrichment with Benjamini-Hochberg correction
 - genome hologram with karyogram and zoomable locus view
+- donor-aware differential expression: pseudobulk counts per donor, a moderated linear model with an expression-dependent prior (limma-trend style), sex as a covariate when it is not collinear with age, Benjamini-Hochberg FDR in each tissue x cell-type context
+- STRING interaction networks of each context's age-associated genes, tested against degree-matched random gene sets, with modules and hubs
+- human genetic evidence: overlap of age-associated genes (through orthologs) with genome-wide significant GWAS Catalog trait groups and LongevityMap, hypergeometric with FDR
+- Human Protein Atlas annotations (tissue specificity, secretion) for network genes
+- API: /api/v1/genomics/de, /de/context, /networks and /networks/context
+- /expression dashboard: the subnetwork hologram of a chosen context, context table, volcano plot, top genes and genetic overlaps
 
-Gaps: variant annotation and GWAS integration; protein interaction and co-expression networks; regulatory networks and transcription-factor activity; donor-aware differential expression; CRISPR perturbation and essentiality evidence; splicing, noncoding RNA, RNA editing.
+Gaps: variant annotation (VEP-style consequences) and fine-mapping; co-expression networks; regulatory networks and transcription-factor activity; CRISPR perturbation and essentiality evidence; splicing, noncoding RNA, RNA editing.
 
 ### 04 Causal biology and mechanism discovery
 

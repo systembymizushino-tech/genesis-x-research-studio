@@ -1,0 +1,35 @@
+id: data.methylation_qc
+version: '1.0'
+title: 'DNA methylation array: metadata and beta-value QC'
+module: modules/domain_01_biological_data
+master_prompt_workflow: 'A (multi-omics discovery: data quality and harmonisation)'
+inputs:
+  dataset_version_id: Registered GEO series-matrix file (.txt.gz) of a methylation array.
+parameters:
+  defaults_in: modules/domain_01_biological_data/config.yaml
+  names:
+  - max_probe_missing
+  - max_probes
+  - max_sample_missing
+steps:
+- methylation_qc
+outputs:
+- file: methylation-qc.json
+  result_type: methylation_qc
+  schema: modules/domain_01_biological_data/schemas.py:MethylationQc
+- file: matrix/beta.npy, probes.json, samples.json (cached matrix for the methylation clock)
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- a registered GEO series matrix (for example hannum_methylation, GSE40279)
+validation_requirements:
+- Values must be proportions between 0 and 1.
+- The number of probes read must equal the number the file declares.
+- Contact fields (names, e-mail, address) are dropped and never stored.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- Values outside 0 to 1 or a truncated file fail the QC and stop the run.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

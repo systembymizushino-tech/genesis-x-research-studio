@@ -439,7 +439,12 @@ def register_downloads(dest_root: Path, ids: list[str], *, database_url: str | N
             version_label = entry["retrieved_at"][:10]
             existing = {v.version for v in dataset.versions}
             for index, file in enumerate(entry["files"]):
-                label = version_label if len(entry["files"]) == 1 else f"{version_label}#{index + 1}"
+                if len(entry["files"]) == 1:
+                    label = version_label
+                elif "census" in file or str(file.get("url", "")).startswith("census:"):  # one file per tissue: name the version after it so it can be chosen by name
+                    label = f"{version_label}#{Path(file['path']).name.removesuffix('.h5ad')}"
+                else:
+                    label = f"{version_label}#{index + 1}"
                 if label in existing:
                     continue
                 add_version(session, principal, dataset.id, {"version": label, "path": file["path"],

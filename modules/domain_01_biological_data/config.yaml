@@ -5,6 +5,44 @@ workflows:
     group_column: donor_id            # obs column with the biological unit (donor); never split cells of one donor
     gene_column: feature_name         # var column with gene symbols
     cell_type_column: cell_type       # optional; checked when present
+  data.single_cell_audit:
+    label_column: development_stage
+    group_column: donor_id
+    gene_column: feature_name
+    cell_type_column: cell_type
+    batch_covariates: [sex, tissue]   # obs columns checked as possible batch variables when present
+    nmads: 3.0                        # median absolute deviations beyond which a metric flags a cell (within its donor)
+    min_cells_per_donor: 20           # donors with fewer cells are not given outlier thresholds
+    expected_doublet_rate: 0.02       # prior for the doublet score; plate-based Smart-seq2 sorts single cells
+    sim_ratio: 2.0                    # simulated doublets per observed cell
+    min_cells_for_doublets: 100       # donors with fewer cells are not scored for doublets
+    min_separation: 2.0               # Ashman's D the simulated scores' two modes need before a threshold is set
+    n_variable_genes: 2000
+    n_pcs: 30
+    k_neighbours: 30                  # neighbours for the mixing diagnostics
+    min_cells_per_cell_type: 100      # cell types diagnosed separately when they have at least this many cells
+    max_points: 2500                  # cells shown in the hologram (random sample, fixed seed)
+    seed: 0
+  data.compatibility:
+    label_column: development_stage
+    group_column: donor_id
+    cell_type_column: cell_type
+    min_gene_overlap: 0.9             # Jaccard of Ensembl ids required to pool or replicate
+    datasets: []                      # dataset names to include; empty means every registered H5AD
+  data.harmonised_pseudobulk:
+    label_column: development_stage
+    group_column: donor_id
+    cell_type_column: cell_type
+    tissue_column: tissue
+    gene_column: feature_name
+    id_column: feature_id
+    min_cells: 10                     # a donor x tissue x cell type profile needs at least this many cells
+    min_shared_genes: 1000            # refuse to pool datasets that share fewer genes
+    datasets: []                      # dataset names to pool; empty means every registered H5AD
+  data.methylation_qc:
+    max_probe_missing: 0.05
+    max_sample_missing: 0.05
+    max_probes: null                  # read only the first N probes (for quick checks); null reads all
 synthetic:
   # The synthetic test dataset mirrors the TMS liver layout: 4, 3 and 2 donors at three age stages.
   seed: 7

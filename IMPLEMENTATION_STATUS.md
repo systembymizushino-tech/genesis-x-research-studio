@@ -9,7 +9,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 | # | Domain | Architecture | Schemas | Backend | Models / integrations | API | Frontend | Tests | Scientific validation | Documentation |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 01 | Biological data and multi-omics intelligence | ✓ | ✓ | partial | partial | ✓ | ✓ `/datasets` | ✓ | software tested | ✓ |
-| 02 | AGE-X: aging and cellular resilience | ✓ | ✓ | partial | partial | ✓ | ✓ `/biology` | ✓ | evaluated on real data, exploratory | ✓ |
+| 02 | AGE-X: aging and cellular resilience | ✓ | ✓ | partial | partial | ✓ | ✓ `/ageing` | ✓ | evaluated on real data, exploratory | ✓ |
 | 03 | OMNI-GENOME-X: genomics and systems biology | ✓ | ✓ | partial | partial | ✓ | ✓ `/genome` | ✓ | evaluated on real data, exploratory | ✓ |
 | 04 | Causal biology and mechanism discovery | ✓ | ✓ | partial | partial | ✓ | ✓ `/causal` | ✓ | evaluated on real data, exploratory | ✓ |
 | 05 | Target intelligence and validation | ✓ | — | — | — | — (501) | — | — | not started | stub |
@@ -38,8 +38,7 @@ Key: ✓ done for the implemented slice; partial; — not started.
 
 | # | Domain | Waiting for |
 |---|---|---|
-| 02 | AGE-X: aging and cellular resilience | TMS all tissues (tier 2) (missing) |
-| 03 | OMNI-GENOME-X: genomics and systems biology | GWAS Catalog (tier 2) (missing); STRING (tier 2) (missing) |
+| 02 | AGE-X: aging and cellular resilience | TMS tissues beyond adipose, bone marrow and liver (missing) |
 | 04 | Causal biology and mechanism discovery | an independent cohort (missing) |
 | 05 | Target intelligence and validation | Open Targets, HPA, GTEx (tier 2) (missing) |
 | 06 | Molecular AI, therapeutic design and protein structures | ChEMBL (tier 3) (missing); RDKit (missing); AlphaFold DB (tier 3) (missing) |

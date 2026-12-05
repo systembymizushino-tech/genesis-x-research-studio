@@ -1,0 +1,42 @@
+id: data.harmonised_pseudobulk
+version: '1.0'
+title: Harmonised pseudobulk across datasets
+module: modules/domain_01_biological_data
+master_prompt_workflow: 'A (multi-omics discovery: data quality and harmonisation)'
+inputs: {}
+parameters:
+  defaults_in: modules/domain_01_biological_data/config.yaml
+  names:
+  - cell_type_column
+  - datasets
+  - gene_column
+  - group_column
+  - id_column
+  - label_column
+  - min_cells
+  - min_shared_genes
+  - tissue_column
+steps:
+- pseudobulk
+outputs:
+- file: pseudobulk-report.json
+  result_type: harmonised_pseudobulk
+  schema: modules/domain_01_biological_data/schemas.py:HarmonisedPseudobulk
+- file: harmonised-pseudobulk.h5ad (profiles x shared genes, raw summed counts)
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- registered H5AD dataset versions with raw counts
+- 'optional: the registered Cell Ontology'
+validation_requirements:
+- Genes are matched by Ensembl id; only genes present in every selected dataset are kept.
+- Stages are harmonised to months; an open upper bound ('and over') stays marked.
+- Raw counts are summed; no normalisation or batch correction is applied.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- Fewer shared genes than min_shared_genes stops the run.
+- No donor x tissue x cell type group with min_cells cells stops the run.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

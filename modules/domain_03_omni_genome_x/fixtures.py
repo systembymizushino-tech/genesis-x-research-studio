@@ -69,3 +69,44 @@ def write_reference(root: Path) -> dict[str, Path]:
 DATASET_NAMES = {"gencode_mouse": "gencode_mouse_m39", "gencode_human": "gencode_human_v50", "orthologs": "mgi_mouse_human_orthologs", "go_terms": "go_basic",
                  "go_mouse": "go_annotations_mouse", "reactome_pathways": "reactome_pathways", "reactome_hierarchy": "reactome_hierarchy",
                  "reactome_genes": "reactome_ensembl", "genage_human": "genage_human", "genage_models": "genage_models"}
+
+
+def write_network_sources(root: Path, n_genes: int = 60, seed: int = 0) -> dict[str, Path]:
+    """Synthetic network and genetics files matching the synthetic liver's gene names (Gene0 ... Gene{n-1}).
+
+    * a GENCODE-style GTF whose transcripts carry protein ids (ENSMUSP{i}), so STRING ids map to symbols;
+    * STRING-style links: Gene0, Gene1, Gene4 and Gene5 (the genes that differ between the oldest and
+      youngest synthetic stage) form a clique at score 900, and every other gene gets three random
+      partners at the same score, so hits and non-hits have the same degree; plus low-score noise;
+    * a GWAS Catalog-style associations file in which GENE1 is genome-wide significant for parental
+      longevity, GENE2 only at p = 1e-6, and GENE3 for an unrelated trait.
+    """
+    import numpy as np
+
+    ref = root / "reference"
+    ref.mkdir(parents=True, exist_ok=True)
+    gtf = ref / "mouse-network.gtf.gz"
+    with gzip.open(gtf, "wt") as f:
+        for i in range(n_genes):
+            attrs = f'gene_id "ENSMUSG{i:011d}.1"; gene_type "protein_coding"; gene_name "Gene{i}"; protein_id "ENSMUSP{i:011d}.1";'
+            f.write(f"chr1\tHAVANA\ttranscript\t{1000 + i * 10_000}\t{6000 + i * 10_000}\t.\t+\t.\t{attrs}\n")
+    rng = np.random.default_rng(seed)
+    hits = [0, 1, 4, 5]
+    edges = {(a, b) for a in hits for b in hits if a < b}
+    others = [i for i in range(n_genes) if i not in hits]
+    for i in others:
+        for j in rng.choice([o for o in others if o != i], 3, replace=False):
+            edges.add((min(i, int(j)), max(i, int(j))))
+    links = ref / "string-links.txt.gz"
+    with gzip.open(links, "wt") as f:
+        f.write("protein1 protein2 combined_score\n")
+        for a, b in sorted(edges):
+            f.write(f"10090.ENSMUSP{a:011d} 10090.ENSMUSP{b:011d} 900\n10090.ENSMUSP{b:011d} 10090.ENSMUSP{a:011d} 900\n")
+        f.write(f"10090.ENSMUSP{0:011d} 10090.ENSMUSP{30:011d} 150\n10090.ENSMUSP99999999999 10090.ENSMUSP{0:011d} 900\n")
+    gwas = root / "gwas.zip"
+    header = "DISEASE/TRAIT\tMAPPED_GENE\tP-VALUE\tMAPPED_TRAIT\tSTUDY ACCESSION\n"
+    rows = ["Parental longevity\tGENE1\t3E-9\tparental longevity\tGCST1\n", "Parental longevity\tGENE2\t1E-6\tparental longevity\tGCST1\n",
+            "Height\tGENE3\t1E-20\tbody height\tGCST2\n", "Ageing\tGENE1 - GENE9\t1E-10\taging\tGCST3\n", "Brain\tGENE3\t1E-12\tneuroimaging measurement\tGCST4\n"]
+    with zipfile.ZipFile(gwas, "w") as z:
+        z.writestr("gwas-catalog-download-associations-alt-full.tsv", header + "".join(rows))
+    return {"gencode_mouse": gtf, "string_mouse": links, "gwas": gwas}

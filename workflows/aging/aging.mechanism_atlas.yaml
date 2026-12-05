@@ -1,0 +1,40 @@
+id: aging.mechanism_atlas
+version: '1.0'
+title: 'Aging Mechanism Atlas: hallmarks, evidence and interventions'
+module: modules/domain_02_age_x
+master_prompt_workflow: B (ageing mechanisms across tissues)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_02_age_x/config.yaml
+  names:
+  - min_cpm
+  - min_donors
+  - min_genes
+  - min_stages
+  - n_permutations
+  - n_random
+  - pseudobulk_run_id
+  - seed
+steps:
+- atlas
+outputs:
+- file: atlas.json
+  result_type: aging_mechanism_atlas
+  schema: modules/domain_02_age_x/schemas.py:MechanismAtlas
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.harmonised_pseudobulk (donor x tissue x cell-type profiles)
+- genomics.build_reference_index (GO terms, GenAge, CellAge, LongevityMap)
+- 'optional: aging.gene_stability_audit, knowledge.build_reference_graph and DrugAge for the AGE-X and intervention layers'
+validation_requirements:
+- Each hallmark is defined by named GO terms looked up by exact name and expanded to descendants; a name missing from the release is reported, never guessed.
+- Scores are per donor (the donor is the unit); association with age is Spearman's rho against stage in months, with a donor-label permutation p-value.
+- Every score is compared with matched random gene sets of the same size and expression level, so a shift that any gene set shows is not credited to the hallmark.
+failure_handling:
+- 'No harmonised pseudobulk or no reference index: refused with the command that produces it.'
+- A context with too few donors or stages is listed as skipped, with the reason.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Reads the pseudobulk file verified against the SHA-256 in its run's passport.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

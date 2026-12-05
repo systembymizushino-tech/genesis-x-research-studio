@@ -6,7 +6,7 @@ name: 'OMNI-GENOME-X: genomics and systems biology'
 additional_module: Genome-to-Mechanism Engine
 status: partially_implemented
 validation_status: evaluated_exploratory
-version: '1.0'
+version: '1.1'
 api_namespace: /api/v1/genomics
 dashboard: /genome
 source:
@@ -14,8 +14,10 @@ source:
 workflows:
 - genomics.build_reference_index
 - genomics.enrichment
+- genomics.pseudobulk_de
+- genomics.network_genetics
 schemas:
-- 'schemas.py: EnrichmentReport'
+- 'schemas.py: EnrichmentReport, PseudobulkDE, NetworkGenetics'
 config: config.yaml
 tests:
 - modules/domain_03_omni_genome_x/tests
@@ -24,29 +26,36 @@ datasets:
 - name: gencode_mouse_m39, gencode_human_v50, mgi_mouse_human_orthologs, go_basic, go_annotations_mouse, reactome_pathways, reactome_hierarchy, reactome_ensembl, genage_human, genage_models
   status: registered
   note: ''
+- name: string_mouse, gwas_catalog_associations, hpa_proteinatlas, longevitymap
+  status: registered
+  note: STRING v12.5 mouse links, the GWAS Catalog associations, the Human Protein Atlas and LongevityMap
 dependencies:
-- name: GWAS Catalog (tier 2)
-  status: missing
-  note: for human genetic support
-- name: STRING (tier 2)
-  status: missing
-  note: for protein interaction networks
+- name: Domain 01 harmonised pseudobulk
+  status: available
+  note: donor x tissue x cell-type profiles for differential expression
 implemented:
 - 'genome reference index: GENCODE mouse and human, MGI orthologs, GO, Reactome, GenAge, CellAge'
 - gene lookup with locus, orthologs, pathways and ageing-gene status
 - AGE-X's stable genes placed on the genome
 - hypergeometric enrichment with Benjamini-Hochberg correction
 - genome hologram with karyogram and zoomable locus view
+- 'donor-aware differential expression: pseudobulk counts per donor, a moderated linear model with an expression-dependent prior (limma-trend style), sex as a covariate when it is not collinear with age, Benjamini-Hochberg FDR in each tissue x cell-type context'
+- 'STRING interaction networks of each context''s age-associated genes, tested against degree-matched random gene sets, with modules and hubs'
+- 'human genetic evidence: overlap of age-associated genes (through orthologs) with genome-wide significant GWAS Catalog trait groups and LongevityMap, hypergeometric with FDR'
+- Human Protein Atlas annotations (tissue specificity, secretion) for network genes
+- 'API: /api/v1/genomics/de, /de/context, /networks and /networks/context'
+- '/expression dashboard: the subnetwork hologram of a chosen context, context table, volcano plot, top genes and genetic overlaps'
 gaps:
-- variant annotation and GWAS integration
-- protein interaction and co-expression networks
+- variant annotation (VEP-style consequences) and fine-mapping
+- co-expression networks
 - regulatory networks and transcription-factor activity
-- donor-aware differential expression
 - CRISPR perturbation and essentiality evidence
 - splicing, noncoding RNA, RNA editing
 known_limitations:
 - On the real data no annotation is enriched among AGE-X's 37 stable genes at FDR 0.05.
 - Annotation sets favour well-studied genes.
+- Differential expression has 2 to 7 donors per stage; the moderated test is mildly liberal at that size in simulation (about 7% false discoveries at a nominal 5%).
+- A gene near a GWAS hit is a positional candidate, not the causal gene.
 acceptance:
 - criterion: Enrichment p-values match the hypergeometric distribution and BH correction
   result: passed
@@ -57,3 +66,9 @@ acceptance:
 - criterion: Index answers concurrent queries safely
   result: passed
   evidence: modules/domain_03_omni_genome_x/tests/test_genomics.py
+- criterion: Differential expression recovers planted genes with measured calibration and calls almost nothing without signal
+  result: passed
+  evidence: modules/domain_03_omni_genome_x/tests/test_expression.py
+- criterion: A planted interaction module beats degree-matched random sets; GWAS groups use genome-wide significance and exact trait matches
+  result: passed
+  evidence: modules/domain_03_omni_genome_x/tests/test_expression.py

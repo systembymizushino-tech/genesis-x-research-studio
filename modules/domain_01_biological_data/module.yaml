@@ -6,7 +6,7 @@ name: Biological data and multi-omics intelligence
 additional_module: Biological Data Compiler
 status: partially_implemented
 validation_status: software_tested
-version: '1.0'
+version: '1.1'
 api_namespace: /api/v1/datasets
 dashboard: /datasets
 source:
@@ -15,8 +15,12 @@ source:
 - packages/genesis_x_connectors
 workflows:
 - data.dataset_qc
+- data.single_cell_audit
+- data.compatibility
+- data.harmonised_pseudobulk
+- data.methylation_qc
 schemas:
-- 'schemas.py: DatasetQcReport'
+- 'schemas.py: DatasetQcReport, SingleCellAudit, CompatibilityReport, HarmonisedPseudobulk, MethylationQc'
 config: config.yaml
 tests:
 - modules/domain_01_biological_data/tests
@@ -25,7 +29,16 @@ example: examples/example_workflow.py
 datasets:
 - name: tms_liver_smartseq2
   status: registered
-  note: TMS liver Smart-seq2, 2,859 cells, 9 donors
+  note: TMS liver Smart-seq2, 2,859 cells, 9 donors (not primary data in CELLxGENE)
+- name: tms_facs_all_tissues
+  status: registered
+  note: adipose (12,398 cells, 15 donors, four depots) and bone marrow (14,517 cells, 13 donors); the remaining tissues were not downloaded
+- name: hannum_methylation
+  status: registered
+  note: GSE40279, 656 whole-blood 450k arrays (473,034 probes); methylation QC passed
+- name: cell_ontology
+  status: registered
+  note: maps cell-type labels to CL ids
 - name: datasets/manifest.yaml
   status: available
   note: 48 public sources across the domains; tier 2 and 3 downloaded by the owner
@@ -39,14 +52,23 @@ implemented:
 - 'verified loading for every domain: a file whose checksum changed is refused'
 - AnnData quality-control workflow with a reproducibility passport
 - synthetic single-cell datasets for software testing, labelled as synthetic
+- 'per-cell QC (library size, genes detected, mitochondrial, ribosomal and spike-in fractions) with outliers flagged within each donor by median absolute deviations; metrics without counts reported as unavailable'
+- doublet scores by comparison with simulated doublets within each donor, with the detectable fraction reported
+- 'batch-effect diagnostics: PCA variance explained by donor, age, sex, depot and depth, overall and within cell types; neighbourhood mixing ratios; donor-level nesting and Cramer''s V'
+- 'dataset compatibility: metadata profiles, stage labels harmonised to months, cell types mapped to the Cell Ontology, pairwise requirements for pooling, independent replication and paired cross-tissue analysis'
+- harmonised donor x tissue x cell-type pseudobulk across datasets on shared Ensembl genes
+- 'DNA methylation arrays: GEO series-matrix parsing (contact fields dropped), beta-value QC and a cached matrix'
+- choosing one file of a multi-file dataset by name (genesis-x run --version)
+- '/datasets dashboard: the dataset vault with a 3D cloud of an audited dataset''s cells (coloured by age, donor, cell type, sex, depot, QC flags or doublet score), audit panels, batch-effect charts, the compatibility table, the pseudobulk inventory and the methylation QC'
 gaps:
-- bulk RNA-seq, scATAC-seq, WGS and WES, variants, methylation, proteomics, metabolomics, spatial and long-read data
-- doublet detection, batch-effect detection and harmonisation across datasets
-- dataset discovery and compatibility scoring
+- bulk RNA-seq, scATAC-seq, WGS and WES, variants, proteomics, metabolomics, spatial and long-read data
+- batch correction (deliberately absent while donor and age are nested)
+- discovery of datasets outside the manifest
 - federated analysis
 known_limitations:
-- Only single-cell RNA-seq in AnnData (H5AD) is ingested and checked.
-- Quality control checks structure and counts; it cannot detect mislabelled samples or batch effects.
+- Single-cell RNA-seq (H5AD) and GEO methylation series matrices are ingested and checked; other data types are not.
+- Doublet scores see only doublets of two different cell types, and plate-based Smart-seq2 is expected to have few.
+- In every registered single-cell dataset each donor has one age, so donor and age effects cannot be separated; all three share mice, so none can replicate another.
 acceptance:
 - criterion: A dataset is registered with a licence, permitted uses and an immutable checksummed version
   result: passed
@@ -60,3 +82,21 @@ acceptance:
 - criterion: Downloads are resumable, checksummed and reject error pages
   result: passed
   evidence: tests/unit/test_acquisition.py
+- criterion: Planted doublets of two cell types score higher than singlets, and donors with too few cells are not scored
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_audit.py
+- criterion: A planted donor effect is detected, nesting of age in donor is reported, and shuffled donors mix
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_audit.py
+- criterion: Stage labels written differently harmonise to the same months; cell types map by exact name or synonym only
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_audit.py
+- criterion: A methylation matrix that is truncated or holds non-beta values fails QC; contact fields are never stored
+  result: passed
+  evidence: modules/domain_01_biological_data/tests/test_audit.py
+- criterion: On the owner's three single-cell datasets, every cell type maps to the Cell Ontology and every pair is found to share mice
+  result: passed
+  evidence: TEST_REPORT.md
+- criterion: On GSE40279 the methylation QC passes (656 samples, 473,034 probes, no missing values) and the cached matrix is checksummed
+  result: passed
+  evidence: TEST_REPORT.md

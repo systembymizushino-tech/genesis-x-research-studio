@@ -1,0 +1,31 @@
+id: aging.tissue_signatures
+version: '1.0'
+title: Shared and tissue-specific ageing signatures
+module: modules/domain_02_age_x
+master_prompt_workflow: B (tissue-specific ageing)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_02_age_x/config.yaml
+  names:
+  - fdr
+  - min_hits
+  - min_tissues_shared
+steps:
+- signatures
+outputs:
+- file: tissue-signatures.json
+  result_type: aging_tissue_signatures
+  schema: modules/domain_02_age_x/schemas.py:TissueSignatures
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- genomics.pseudobulk_de (its de-results.csv.gz)
+validation_requirements:
+- A gene is shared only when significant in the same direction in at least min_tissues_shared tissues.
+- Fold-change correlations are computed only between contexts with at least min_hits significant genes.
+failure_handling:
+- 'No differential-expression run: refused with the command that produces it.'
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Records the differential-expression run it read.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

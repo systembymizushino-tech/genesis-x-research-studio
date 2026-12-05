@@ -13,19 +13,24 @@ Generated from each module's `module.yaml` by `scripts/generate_docs.py`, after 
 
 ## 01 Biological data and multi-omics intelligence (partially implemented)
 
-- Only single-cell RNA-seq in AnnData (H5AD) is ingested and checked.
-- Quality control checks structure and counts; it cannot detect mislabelled samples or batch effects.
+- Single-cell RNA-seq (H5AD) and GEO methylation series matrices are ingested and checked; other data types are not.
+- Doublet scores see only doublets of two different cell types, and plate-based Smart-seq2 is expected to have few.
+- In every registered single-cell dataset each donor has one age, so donor and age effects cannot be separated; all three share mice, so none can replicate another.
 
 ## 02 AGE-X: aging and cellular resilience (partially implemented)
 
 - Nine donors from one tissue; the oldest group has two donors and both are male.
 - Predicts recorded chronological age-stage labels, not biological age or senescence.
 - Accuracy survives an exact label permutation (p = 0.011), but the every-fold gene list is no more stable than under shuffled labels (p = 0.535).
+- Most gene sets fall with age in the pseudobulk, and so do random sets of matched expression; hallmark scores are read against the random median, not zero.
+- The methylation clock is one whole-blood cohort without cell-composition adjustment; its residual is called acceleration only by convention.
 
 ## 03 OMNI-GENOME-X: genomics and systems biology (partially implemented)
 
 - On the real data no annotation is enriched among AGE-X's 37 stable genes at FDR 0.05.
 - Annotation sets favour well-studied genes.
+- Differential expression has 2 to 7 donors per stage; the moderated test is mildly liberal at that size in simulation (about 7% false discoveries at a nominal 5%).
+- A gene near a GWAS hit is a positional candidate, not the causal gene.
 
 ## 04 Causal biology and mechanism discovery (partially implemented)
 

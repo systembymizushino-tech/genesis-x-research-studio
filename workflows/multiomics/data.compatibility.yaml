@@ -1,0 +1,35 @@
+id: data.compatibility
+version: '1.0'
+title: 'Dataset compatibility: harmonised metadata and requirements per use'
+module: modules/domain_01_biological_data
+master_prompt_workflow: 'A (multi-omics discovery: data quality and harmonisation)'
+inputs: {}
+parameters:
+  defaults_in: modules/domain_01_biological_data/config.yaml
+  names:
+  - cell_type_column
+  - datasets
+  - group_column
+  - label_column
+  - min_gene_overlap
+steps:
+- profile
+outputs:
+- file: compatibility-report.json
+  result_type: dataset_compatibility
+  schema: modules/domain_01_biological_data/schemas.py:CompatibilityReport
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- registered H5AD dataset versions
+- 'optional: the registered Cell Ontology (cell_ontology) for cell-type ids'
+validation_requirements:
+- Only metadata is read (backed mode); the expression matrices are not loaded.
+- Each requirement is met, unmet or not checkable with its reason; uses are judged by their stated requirements, never by a weighted score.
+- 'Shared donors are reported: datasets from the same animals are not independent replicates.'
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- With no registered H5AD the run stops and says so.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- The run records the datasets profiled, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

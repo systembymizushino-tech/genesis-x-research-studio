@@ -10,12 +10,13 @@ import { motion, useInteract } from "../interact";
 import type { TargetAction } from "../types";
 import { holoMaterial, PALETTE, polylineGeometry, pulseLineMaterial, ringPoints, toneMaterial } from "../materials";
 import { Callouts } from "../Overlay";
-import type { Callout, VaultDataset } from "../types";
+import type { Callout, CellCloud, VaultDataset } from "../types";
+import { CellCloudView } from "./CellCloud";
 
 const FLOOR = -2.45;
 
 /** Registered datasets as light columns: height grows with size on a log scale; colour shows whether commercial use is allowed. */
-export function VaultScene({ datasets, callouts }: { datasets: VaultDataset[]; callouts: Callout[] }) {
+export function VaultScene({ datasets, callouts, cloud = null }: { datasets: VaultDataset[]; callouts: Callout[]; cloud?: CellCloud | null }) {
   const group = useRef<THREE.Group>(null);
   const interact = useInteract();
   const slots = Math.max(datasets.length, 12);
@@ -55,9 +56,11 @@ export function VaultScene({ datasets, callouts }: { datasets: VaultDataset[]; c
         {floorGeos.map((g, i) => (
           <lineSegments key={i} geometry={g} material={floorMat} />
         ))}
-        <mesh position={[0, FLOOR + 0.7, 0]} material={coreMat}>
-          <icosahedronGeometry args={[0.32, 1]} />
-        </mesh>
+        {cloud ? null : (
+          <mesh position={[0, FLOOR + 0.7, 0]} material={coreMat}>
+            <icosahedronGeometry args={[0.32, 1]} />
+          </mesh>
+        )}
         {placed.map(({ d, pos, h }, i) =>
           d ? (
             <group key={d.id} position={pos}>
@@ -102,6 +105,7 @@ export function VaultScene({ datasets, callouts }: { datasets: VaultDataset[]; c
           ),
         )}
       </group>
+      {cloud ? <CellCloudView cloud={cloud} /> : null}
       <Callouts items={callouts} />
     </group>
   );

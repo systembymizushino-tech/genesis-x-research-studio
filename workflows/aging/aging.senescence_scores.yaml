@@ -1,0 +1,38 @@
+id: aging.senescence_scores
+version: '1.0'
+title: Senescence and SASP scores by donor
+module: modules/domain_02_age_x
+master_prompt_workflow: B (cellular senescence)
+inputs: {}
+parameters:
+  defaults_in: modules/domain_02_age_x/config.yaml
+  names:
+  - min_cpm
+  - min_donors
+  - min_genes
+  - min_stages
+  - n_permutations
+  - n_random
+  - pseudobulk_run_id
+  - seed
+steps:
+- senescence
+outputs:
+- file: senescence.json
+  result_type: aging_senescence_scores
+  schema: modules/domain_02_age_x/schemas.py:SenescenceScores
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- data.harmonised_pseudobulk
+- genomics.build_reference_index (CellAge genes and senescence signatures, orthologs)
+- 'optional: the Human Protein Atlas (secreted proteins) for the SASP proxy'
+validation_requirements:
+- Gene sets come from CellAge (inducers, inhibitors, the over- and under-expressed meta-signatures); the SASP set is a named proxy, stated as such.
+- Scores are per donor and tested against age with a permutation p-value and against matched random sets.
+failure_handling:
+- 'No harmonised pseudobulk or no reference index: refused with the command that produces it.'
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Reads the pseudobulk file verified against the SHA-256 in its run's passport.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.

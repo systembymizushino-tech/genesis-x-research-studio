@@ -187,7 +187,15 @@ def cmd_run(args: argparse.Namespace) -> int:
             if dataset is None:
                 print(f"No registered dataset named '{args.dataset}'. Run: genesis-x data fetch --only {args.dataset} --register")
                 return 2
-            version = session.execute(select(DatasetVersion).where(DatasetVersion.dataset_id == dataset.id).order_by(DatasetVersion.created_at.desc())).scalars().first()
+            versions = session.execute(select(DatasetVersion).where(DatasetVersion.dataset_id == dataset.id).order_by(DatasetVersion.created_at.desc())).scalars().all()
+            if args.version:
+                chosen = [v for v in versions if v.version == args.version or v.id == args.version] or [v for v in versions if args.version in str(v.uri)]
+                if len(chosen) != 1:
+                    print(f"'{args.version}' matches {len(chosen)} versions of {args.dataset}; versions: " + ", ".join(f"{v.version} ({v.uri})" for v in versions))
+                    return 2
+                version = chosen[0]
+            else:
+                version = versions[0]
             inputs["dataset_version_id"] = version.id
         run = submit(session, principal, args.workflow_id, inputs=inputs, parameters=params, dataset_permitted_uses=[dataset.permitted_uses] if args.dataset else [])
         run_id = run.id
@@ -231,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="submit a workflow and execute it locally")
     run.add_argument("workflow_id")
     run.add_argument("--dataset", help="registered dataset name; its newest version is the input")
+    run.add_argument("--version", help="with --dataset: a version label, id or part of its file path (for example bone_marrow); default the newest")
     run.add_argument("--param", action="append", help="workflow parameter key=value (repeatable)")
     run.add_argument("--as-user", help="principal name recorded in provenance (default: OS user)")
     run.set_defaults(func=cmd_run)

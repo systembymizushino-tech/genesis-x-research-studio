@@ -1,5 +1,66 @@
 # Test report
 
+## 3 Nov 2026, Domains 01, 02 and 03
+
+**Result: 254 passed, 0 failed, 0 skipped** in the cloud copy (229 before; 25 new: 12 in Domain 01, 7 in Domain 02, 6 in Domain 03).
+
+### New tests
+
+| File | What it checks |
+|---|---|
+| `domain_01/tests/test_audit.py` (12) | <ul><li>Low libraries are flagged within their donor, and missing metrics are reported.</li><li>Planted heterotypic doublets score above singlets.</li><li>One mode of simulated scores sets no threshold; too few cells are not scored; Otsu splits two modes.</li><li>A planted donor effect is found and age nested in donor is reported.</li><li>Stage labels harmonise to months; cell types map by exact name or synonym only; compatibility requirements per use.</li><li>Series-matrix parsing drops contact fields; QC fails on truncation and non-beta values.</li><li>All four workflows run end to end on synthetic data.</li></ul> |
+| `domain_02/tests/test_mechanisms.py` (7) | <ul><li>A planted set is beyond matched random sets; a global shift of every gene is not.</li><li>Up and down are read against random sets, not the sign of rho.</li><li>The clock finds planted CpGs and has no skill on random ages.</li><li>Screening and fitting never see held-out samples.</li><li>Acceleration removes regression to the mean.</li><li>The clock needs a passed QC.</li><li>The atlas, senescence and signature workflows report what they cannot score.</li></ul> |
+| `domain_03/tests/test_expression.py` (6) | <ul><li>Over six simulations, planted genes are recovered (power above 0.7, false discoveries below 10%, 4 to 7% of null p-values below 0.05).</li><li>No signal gives almost no calls.</li><li>STRING ids map through GENCODE.</li><li>A planted module beats degree-matched sets.</li><li>GWAS groups use genome-wide significance and exact matches.</li><li>The workflows and API run end to end.</li></ul> |
+
+### Real data (cloud copy of the owner's records)
+
+Data: TMS liver Smart-seq2 (2,859 cells, 9 mice), TMS adipose (12,398 cells, 15 mice, four depots) and bone marrow (14,517 cells, 13 mice), and GSE40279 (656 blood methylation arrays). STRING v12.5, the GWAS Catalog, the Human Protein Atlas and DrugAge were copied from the owner's data folder. Each file's SHA-256 matched the owner's download record.
+
+**Domain 01**
+
+| Workflow | Result |
+|---|---|
+| `data.single_cell_audit` | <ul><li>Liver: 136 cells flagged, 3 doublets.</li><li>Adipose: 295 flagged, 6 doublets.</li><li>Bone marrow: 418 flagged, 17 doublets.</li><li>Cell type explains 60 to 67% of PCA variance, donor 6 to 17% and age 2 to 5%.</li><li>In every dataset each donor has one age, so donor and age effects cannot be separated (reported, not corrected).</li></ul> |
+| `data.compatibility` | <ul><li>Every cell type maps to the Cell Ontology.</li><li>All three datasets share mice (adipose and bone marrow share 13), so none can replicate another.</li><li>Gene overlap 0.96 to 1.0.</li></ul> |
+| `data.harmonised_pseudobulk` | 477 donor x tissue x cell-type profiles on 51,790 shared genes, in six tissues |
+| `data.methylation_qc` (`run_03h62mrdwxjci7u60q8c1t0cu`) | Passed: 656 samples, 473,034 probes, no missing values, ages 19 to 101. The cached matrix is recorded by SHA-256. |
+
+**Domain 02**
+
+| Workflow | Result |
+|---|---|
+| `aging.methylation_clock` (`run_03h62mx69uk9hjhvopheo8i2u`) | <ul><li>Held-out MAE 3.32 years against 11.91 for the mean-age baseline; r = 0.949; calibration slope 0.90.</li><li>Final model: 878 CpGs. 121 CpGs were chosen in all 10 outer folds.</li><li>Age-adjusted acceleration differs by site (ANOVA p = 0.0035) and by ethnicity (1.5 years, p = 1.4e-5), not by sex (p = 0.12).</li><li>Trained on one ethnicity, MAE is 3.6 and 6.1 years on the other.</li><li>The cached matrix verified; an earlier run on the same matrix gave identical predictions.</li></ul> |
+| `aging.mechanism_atlas` (`run_03h62r2e3b3fef79ognu1enl8`) | <ul><li>11 hallmarks scored in 40 contexts; dysbiosis has no source.</li><li>Nearly every set falls with age, and so do matched random sets (median rho about -0.48 for both), so hallmarks are read against random.</li><li>55 of 440 hallmark-context pairs are beyond random: 28 above and 27 below.</li><li>Mitochondrial dysfunction moves most: 10 below random and 5 above.</li></ul> |
+| `aging.senescence_scores` (`run_03h62r56g7echlpgmm64wainr`) | <ul><li>CellAge inducers are above random in 8 of 40 contexts and below in none.</li><li>The SASP proxy is above in 4 and below in 1.</li></ul> |
+| `aging.tissue_signatures` (`run_03h62jggok8zijg8un06w6hd2`) | <ul><li>4,163 genes significant somewhere.</li><li>188 are shared across tissues in the same direction (for example Cfl1, up in 14 contexts across four tissues).</li><li>5 of AGE-X's stable genes are age-associated in another tissue.</li></ul> |
+
+**Domain 03**
+
+| Workflow | Result |
+|---|---|
+| `genomics.pseudobulk_de` (`run_03h62iyfl2igfqxt5de3q7vzv`) | <ul><li>36 contexts tested (20+ months against 3 months); 25 skipped for too few donors.</li><li>5,431 gene changes at FDR 0.05.</li><li>Bone marrow haematopoietic stem cells have the most: 391 up, 1,342 down.</li></ul> |
+| `genomics.network_genetics` (`run_03h62izglhs3018oto9e3sh3h`) | <ul><li>97.5% of STRING mouse proteins map to genes.</li><li>12 of 15 contexts' age-associated genes interact more than degree-matched random sets. Liver hepatocytes: 593 links among 104 genes, 5.9 times random.</li><li>Of 120 genetic tests, one passes FDR 0.05: type 2 diabetes GWAS genes in bone marrow stem cells (1.25-fold, FDR 0.017).</li><li>Longevity and ageing-rate GWAS genes are not enriched in any context.</li></ul> |
+
+**Spot checks against sources**
+
+- **STRING links:** recounted independently from the raw STRING and GENCODE files, the liver hepatocyte hits have the same 593 links among the same 104 genes.
+- **Clock error:** recomputed from the per-sample prediction file, it gives the same MAE and r.
+
+**Safety:** every historical result file had the same SHA-256 before and after these runs.
+
+### Fixes made while checking
+
+- The shared dataset QC step had stopped recording its result inside other workflows, which broke the end-to-end test; restored.
+- The atlas counted "up" and "down" by the sign of rho while the dashboard used the side of the random distribution; both now use the random distribution (new test).
+- The clock's first real runs used a QC run made before cached-matrix checksums existed; QC and clock were rerun, and the cache now verifies.
+- The `/expression` network collapsed into one clump; it is now laid out by module.
+- At 390 px, `/datasets`, `/expression` and `/ageing` overflowed by up to 249 px (segmented switches, a wide drop-down); the overflow is now 2 px, as on other pages.
+
+### Dashboard
+
+- **Build:** `npx tsc --noEmit` passed and `npm run build` succeeded.
+- **Pages:** `/datasets`, `/ageing` and `/expression` rendered in production with no console errors.
+
 ## 2 Nov 2026, Domain 25 (Y): Frontier research extensions
 
 **Result: 229 passed, 0 failed, 0 skipped** in the cloud copy (219 before; 9 new module tests and 1 new example test).

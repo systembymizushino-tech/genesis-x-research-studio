@@ -16,7 +16,7 @@ const PORT = Number(process.env.SNAPSHOT_PORT ?? 3107);
 const recording = path.join(root, "snapshot", "api.recording.json");
 const output = path.join(root, "snapshot", "api.json");
 
-const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/lab", "/readiness", "/portfolio", "/frontier", "/governance"];
+const PAGES = ["/", "/modules", "/workflows", "/evidence", "/models", "/datasets", "/biology", "/genome", "/causal", "/knowledge", "/quantum", "/experiments", "/lab", "/readiness", "/portfolio", "/frontier", "/ageing", "/expression", "/governance"];
 // Example connections offered on the knowledge page (keep in step with PATH_EXAMPLES in src/app/knowledge/page.tsx).
 const PATH_EXAMPLES = [["CDKN2A", "breast cancer"], ["MAPT", "Alzheimer's disease"], ["ADAMTS5", "osteoarthritis"], ["PPARGC1B", "obesity"], ["ABCC1", "Docetaxel"], ["CDKN2A", "MAPT"]];
 // Bond lengths the quantum slider can reach (0.40 to 3.00 Å in its 0.05 Å steps), so it works in the snapshot.
@@ -86,6 +86,9 @@ async function main() {
     const campaigns = await fetch(`${API}/api/v1/lab/campaigns`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const qpcr = (value.candidates ?? []).filter((c) => c.kind === "qpcr_age_comparison").map((c) => c.id);
     const readiness = await fetch(`${API}/api/v1/manufacturing/readiness/live`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const deList = await fetch(`${API}/api/v1/genomics/de`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const atlasNow = await fetch(`${API}/api/v1/aging/atlas`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
+    const audits = await fetch(`${API}/api/v1/datasets/audits`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const horizon = await fetch(`${API}/api/v1/frontier/horizon`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const conformal = await fetch(`${API}/api/v1/frontier/conformal`, { headers: apiHeaders() }).then((r) => r.json()).catch(() => ({}));
     const pages = [
@@ -103,6 +106,9 @@ async function main() {
       ...(campaigns.items ?? []).map((c) => `/lab?campaign=${encodeURIComponent(c.id)}`),
       ...(readiness.candidates ?? []).slice(1).map((c) => `/readiness?gene=${encodeURIComponent(c.symbol)}`),
       ...(horizon.entries ?? []).map((e) => `/frontier?entry=${encodeURIComponent(e.id)}`),
+      ...(deList.contexts ?? []).map((c) => `/expression?context=${encodeURIComponent(c.key)}`),
+      ...(atlasNow.hallmarks ?? []).map((h) => `/ageing?hallmark=${encodeURIComponent(h.id)}`),
+      ...(audits.items ?? []).map((a) => `/datasets?audit=${encodeURIComponent(a.dataset_version_id)}`),
       ...(conformal.alphas ?? []).flatMap((a) => (conformal.scores ?? []).map((s) => `/frontier?alpha=${a}&score=${s}`)),
     ];
     let done = 0;

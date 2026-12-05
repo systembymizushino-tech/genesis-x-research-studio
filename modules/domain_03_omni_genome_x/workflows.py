@@ -163,3 +163,15 @@ def register() -> None:
         steps=(StepDef("gene_list", step_gene_list), StepDef("enrich", step_enrich, depends_on=("gene_list",))),
         description="Hypergeometric over-representation with Benjamini-Hochberg FDR; background = genes detected in the analysed cells.",
     ))
+    from modules.domain_03_omni_genome_x.de_workflow import WORKFLOW as DE, step_de
+
+    register_workflow(WorkflowDef(
+        id=DE, version="1.0", title="Donor-level differential expression with age, per tissue and cell type", module="genomics",
+        default_parameters=defaults(DE),
+        steps=(StepDef("differential_expression", step_de, description="Moderated linear model on donor pseudobulk in every context with enough donors; BH FDR"),),
+        description="Tests the oldest against the youngest stage in every tissue and cell type of the harmonised pseudobulk, donors as replicates.",
+        estimated_cost_units=1.0,
+    ))
+    from modules.domain_03_omni_genome_x.network_workflow import register as register_network
+
+    register_network()

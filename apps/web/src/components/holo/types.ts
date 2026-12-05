@@ -101,6 +101,17 @@ export interface VaultDataset {
   uri?: string;
 }
 
+/** Domain A: a sample of one dataset's cells in PCA space, coloured by the chosen view. */
+export interface CellCloud {
+  title: string;
+  mode: string;
+  points: [number, number, number][];
+  colors: string[];
+  labels: string[];
+  ids: string[];
+  legend: { label: string; color: string }[];
+}
+
 export interface AuditEntry {
   seq: number;
   operation: string;
@@ -358,12 +369,47 @@ export interface FrontierDonor {
   probabilities: Record<string, number>;
 }
 
+/** Domain B: one hallmark of ageing on the atlas wheel; one bead per tissue x cell-type context. */
+export interface AtlasContext {
+  key: string;
+  delta: number; // rho minus the median rho of matched random sets
+  rho: number;
+  beyond: boolean; // outside the random sets' 95% range
+}
+
+export interface AtlasHallmark {
+  id: string;
+  title: string;
+  group: "primary" | "antagonistic" | "integrative";
+  genes: number;
+  noSource: string | null;
+  contexts: AtlasContext[];
+  up: number;
+  down: number;
+  interventions: number;
+}
+
+/** Domain B: one person on the epigenetic clock dial. */
+export interface ClockSample {
+  age: number;
+  predicted: number;
+  group: string;
+}
+
+/** Domain C: one gene in a context's interaction subnetwork. */
+export interface NetNode {
+  id: string;
+  degree: number;
+  component: number | null;
+  log2fc: number | null;
+}
+
 export type SceneSpec =
   | { scene: "core"; callouts: Callout[]; nodes: CoreNode[]; labels: boolean }
   | { scene: "pipeline"; callouts: Callout[]; runs: PipelineRun[]; definitions: number }
   | { scene: "ladder"; callouts: Callout[]; claims: LadderClaim[] }
   | { scene: "lifecycle"; callouts: Callout[]; versions: LifecycleVersion[]; gauge: GaugeMetric[]; donors: { id: string; heldout: boolean }[] }
-  | { scene: "vault"; callouts: Callout[]; datasets: VaultDataset[] }
+  | { scene: "vault"; callouts: Callout[]; datasets: VaultDataset[]; cloud?: CellCloud | null }
   | { scene: "chain"; callouts: Callout[]; events: number; firstInvalid: number | null; pending: number; recent?: AuditEntry[] }
   | { scene: "dogma"; callouts: Callout[]; chapter: number }
   | {
@@ -399,6 +445,8 @@ export type SceneSpec =
   | { scene: "readiness"; callouts: Callout[]; towers: ReadinessTower[]; rungs: string[]; blockerLevel: number | null; blockerLabel: string | null }
   | { scene: "portfolio"; callouts: Callout[]; lanes: PortfolioLane[]; headline: string | null }
   | { scene: "frontier"; callouts: Callout[]; stars: FrontierStar[]; donors: FrontierDonor[]; classes: string[]; needed: number | null; alphaLabel: string }
+  | { scene: "atlas"; callouts: Callout[]; hallmarks: AtlasHallmark[]; selected: string | null; clock: ClockSample[]; clockLabel: string | null; groups: string[] }
+  | { scene: "network"; callouts: Callout[]; title: string; nodes: NetNode[]; edges: [string, string][]; hubs: string[]; enrichment: string | null }
   | { scene: "nosignal"; callouts: Callout[] };
 
 export type SceneName = SceneSpec["scene"];

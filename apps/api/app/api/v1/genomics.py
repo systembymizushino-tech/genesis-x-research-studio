@@ -135,3 +135,61 @@ def enrichment(body: EnrichmentRequest, principal: PrincipalDep, uow: UowDep) ->
                               min_size=1 if single else body.min_set_size, max_size=10**6 if single else body.max_set_size))
     return {"species": body.species, "hits": len(body.genes), "universe": len(universe), "default_universe": body.universe is None, "collections": out,
             "limitations": LIMITATIONS}
+
+
+def _newest(uow, result_type: str) -> dict | None:
+    from modules.domain_01_biological_data.service import latest
+
+    with uow() as session:
+        return latest(session, result_type)
+
+
+@router.get("/de")
+def differential_expression(principal: PrincipalDep, uow: UowDep) -> dict:
+    """The newest donor-level differential expression: one summary per tissue and cell type (no gene lists)."""
+    require(principal, "evidence.read")
+    de = _newest(uow, "genomics_pseudobulk_de")
+    if not de:
+        return {"available": False, "message": "Not run yet. Run: genesis-x run genomics.pseudobulk_de"}
+    contexts = [{k: v for k, v in c.items() if k not in ("volcano", "top_up", "top_down")} for c in de["contexts"]]
+    return {"available": True, **{k: v for k, v in de.items() if k != "contexts"}, "contexts": contexts}
+
+
+@router.get("/de/context")
+def differential_expression_context(principal: PrincipalDep, uow: UowDep, key: str = Query(min_length=3, max_length=200)) -> dict:
+    """One context of the newest differential expression, with its top genes and volcano sample. ``key`` is ``tissue|cell type``."""
+    require(principal, "evidence.read")
+    de = _newest(uow, "genomics_pseudobulk_de")
+    if not de:
+        raise ReadinessError("No differential expression yet. Run: genesis-x run genomics.pseudobulk_de")
+    found = next((c for c in de["contexts"] if c["key"] == key), None)
+    if found is None:
+        raise NotFoundError(f"No tested context '{key}'.")
+    return {"run_id": de["run_id"], "fdr": de["fdr"], "baseline_stage": de["baseline_stage"], "contrast_stage": de["contrast_stage"], **found}
+
+
+@router.get("/networks")
+def networks(principal: PrincipalDep, uow: UowDep) -> dict:
+    """The newest interaction networks and genetic evidence: context summaries and tests (subnetworks via /networks/context)."""
+    require(principal, "evidence.read")
+    net = _newest(uow, "genomics_network_genetics")
+    if not net:
+        return {"available": False, "message": "Not run yet. Run: genesis-x run genomics.network_genetics"}
+    contexts = [{k: v for k, v in c.items() if k != "subnetwork"} | {"components": c["subnetwork"]["components"][:5], "n_edges": c["subnetwork"]["n_edges"]}
+                for c in net["contexts"]]
+    return {"available": True, **{k: v for k, v in net.items() if k not in ("contexts", "annotations")}, "contexts": contexts}
+
+
+@router.get("/networks/context")
+def network_context(principal: PrincipalDep, uow: UowDep, key: str = Query(min_length=3, max_length=200)) -> dict:
+    """One context's interaction subnetwork with HPA annotations of its genes' human orthologs."""
+    require(principal, "evidence.read")
+    net = _newest(uow, "genomics_network_genetics")
+    if not net:
+        raise ReadinessError("No network analysis yet. Run: genesis-x run genomics.network_genetics")
+    found = next((c for c in net["contexts"] if c["key"] == key), None)
+    if found is None:
+        raise NotFoundError(f"No analysed context '{key}'.")
+    genes = {n["id"] for n in found["subnetwork"]["nodes"]}
+    return {"run_id": net["run_id"], **found, "annotations": {g: a for g, a in net["annotations"].items() if g in genes},
+            "tests": [t for t in net["genetics"]["tests"] if t["context"] == key]}

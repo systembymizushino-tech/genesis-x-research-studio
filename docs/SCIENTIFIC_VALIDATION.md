@@ -45,9 +45,9 @@ Claims can also be contradicted, inconclusive, retired or restricted to a contex
 <!-- generated:validation -->
 | # | Domain | Validation | Acceptance criteria passed | Not yet evaluated |
 |---|---|---|---|---|
-| 01 | Biological data and multi-omics intelligence | software tested | 4 of 4 | — |
-| 02 | AGE-X: aging and cellular resilience | evaluated on real data, exploratory | 3 of 4 | Generalises to an independent cohort |
-| 03 | OMNI-GENOME-X: genomics and systems biology | evaluated on real data, exploratory | 3 of 3 | — |
+| 01 | Biological data and multi-omics intelligence | software tested | 10 of 10 | — |
+| 02 | AGE-X: aging and cellular resilience | evaluated on real data, exploratory | 6 of 7 | Generalises to an independent cohort |
+| 03 | OMNI-GENOME-X: genomics and systems biology | evaluated on real data, exploratory | 5 of 5 | — |
 | 04 | Causal biology and mechanism discovery | evaluated on real data, exploratory | 3 of 4 | Independent replication |
 | 08 | Experimental science and validation | software tested | 3 of 4 | A real experiment planned, measured and concluded |
 | 09 | Quantum computing and advanced computation | validated for its stated scope | 3 of 3 | — |

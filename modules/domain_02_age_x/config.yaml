@@ -15,3 +15,36 @@ workflows:
     cell_type: hepatocyte
   aging.gene_stability_audit:
     cell_type: hepatocyte
+  aging.mechanism_atlas:
+    pseudobulk_run_id: ""               # empty: the newest data.harmonised_pseudobulk run
+    min_donors: 6                       # a tissue x cell type context needs this many donors ...
+    min_stages: 2                       # ... spread over at least this many stages
+    min_cpm: 1.0                        # genes expressed at this CPM in at least half the context's donors are scored
+    min_genes: 5                        # a set needs this many expressed genes to be scored
+    n_random: 200                       # matched random gene sets per score
+    n_permutations: 999                 # donor-label permutations for the p-value
+    seed: 7
+  aging.senescence_scores:
+    pseudobulk_run_id: ""
+    min_donors: 6
+    min_stages: 2
+    min_cpm: 1.0
+    min_genes: 5
+    n_random: 200
+    n_permutations: 999
+    seed: 11
+  aging.tissue_signatures:
+    fdr: 0.05                           # significance used to call a gene age-associated in a context
+    min_hits: 10                        # contexts with fewer significant genes are left out of the correlations
+    min_tissues_shared: 2               # a gene significant in the same direction in this many tissues is shared
+  aging.methylation_clock:
+    outer_folds: 10                     # held-out folds for the error estimate (stratified by age)
+    inner_folds: 5                      # folds that choose the elastic-net penalty inside each training part
+    top_k: 20000                        # CpGs most correlated with age, chosen inside each training part
+    l1_ratio: 0.5                       # elastic-net mix (1 = lasso, 0 = ridge)
+    n_alphas: 30
+    max_probe_missing: 0.05
+    group_column: ethnicity             # train on one level, predict the other (a transfer check)
+    sex_column: gender
+    batch_column: source                # recruitment site, checked for acceleration differences
+    seed: 42

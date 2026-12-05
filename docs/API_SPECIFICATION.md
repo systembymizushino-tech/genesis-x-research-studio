@@ -53,8 +53,12 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 <!-- generated:routes -->
 | Method | Path | Purpose |
 |---|---|---|
+| GET | `/api/v1/aging/atlas` | The newest Aging Mechanism Atlas: the twelve hallmarks with gene sets, evidence, expression with age and interventions |
+| GET | `/api/v1/aging/clock` | The newest epigenetic clock: held-out error, acceleration by group, transfer check and the CpGs it uses |
 | GET | `/api/v1/aging/health` | Health |
 | POST | `/api/v1/aging/predict` | Age-stage classification. Not a clinical prediction; see `limitations` in the response |
+| GET | `/api/v1/aging/senescence` | The newest senescence and SASP scores by donor in every tissue and cell type |
+| GET | `/api/v1/aging/signatures` | The newest comparison of age-associated genes across tissues (shared and tissue-specific) |
 | GET | `/api/v1/aging/workflows` | Workflows |
 | GET | `/api/v1/benchmarks` | List Benchmarks |
 | GET | `/api/v1/benchmarks/nested-cv` | The newest nested cross-validation report (or one by result id): fold plan, feasibility, fixed-setting check and descriptive sweep |
@@ -64,6 +68,11 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/causal/tests` | The falsification tests the engine can pre-register, with their decision rules |
 | GET | `/api/v1/datasets` | List Datasets |
 | POST | `/api/v1/datasets` | Create Dataset |
+| GET | `/api/v1/datasets/audits` | The newest single-cell audit of each dataset version (workflow data.single_cell_audit), summaries only |
+| GET | `/api/v1/datasets/audits/{version_id}` | The newest full single-cell audit of one dataset version: cell QC, doublets, batch diagnostics and an embedding sample |
+| GET | `/api/v1/datasets/compatibility` | The newest dataset compatibility report (workflow data.compatibility) |
+| GET | `/api/v1/datasets/methylation` | The newest methylation-array QC (workflow data.methylation_qc) |
+| GET | `/api/v1/datasets/pseudobulk` | The newest harmonised pseudobulk report (workflow data.harmonised_pseudobulk) |
 | GET | `/api/v1/datasets/versions/{version_id}` | Get Version |
 | POST | `/api/v1/datasets/versions/{version_id}/qc` | Run Qc |
 | POST | `/api/v1/datasets/versions/{version_id}/verify` | Verify Version |
@@ -94,9 +103,13 @@ Interactive documentation runs with the API: `http://127.0.0.1:8000/docs` (OpenA
 | GET | `/api/v1/genomics/agex-genes/{symbol}` | How often AGE-X's gene-stability audit selected one gene (0 when it was never selected) |
 | GET | `/api/v1/genomics/aging-genes` | Aging Genes |
 | GET | `/api/v1/genomics/chromosomes` | Chromosomes |
+| GET | `/api/v1/genomics/de` | The newest donor-level differential expression: one summary per tissue and cell type (no gene lists) |
+| GET | `/api/v1/genomics/de/context` | One context of the newest differential expression, with its top genes and volcano sample. ``key`` is ``tissue|cell type`` |
 | POST | `/api/v1/genomics/enrichment` | Over-representation (hypergeometric, BH FDR). Pass the measured genes as ``universe`` for a fair background |
 | GET | `/api/v1/genomics/genes` | Search Genes |
 | GET | `/api/v1/genomics/genes/{query}` | Gene |
+| GET | `/api/v1/genomics/networks` | The newest interaction networks and genetic evidence: context summaries and tests (subnetworks via /networks/context) |
+| GET | `/api/v1/genomics/networks/context` | One context's interaction subnetwork with HPA annotations of its genes' human orthologs |
 | GET | `/api/v1/genomics/status` | Status |
 | GET | `/api/v1/governance/approvals` | List Approvals |
 | POST | `/api/v1/governance/approvals/{approval_id}/decide` | Decide |

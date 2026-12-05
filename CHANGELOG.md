@@ -1,5 +1,46 @@
 # Changelog
 
+## 3 Nov 2026: Domains 01, 02 and 03 completed against the owner's tier-2 data
+
+Added, Domain 01 (`modules/domain_01_biological_data/`):
+
+- `cellqc.py`: per-cell library size, genes detected, and mitochondrial, ribosomal and spike-in fractions. Outliers are flagged within each donor by median absolute deviations, and a metric whose features carry no counts is reported as unavailable.
+- `doublets.py`: Scrublet-style doublet scores against simulated doublets, within each donor. A threshold is set only when the simulated scores form two separated modes.
+- `batch.py`: PCA variance explained by donor, age, sex, depot and depth, overall and within cell types; neighbourhood mixing; donor-level nesting and Cramer's V.
+- `harmonise.py`: stage labels harmonised to months, cell types mapped to the Cell Ontology by exact name or synonym, and pairwise requirements for pooling, replication and paired analysis.
+- `methylation.py`: streaming GEO series-matrix reader (contact fields dropped), beta-value QC and a checksummed cached matrix.
+- Workflows `data.single_cell_audit`, `data.compatibility`, `data.harmonised_pseudobulk` and `data.methylation_qc`, with schemas, specs, `service.py` and `GET /api/v1/datasets/audits`, `/audits/{version_id}`, `/compatibility`, `/pseudobulk` and `/methylation`.
+- `/datasets`: a 3D cell cloud in the dataset vault (coloured by age, donor, cell type, sex, depot, QC flags or doublet score), plus audit panels, batch charts, the compatibility table, the pseudobulk inventory and the methylation QC.
+- `genesis-x run --version`: picks one file of a multi-file dataset (one TMS tissue) by name.
+
+Added, Domain 02 (`modules/domain_02_age_x/`):
+
+- `genesets.py`: donor-level gene-set scores tested against age with permutations and against matched random gene sets.
+- `atlas.py`: the twelve hallmarks of ageing as GO term sets, plus their evidence layers.
+- `mechanisms.py`, with three workflows:
+  - `aging.mechanism_atlas`: hallmark evidence, expression with age in 40 tissue x cell-type contexts, and DrugAge compounds through Hetionet;
+  - `aging.senescence_scores`: CellAge sets and a SASP proxy;
+  - `aging.tissue_signatures`: shared versus tissue-specific ageing genes.
+- `clock.py`, `clock_workflow.py`: `aging.methylation_clock`, an elastic-net clock with screening and penalty chosen inside each outer fold; acceleration by sex and site; an ethnicity transfer check; CpG stability.
+- `GET /api/v1/aging/atlas`, `/senescence`, `/signatures`, `/clock` and the `/ageing` dashboard: the hallmark-wheel hologram with the clock at its centre, the hallmark x context matrix, senescence strips, signatures and the clock plot.
+
+Added, Domain 03 (`modules/domain_03_omni_genome_x/`):
+
+- `de.py`, `de_workflow.py`: `genomics.pseudobulk_de`. Donor-level differential expression with a moderated linear model (limma-trend style), sex as a covariate when possible, and FDR per context.
+- `network.py`, `gwas.py`, `network_workflow.py`: `genomics.network_genetics`.
+  - STRING subnetworks against degree-matched random sets.
+  - GWAS Catalog trait groups and LongevityMap overlaps, with FDR.
+  - Human Protein Atlas annotations.
+- `GET /api/v1/genomics/de`, `/de/context`, `/networks`, `/networks/context` and the `/expression` dashboard: the subnetwork hologram, context table, volcano plot, top genes and genetic overlaps.
+
+Tests: `test_audit.py` (12), `test_mechanisms.py` (7), `test_expression.py` (6).
+
+Changed:
+
+- Panel headers wrap, segmented switches scroll and drop-downs shrink at phone width.
+- The snapshot recorder visits the new pages and every audited dataset.
+- Domain 02's dashboard is now `/ageing` (the gene-to-protein tour stays at `/biology`).
+
 ## 2 Nov 2026: Domain 25 (Y), Frontier research extensions
 
 Added:

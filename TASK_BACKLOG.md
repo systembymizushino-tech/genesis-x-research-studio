@@ -13,7 +13,7 @@ Resume (WSL, in the project folder, virtual environment active):
 ```bash
 cd /mnt/c/Users/presi/Projects/genesis-x-research-studio
 source ~/.venvs/genesis-x/bin/activate
-PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 229 passed
+PYTHONPATH=$PWD:$PWD/apps/api:$PWD/packages python -m pytest -q          # expect 254 passed
 genesis-x run frontier.horizon_review
 genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2
 ```
@@ -37,6 +37,7 @@ genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2
 
 ## Owner actions pending
 
+- Register the tier-2 files on this machine so Domains 01 to 03 run on its own records (they ran on the cloud copy): `tms_facs_all_tissues` (adipose, bone marrow), `string_mouse`, `gwas_catalog_associations`, `hpa_proteinatlas`, `drugage` and `hannum_methylation` (`genesis-x data fetch --tier 2 --register` registers what it finds downloaded). Then run, in order: `data.single_cell_audit` (per dataset), `data.compatibility`, `data.harmonised_pseudobulk`, `data.methylation_qc --dataset hannum_methylation`, `genomics.pseudobulk_de`, `genomics.network_genetics`, `aging.mechanism_atlas`, `aging.senescence_scores`, `aging.tissue_signatures`, `aging.methylation_clock --dataset hannum_methylation`.
 - Run the Domain 25 workflows on this machine's own records (the recorded runs were made on the cloud copy): `genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2`, then `genesis-x run frontier.horizon_review`. Expect informative sets only at α 0.2 and 0.3, and the quantum entry flagged for review.
 - Rerun R-1 on this machine's own database, so the passport records this machine's commit (the recorded run was made on the cloud copy): `genesis-x run reliability.nested_cv --dataset tms_liver_smartseq2`, or, with the API running, `POST /api/v1/workflows/runs` with `{"workflow_id": "reliability.nested_cv", "inputs": {"dataset_version_id": "dsv_03h58g5kztsz73hrlq2mgx83z"}}`. Expect `nested_tuning_infeasible` and a fixed 500-gene check that matches the recorded pseudobulk runs.
 - Register the tier-2 download (`genesis-x data fetch`, then registration) so 05, 14, 17 and 16 can start.
@@ -45,6 +46,11 @@ genesis-x run frontier.conformal_agex --dataset tms_liver_smartseq2
 
 ## Done (most recent first)
 
+- 3 Nov 2026, Domains 01, 02 and 03 against the tier-2 data.
+  - Domain 01: per-cell QC, doublets, batch diagnostics, dataset compatibility, harmonised pseudobulk across tissues and methylation QC.
+  - Domain 02: the Aging Mechanism Atlas (hallmarks across 40 tissue x cell-type contexts), senescence and SASP scores, tissue signatures and an epigenetic clock (held-out MAE 3.3 years).
+  - Domain 03: donor-level differential expression, STRING networks and GWAS / LongevityMap genetics.
+  - Dashboards `/datasets`, `/ageing` and `/expression`.
 - 2 Nov 2026, Domain 25 (Y): Frontier research extensions.
   - The horizon register: seven frontier directions with advance and kill criteria evaluated against the records; review flags, never automatic status changes.
   - A conformal prediction engine and `frontier.conformal_agex`: per-donor stage sets for AGE-X. With 9 donors, informative sets exist only at α ≥ 0.2; 90% sets need 10 donors.

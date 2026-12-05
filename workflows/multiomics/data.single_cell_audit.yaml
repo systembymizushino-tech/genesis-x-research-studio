@@ -1,0 +1,55 @@
+id: data.single_cell_audit
+version: '1.0'
+title: 'Single-cell audit: cell QC, doublets and batch effects'
+module: modules/domain_01_biological_data
+master_prompt_workflow: 'A (multi-omics discovery: data quality and harmonisation)'
+inputs:
+  dataset_version_id: Registered dataset version (H5AD with raw counts) to analyse.
+parameters:
+  defaults_in: modules/domain_01_biological_data/config.yaml
+  names:
+  - batch_covariates
+  - cell_type_column
+  - expected_doublet_rate
+  - gene_column
+  - group_column
+  - k_neighbours
+  - label_column
+  - max_points
+  - min_cells_for_doublets
+  - min_cells_per_cell_type
+  - min_cells_per_donor
+  - min_separation
+  - n_pcs
+  - n_variable_genes
+  - nmads
+  - seed
+  - sim_ratio
+steps:
+- quality_control
+- audit
+outputs:
+- file: audit-report.json
+  result_type: single_cell_audit
+  schema: modules/domain_01_biological_data/schemas.py:SingleCellAudit
+- file: 'audit-cells.csv (one row per cell: metrics, outlier flag, doublet score and call)'
+- file: reproducibility-passport.json (inputs and outputs with SHA-256, configuration, seeds, environment, code version, what it establishes and does not)
+dependencies:
+- a registered H5AD dataset version with raw counts
+- data.dataset_qc step (stops the run on a failed dataset)
+validation_requirements:
+- Outlier thresholds are computed within each donor (median absolute deviations), so donor depth differences are not flagged as bad cells.
+- Doublets are simulated and scored within each donor; donors with too few cells are not scored and say so.
+- No doublet threshold is set unless the simulated doublets' scores form two separated modes (Ashman's D at least min_separation); a cell type mix that cannot be told apart gives no calls rather than arbitrary
+  ones.
+- A QC metric whose features are absent or carry no counts is reported as unavailable, never as zeros.
+- When donor and the label are nested, the report says the two cannot be separated and does not correct for donor.
+failure_handling:
+- A dataset whose file no longer matches its registered checksum is refused (ReadinessError) before any computation.
+- Missing obs columns (labels, donors) stop the run with the available columns listed.
+- A dataset that fails structural QC stops the run before the audit.
+- Every step is checkpointed; a failed run keeps its error and can be rerun (POST /api/v1/workflows/runs/{id}/rerun).
+provenance:
+- Inputs are registered dataset versions by id, never bare paths.
+- The run records parameters used, code version and environment.
+- Results are stored by portable URI (results://<run>/...) with SHA-256.
